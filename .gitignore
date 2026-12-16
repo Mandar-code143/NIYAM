@@ -7,6 +7,7 @@ yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
 
+# Node / Build outputs
 node_modules
 dist
 dist-ssr
@@ -15,6 +16,23 @@ dist-ssr
 .tanstack/**
 .nitro
 *.local
+
+# Environment & Secrets
+.env
+.env.*
+!.env.example
+
+# Python & Backend Runtime
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.venv/
+venv/
+env/
+storage/
+*.db
+*.sqlite3
 
 # Wrangler / Cloudflare
 .wrangler/

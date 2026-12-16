@@ -30,8 +30,10 @@ class Document(Base):
     source_sha256: Mapped[str | None] = mapped_column(String(64))
     publication_date: Mapped[datetime | None] = mapped_column(Date)
     source_version: Mapped[str | None] = mapped_column(String(200))
+    page_count: Mapped[int | None] = mapped_column(Integer)
     ingestion_status: Mapped[str] = mapped_column(String(40), default="registered", nullable=False)
     extraction_status: Mapped[str] = mapped_column(String(40), default="pending", nullable=False)
+    warnings_json: Mapped[str] = mapped_column(Text, default="[]", nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now, nullable=False)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now, onupdate=utc_now, nullable=False)
 

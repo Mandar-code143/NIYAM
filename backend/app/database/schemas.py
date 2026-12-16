@@ -59,6 +59,14 @@ class SectionDetail(SectionSummary):
     source_version: str | None
 
 
+class SectionListResponse(BaseModel):
+    document_id: str
+    total: int
+    limit: int
+    offset: int
+    items: list[SectionSummary] = Field(default_factory=list)
+
+
 class ResearchAsk(BaseModel):
     question: str = Field(min_length=1, max_length=2000)
     thread_id: str | None = None
@@ -125,6 +133,18 @@ class IngestionStatusResponse(BaseModel):
     running: bool
     documents: list[IngestionDocumentStatus]
     updated_at: datetime | None = None
+
+
+class IngestionRunRequest(BaseModel):
+    document_ids: list[str] | None = None
+    force: bool = False
+
+
+class IngestionRunResponse(BaseModel):
+    status: str
+    started_at: datetime
+    completed_at: datetime
+    documents: list[IngestionDocumentStatus]
 
 
 class ErrorBody(BaseModel):

@@ -1,0 +1,320 @@
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass
+
+from sqlalchemy import select, text
+from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.orm import Session, joinedload
+
+from app.database.models import Document, Section
+
+
+@dataclass(frozen=True)
+class RetrievedPassage:
+    section_id: str
+    document_id: str
+    document_title: str
+    provision_type: str
+    provision_number: str
+    heading: str | None
+    text: str
+    page_start: int
+    page_end: int
+    score: float
+    retrieval_method: str
+    official_url: str
+
+
+@dataclass(frozen=True)
+class RetrievalResult:
+    query: str
+    recognized_identifiers: list[str]
+    document_filter: str | None
+    methods_used: list[str]
+    passages: list[RetrievedPassage]
+
+
+_EXACT_SECTION_ID_RE = re.compile(
+    r"\b((?:IT_ACT_2000|DPDP_ACT_2023|SPDI_RULES_2011|DPDP_RULES_2025)_(?:S|R|SCH)[A-Z0-9_]+)\b",
+    re.IGNORECASE,
+)
+_PROVISION_REF_RE = re.compile(
+    r"\b(?:sections?|sec\.?|s\.?|rules?|r\.)\s*(\d+[A-Za-z]{0,2})(?:\(\d+\))?(?:\([a-z]+\))?\b",
+    re.IGNORECASE,
+)
+_BARE_NUM_SUFFIX_RE = re.compile(r"\b(\d{1,3}[A-Z]{1,2})\b")
+_STOPWORDS = frozenset(
+    {
+        "a", "an", "and", "are", "as", "at", "be", "by", "can", "cover", "covers",
+        "deal", "deals", "did", "do", "does", "explain", "for", "from", "how",
+        "in", "is", "it", "law", "meaning", "of", "on", "or", "provision",
+        "provisions", "regarding", "relevant", "rule", "rules", "section",
+        "sections", "the", "to", "under", "what", "when", "where", "which",
+        "who", "with", "about", "act", "india", "indian",
+    }
+)
+
+
+def extract_legal_identifiers(query: str) -> list[str]:
+    """Extract normalized section/rule identifiers (e.g. '43A', '66A', '3', 'IT_ACT_2000_S43A')."""
+    found: list[str] = []
+    seen: set[str] = set()
+
+    for match in _EXACT_SECTION_ID_RE.finditer(query):
+        ident = match.group(1).upper()
+        if ident not in seen:
+            seen.add(ident)
+            found.append(ident)
+
+    for match in _PROVISION_REF_RE.finditer(query):
+        num = match.group(1).upper()
+        if num not in seen:
+            seen.add(num)
+            found.append(num)
+
+    for match in _BARE_NUM_SUFFIX_RE.finditer(query):
+        num = match.group(1).upper()
+        if num not in seen:
+            seen.add(num)
+            found.append(num)
+
+    return found
+
+
+def infer_document_hints(query: str) -> list[str]:
+    q = query.lower()
+    hints: list[str] = []
+    if any(tok in q for tok in ("it act", "information technology act", "2000")):
+        hints.append("IT_ACT_2000")
+    if any(tok in q for tok in ("spdi", "sensitive personal data", "2011 rules", "it rules 2011", "reasonable security practices")):
+        hints.append("SPDI_RULES_2011")
+    if any(tok in q for tok in ("dpdp act", "digital personal data protection act", "2023")):
+        hints.append("DPDP_ACT_2023")
+    if any(tok in q for tok in ("dpdp rules", "2025 rules", "dpdp rules 2025")):
+        hints.append("DPDP_RULES_2025")
+    return hints
+
+
+def _tokenize(query: str) -> list[str]:
+    tokens = re.findall(r"[A-Za-z0-9]{2,}", query.lower())
+    return [tok for tok in tokens if tok not in _STOPWORDS]
+
+
+def _ensure_fts5_index(session: Session) -> bool:
+    """Create and sync a SQLite FTS5 index over sections if FTS5 is supported."""
+    bind = session.get_bind()
+    if bind is None or bind.dialect.name != "sqlite":
+        return False
+    try:
+        session.execute(
+            text(
+                "CREATE VIRTUAL TABLE IF NOT EXISTS sections_fts "
+                "USING fts5(section_id UNINDEXED, document_id UNINDEXED, provision_number, heading, full_text)"
+            )
+        )
+        sec_count = session.execute(text("SELECT COUNT(*) FROM sections")).scalar() or 0
+        fts_count = session.execute(text("SELECT COUNT(*) FROM sections_fts")).scalar() or 0
+        if int(sec_count) != int(fts_count):
+            session.execute(text("DELETE FROM sections_fts"))
+            session.execute(
+                text(
+                    "INSERT INTO sections_fts(section_id, document_id, provision_number, heading, full_text) "
+                    "SELECT id, document_id, provision_number, COALESCE(heading, ''), full_text FROM sections"
+                )
+            )
+            session.commit()
+        return True
+    except SQLAlchemyError:
+        session.rollback()
+        return False
+
+
+def _fts5_search(
+    session: Session,
+    tokens: list[str],
+    document_id: str | None,
+    limit: int,
+) -> list[tuple[str, float]]:
+    if not tokens:
+        return []
+    clean_tokens = [tok.replace('"', "") for tok in tokens[:10] if tok.replace('"', "")]
+    if not clean_tokens:
+        return []
+
+    def _run_fts(match_expr: str) -> list[tuple[str, float]]:
+        sql = (
+            "SELECT section_id, bm25(sections_fts, 4.0, 2.5, 1.0) AS rank_score "
+            "FROM sections_fts WHERE sections_fts MATCH :q "
+        )
+        params: dict[str, object] = {"q": match_expr, "limit": limit}
+        if document_id:
+            sql += "AND document_id = :doc_id "
+            params["doc_id"] = document_id
+        sql += "ORDER BY rank_score LIMIT :limit"
+        rows = session.execute(text(sql), params).fetchall()
+        out: list[tuple[str, float]] = []
+        for row in rows:
+            raw = abs(float(row[1]))
+            normalized_score = min(0.84, round(0.35 + (raw / (raw + 5.0)) * 0.49, 4))
+            out.append((str(row[0]), normalized_score))
+        return out
+
+    # Prefer conjunctive (AND) matches first so multi-word legal concepts rank highest.
+    seen: dict[str, float] = {}
+    if len(clean_tokens) > 1:
+        and_expr = " AND ".join(f'"{tok}"' for tok in clean_tokens)
+        for sec_id, score in _run_fts(and_expr):
+            seen[sec_id] = min(0.86, round(score + 0.06, 4))
+
+    if len(seen) < limit:
+        or_expr = " OR ".join(f'"{tok}"' for tok in clean_tokens)
+        for sec_id, score in _run_fts(or_expr):
+            if sec_id not in seen:
+                seen[sec_id] = score
+
+    return sorted(seen.items(), key=lambda item: -item[1])[:limit]
+
+
+def _lexical_fallback_search(
+    sections: list[Section],
+    tokens: list[str],
+    limit: int,
+) -> list[tuple[Section, float]]:
+    if not tokens:
+        return []
+    scored: list[tuple[Section, float]] = []
+    token_set = set(tokens)
+    for sec in sections:
+        heading_l = (sec.heading or "").lower()
+        body_l = sec.full_text.lower()
+        prov_l = sec.provision_number.lower()
+
+        hits = 0.0
+        for tok in token_set:
+            if tok == prov_l:
+                hits += 3.0
+            if tok in heading_l:
+                hits += 2.0
+            elif tok in body_l:
+                hits += 1.0
+        if hits > 0:
+            max_possible = len(token_set) * 2.0 + 1.0
+            score = min(0.84, round(0.25 + min(1.0, hits / max_possible) * 0.59, 4))
+            scored.append((sec, score))
+    scored.sort(key=lambda item: (-item[1], item[0].page_start, item[0].id))
+    return scored[:limit]
+
+
+def retrieve_provisions(
+    session: Session,
+    query: str,
+    document_id: str | None = None,
+    limit: int = 8,
+) -> RetrievalResult:
+    """Retrieve stored statutory provisions using exact identifier matching + FTS5/lexical search."""
+    cleaned_query = query.strip()
+    if not cleaned_query:
+        return RetrievalResult(
+            query=cleaned_query,
+            recognized_identifiers=[],
+            document_filter=document_id,
+            methods_used=[],
+            passages=[],
+        )
+
+    identifiers = extract_legal_identifiers(cleaned_query)
+    doc_hints = [document_id] if document_id else infer_document_hints(cleaned_query)
+
+    stmt = select(Section).options(joinedload(Section.document))
+    if document_id:
+        stmt = stmt.where(Section.document_id == document_id)
+    all_sections = list(session.scalars(stmt).all())
+    if not all_sections:
+        return RetrievalResult(
+            query=cleaned_query,
+            recognized_identifiers=identifiers,
+            document_filter=document_id,
+            methods_used=[],
+            passages=[],
+        )
+
+    sections_by_id = {sec.id: sec for sec in all_sections}
+    passages_by_id: dict[str, RetrievedPassage] = {}
+    methods_used: list[str] = []
+
+    def add_passage(sec: Section, score: float, method: str) -> None:
+        doc: Document = sec.document
+        existing = passages_by_id.get(sec.id)
+        if existing is not None and existing.score >= score:
+            return
+        passages_by_id[sec.id] = RetrievedPassage(
+            section_id=sec.id,
+            document_id=sec.document_id,
+            document_title=doc.title,
+            provision_type=sec.provision_type,
+            provision_number=sec.provision_number,
+            heading=sec.heading,
+            text=sec.full_text,
+            page_start=sec.page_start,
+            page_end=sec.page_end,
+            score=round(score, 4),
+            retrieval_method=method,
+            official_url=doc.official_url,
+        )
+        if method not in methods_used:
+            methods_used.append(method)
+
+    # 1. Exact legal identifier lookup
+    for ident in identifiers:
+        if ident in sections_by_id:
+            add_passage(sections_by_id[ident], 1.0, "exact_identifier")
+            continue
+        for sec in all_sections:
+            if sec.provision_number.upper() == ident:
+                in_hinted_doc = bool(doc_hints and sec.document_id in doc_hints)
+                score = 0.98 if in_hinted_doc else 0.90
+                # Slight boost if query says "rule" and provision_type is "rule", or "section" and "section"
+                q_lower = cleaned_query.lower()
+                if sec.provision_type == "rule" and "rule" in q_lower:
+                    score = min(0.99, score + 0.04)
+                elif sec.provision_type == "section" and "section" in q_lower:
+                    score = min(0.99, score + 0.04)
+                add_passage(sec, score, "exact_identifier")
+
+    # 2. Keyword search (SQLite FTS5 with lexical fallback)
+    tokens = _tokenize(cleaned_query)
+    if tokens:
+        used_fts = False
+        if _ensure_fts5_index(session):
+            try:
+                fts_hits = _fts5_search(session, tokens, document_id=document_id, limit=limit * 2)
+                used_fts = True
+                for sec_id, base_score in fts_hits:
+                    sec = sections_by_id.get(sec_id)
+                    if sec is None:
+                        continue
+                    boosted = base_score + (0.08 if doc_hints and sec.document_id in doc_hints else 0.0)
+                    add_passage(sec, min(0.89, boosted), "sqlite_fts5")
+            except SQLAlchemyError:
+                used_fts = False
+
+        if not used_fts or len(passages_by_id) < limit:
+            lex_hits = _lexical_fallback_search(all_sections, tokens, limit=limit * 2)
+            for sec, base_score in lex_hits:
+                boosted = base_score + (0.08 if doc_hints and sec.document_id in doc_hints else 0.0)
+                if sec.id not in passages_by_id:
+                    add_passage(sec, min(0.88, boosted), "lexical_fallback")
+
+    ordered = sorted(
+        passages_by_id.values(),
+        key=lambda p: (-p.score, p.document_id, p.page_start, p.section_id),
+    )[:limit]
+
+    return RetrievalResult(
+        query=cleaned_query,
+        recognized_identifiers=identifiers,
+        document_filter=document_id,
+        methods_used=methods_used,
+        passages=ordered,
+    )

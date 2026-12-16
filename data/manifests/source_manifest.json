@@ -1,0 +1,89 @@
+{
+  "generated_at": "2026-12-16T15:32:24.187497+00:00",
+  "documents": {
+    "IT_ACT_2000": {
+      "document_id": "IT_ACT_2000",
+      "landing_page_url": "https://indiacode.gov.in/handle/123456789/496511",
+      "direct_file_url": "https://indiacode.gov.in/server/api/core/bitstreams/770a7d02-48f2-4274-bab9-10d0f48ee264/content",
+      "filename": "IT_ACT_2000.pdf",
+      "registered": true,
+      "download_status": "downloaded",
+      "validation_status": "valid_pdf",
+      "extraction_status": "completed",
+      "parsing_status": "completed",
+      "chunking_status": "completed",
+      "persistence_status": "completed",
+      "warnings": [
+        "Skipped front-matter/empty pages: [1, 2, 3, 4, 5, 6]"
+      ],
+      "manual_placement": "Place the official PDF at data/raw/IT_ACT_2000.pdf, then run scripts/verify_sources.py",
+      "retrieved_at": "2026-12-16T15:18:09.348224+00:00",
+      "sha256": "003b3218fe399b293c73f6aef9ca52e5c1d080388c43fb0523572c1dc5f3d529",
+      "file_size_bytes": 838383,
+      "page_count": 44,
+      "provisions_parsed": 126,
+      "chunks_created": 137
+    },
+    "DPDP_ACT_2023": {
+      "document_id": "DPDP_ACT_2023",
+      "landing_page_url": "https://www.meity.gov.in/static/uploads/2024/02/Digital-Personal-Data-Protection-Act-2023.pdf",
+      "direct_file_url": "https://www.meity.gov.in/static/uploads/2024/02/Digital-Personal-Data-Protection-Act-2023.pdf",
+      "filename": "DPDP_ACT_2023.pdf",
+      "registered": true,
+      "extraction_status": "completed",
+      "parsing_status": "completed",
+      "chunking_status": "completed",
+      "persistence_status": "completed",
+      "sha256": "4deb23981d3010c8225a2ff6149e7243dc2268455b299e283afebdd7b72a7d15",
+      "file_size_bytes": 182082,
+      "page_count": 21,
+      "download_status": "downloaded",
+      "validation_status": "valid_pdf",
+      "warnings": [],
+      "provisions_parsed": 45,
+      "chunks_created": 52
+    },
+    "SPDI_RULES_2011": {
+      "document_id": "SPDI_RULES_2011",
+      "landing_page_url": "https://indiacode.gov.in/handle/123456789/510187",
+      "direct_file_url": "https://indiacode.gov.in/server/api/core/bitstreams/e9545daf-b012-49cd-a697-388039b9b7e0/content",
+      "filename": "SPDI_RULES_2011.pdf",
+      "registered": true,
+      "download_status": "downloaded",
+      "validation_status": "valid_pdf",
+      "extraction_status": "completed",
+      "parsing_status": "completed",
+      "chunking_status": "completed",
+      "persistence_status": "completed",
+      "warnings": [],
+      "manual_placement": "Place the official PDF at data/raw/SPDI_RULES_2011.pdf, then run scripts/verify_sources.py",
+      "retrieved_at": "2026-12-16T15:18:11.531388+00:00",
+      "sha256": "de9a36eb53fef3146f73172bd6d0c791f158b20b35e4fbd6a3468d4595abe4a2",
+      "file_size_bytes": 169352,
+      "page_count": 5,
+      "provisions_parsed": 8,
+      "chunks_created": 9
+    },
+    "DPDP_RULES_2025": {
+      "document_id": "DPDP_RULES_2025",
+      "landing_page_url": "https://www.meity.gov.in/static/uploads/2025/11/53450e6e5dc0bfa85ebd78686cadad39.pdf",
+      "direct_file_url": "https://www.meity.gov.in/static/uploads/2025/11/53450e6e5dc0bfa85ebd78686cadad39.pdf",
+      "filename": "DPDP_RULES_2025.pdf",
+      "registered": true,
+      "extraction_status": "completed",
+      "parsing_status": "completed",
+      "chunking_status": "completed",
+      "persistence_status": "completed",
+      "sha256": "eabc7d05e013144615d78ddc0e8b9c9aac1920e814f4fad38ce6560951f5aa08",
+      "file_size_bytes": 2492944,
+      "page_count": 41,
+      "download_status": "downloaded",
+      "validation_status": "valid_pdf",
+      "warnings": [
+        "Skipped 23 Hindi Gazette pages (1-23); parsed English statutory text"
+      ],
+      "provisions_parsed": 30,
+      "chunks_created": 39
+    }
+  }
+}
