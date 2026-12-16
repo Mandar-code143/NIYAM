@@ -28,3 +28,6 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+# Project architecture
+- Keep the browser application on TanStack Start and the legal-research service as a separate Python/FastAPI process; the hosted preview does not run that Python service.

@@ -1,0 +1,171 @@
+from __future__ import annotations
+
+from datetime import datetime, timezone
+from typing import Any
+
+from sqlalchemy import Boolean, Date, DateTime, Float, ForeignKey, Index, Integer, String, Text, UniqueConstraint
+from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
+
+
+def utc_now() -> datetime:
+    return datetime.now(timezone.utc)
+
+
+class Base(DeclarativeBase):
+    pass
+
+
+class Document(Base):
+    __tablename__ = "documents"
+
+    id: Mapped[str] = mapped_column(String(80), primary_key=True)
+    title: Mapped[str] = mapped_column(String(400), nullable=False)
+    short_title: Mapped[str] = mapped_column(String(160), nullable=False)
+    document_type: Mapped[str] = mapped_column(String(40), nullable=False)
+    jurisdiction: Mapped[str] = mapped_column(String(120), nullable=False)
+    year: Mapped[int] = mapped_column(Integer, nullable=False)
+    issuing_authority: Mapped[str] = mapped_column(String(240), nullable=False)
+    official_url: Mapped[str] = mapped_column(Text, nullable=False)
+    source_file_path: Mapped[str | None] = mapped_column(Text)
+    source_sha256: Mapped[str | None] = mapped_column(String(64))
+    publication_date: Mapped[datetime | None] = mapped_column(Date)
+    source_version: Mapped[str | None] = mapped_column(String(200))
+    ingestion_status: Mapped[str] = mapped_column(String(40), default="registered", nullable=False)
+    extraction_status: Mapped[str] = mapped_column(String(40), default="pending", nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now, nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now, onupdate=utc_now, nullable=False)
+
+    sections: Mapped[list[Section]] = relationship(back_populates="document", cascade="all, delete-orphan")
+    chunks: Mapped[list[Chunk]] = relationship(back_populates="document", cascade="all, delete-orphan")
+    pages: Mapped[list[PageExtraction]] = relationship(back_populates="document", cascade="all, delete-orphan")
+
+
+class Section(Base):
+    __tablename__ = "sections"
+    __table_args__ = (
+        UniqueConstraint("document_id", "provision_type", "provision_number", name="uq_section_document_identifier"),
+        Index("ix_sections_document_id", "document_id"),
+        Index("ix_sections_provision_number", "provision_number"),
+        Index("ix_sections_provision_type", "provision_type"),
+    )
+
+    id: Mapped[str] = mapped_column(String(160), primary_key=True)
+    document_id: Mapped[str] = mapped_column(ForeignKey("documents.id", ondelete="CASCADE"), nullable=False)
+    parent_section_id: Mapped[str | None] = mapped_column(ForeignKey("sections.id", ondelete="CASCADE"))
+    provision_type: Mapped[str] = mapped_column(String(40), nullable=False)
+    provision_number: Mapped[str] = mapped_column(String(120), nullable=False)
+    heading: Mapped[str | None] = mapped_column(Text)
+    full_text: Mapped[str] = mapped_column(Text, nullable=False)
+    part_name: Mapped[str | None] = mapped_column(String(200))
+    chapter_name: Mapped[str | None] = mapped_column(String(200))
+    hierarchy_path: Mapped[str] = mapped_column(Text, nullable=False)
+    page_start: Mapped[int] = mapped_column(Integer, nullable=False)
+    page_end: Mapped[int] = mapped_column(Integer, nullable=False)
+    parse_status: Mapped[str] = mapped_column(String(32), nullable=False)
+    parse_confidence: Mapped[float] = mapped_column(Float, nullable=False)
+    warnings_json: Mapped[str] = mapped_column(Text, default="[]", nullable=False)
+    text_hash: Mapped[str] = mapped_column(String(64), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now, nullable=False)
+
+    document: Mapped[Document] = relationship(back_populates="sections")
+    parent: Mapped[Section | None] = relationship(remote_side="Section.id", back_populates="children")
+    children: Mapped[list[Section]] = relationship(back_populates="parent", cascade="all, delete-orphan")
+    chunks: Mapped[list[Chunk]] = relationship(back_populates="section", cascade="all, delete-orphan")
+
+
+class Chunk(Base):
+    __tablename__ = "chunks"
+    __table_args__ = (UniqueConstraint("section_id", "chunk_index", name="uq_chunk_section_index"),)
+
+    id: Mapped[str] = mapped_column(String(180), primary_key=True)
+    document_id: Mapped[str] = mapped_column(ForeignKey("documents.id", ondelete="CASCADE"), nullable=False)
+    section_id: Mapped[str] = mapped_column(ForeignKey("sections.id", ondelete="CASCADE"), nullable=False)
+    chunk_index: Mapped[int] = mapped_column(Integer, nullable=False)
+    text: Mapped[str] = mapped_column(Text, nullable=False)
+    page_start: Mapped[int] = mapped_column(Integer, nullable=False)
+    page_end: Mapped[int] = mapped_column(Integer, nullable=False)
+    token_count: Mapped[int | None] = mapped_column(Integer)
+    metadata_json: Mapped[str] = mapped_column(Text, default="{}", nullable=False)
+    text_hash: Mapped[str] = mapped_column(String(64), nullable=False)
+    embedding_id: Mapped[str | None] = mapped_column(String(200))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now, nullable=False)
+
+    document: Mapped[Document] = relationship(back_populates="chunks")
+    section: Mapped[Section] = relationship(back_populates="chunks")
+
+
+class Thread(Base):
+    __tablename__ = "threads"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    title: Mapped[str] = mapped_column(String(300), nullable=False)
+    metadata_json: Mapped[str | None] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now, nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now, onupdate=utc_now, nullable=False)
+    answers: Mapped[list[Answer]] = relationship(back_populates="thread")
+
+
+class Answer(Base):
+    __tablename__ = "answers"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    thread_id: Mapped[str | None] = mapped_column(ForeignKey("threads.id", ondelete="SET NULL"))
+    question: Mapped[str] = mapped_column(Text, nullable=False)
+    answer_text: Mapped[str] = mapped_column(Text, default="", nullable=False)
+    answerable: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    model_name: Mapped[str | None] = mapped_column(String(160))
+    retrieval_metadata_json: Mapped[str] = mapped_column(Text, default="{}", nullable=False)
+    status: Mapped[str] = mapped_column(String(48), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now, nullable=False)
+
+    thread: Mapped[Thread | None] = relationship(back_populates="answers")
+    citations: Mapped[list[Citation]] = relationship(back_populates="answer", cascade="all, delete-orphan")
+
+
+class Citation(Base):
+    __tablename__ = "citations"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    answer_id: Mapped[str] = mapped_column(ForeignKey("answers.id", ondelete="CASCADE"), nullable=False)
+    section_id: Mapped[str] = mapped_column(ForeignKey("sections.id", ondelete="RESTRICT"), nullable=False)
+    chunk_id: Mapped[str | None] = mapped_column(ForeignKey("chunks.id", ondelete="SET NULL"))
+    citation_order: Mapped[int] = mapped_column(Integer, nullable=False)
+    cited_text: Mapped[str | None] = mapped_column(Text)
+    page_start: Mapped[int] = mapped_column(Integer, nullable=False)
+    page_end: Mapped[int] = mapped_column(Integer, nullable=False)
+    verification_status: Mapped[str] = mapped_column(String(48), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now, nullable=False)
+
+    answer: Mapped[Answer] = relationship(back_populates="citations")
+    section: Mapped[Section] = relationship()
+
+
+class PageExtraction(Base):
+    __tablename__ = "page_extractions"
+    __table_args__ = (UniqueConstraint("document_id", "page_number", name="uq_page_document_number"),)
+
+    id: Mapped[str] = mapped_column(String(180), primary_key=True)
+    document_id: Mapped[str] = mapped_column(ForeignKey("documents.id", ondelete="CASCADE"), nullable=False)
+    page_number: Mapped[int] = mapped_column(Integer, nullable=False)
+    text: Mapped[str] = mapped_column(Text, nullable=False)
+    normalized_text: Mapped[str] = mapped_column(Text, nullable=False)
+    character_count: Mapped[int] = mapped_column(Integer, nullable=False)
+    extraction_status: Mapped[str] = mapped_column(String(32), nullable=False)
+    warnings_json: Mapped[str] = mapped_column(Text, default="[]", nullable=False)
+    content_hash: Mapped[str] = mapped_column(String(64), nullable=False)
+
+    document: Mapped[Document] = relationship(back_populates="pages")
+
+
+class LegalStatus(Base):
+    __tablename__ = "legal_status"
+
+    id: Mapped[str] = mapped_column(String(180), primary_key=True)
+    provision_id: Mapped[str] = mapped_column(ForeignKey("sections.id", ondelete="CASCADE"), nullable=False)
+    effective_from: Mapped[datetime | None] = mapped_column(Date)
+    effective_to: Mapped[datetime | None] = mapped_column(Date)
+    status: Mapped[str] = mapped_column(String(48), nullable=False)
+    notification_source_id: Mapped[str | None] = mapped_column(String(120))
+    verified_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+    provision: Mapped[Section] = relationship()
