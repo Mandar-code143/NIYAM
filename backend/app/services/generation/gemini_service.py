@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import re
+import time
 from typing import Protocol
 
 from google import genai
@@ -127,27 +128,43 @@ class GeminiService:
 
         model_name = self.settings.gemini_model
         prompt = build_evidence_prompt(question, passages)
+        client = genai.Client(api_key=self.settings.gemini_api_key)
 
-        try:
-            client = genai.Client(api_key=self.settings.gemini_api_key)
-            response = client.models.generate_content(
-                model=model_name,
-                contents=prompt,
-                config=types.GenerateContentConfig(
-                    system_instruction=SYSTEM_INSTRUCTIONS,
-                    temperature=0.1,
-                    max_output_tokens=2048,
-                    response_mime_type="application/json",
-                    response_schema=GeminiAnswerPayload,
-                ),
-            )
-        except genai_errors.APIError as exc:
+        response = None
+        last_api_error: genai_errors.APIError | None = None
+        # Bounded retry (max 2 retries) for transient 429/503 spikes.
+        for attempt in range(3):
+            try:
+                response = client.models.generate_content(
+                    model=model_name,
+                    contents=prompt,
+                    config=types.GenerateContentConfig(
+                        system_instruction=SYSTEM_INSTRUCTIONS,
+                        temperature=0.1,
+                        max_output_tokens=2048,
+                        response_mime_type="application/json",
+                        response_schema=GeminiAnswerPayload,
+                    ),
+                )
+                break
+            except genai_errors.APIError as exc:
+                last_api_error = exc
+                status_code = getattr(exc, "code", None)
+                if status_code in {429, 503} and attempt < 2:
+                    time.sleep(1.0 * (2**attempt))
+                    continue
+                raise GeminiGenerationError(
+                    f"Gemini model '{model_name}' failed ({exc}). Verify GEMINI_API_KEY and configure a supported "
+                    "GEMINI_MODEL (e.g. gemini-2.5-flash) in your environment."
+                ) from exc
+            except Exception as exc:
+                raise GeminiGenerationError(f"Unexpected Gemini SDK failure for model '{model_name}': {exc}") from exc
+
+        if response is None and last_api_error is not None:
             raise GeminiGenerationError(
-                f"Gemini model '{model_name}' failed ({exc}). Verify GEMINI_API_KEY and configure a supported "
+                f"Gemini model '{model_name}' failed ({last_api_error}). Verify GEMINI_API_KEY and configure a supported "
                 "GEMINI_MODEL (e.g. gemini-2.5-flash) in your environment."
-            ) from exc
-        except Exception as exc:
-            raise GeminiGenerationError(f"Unexpected Gemini SDK failure for model '{model_name}': {exc}") from exc
+            )
 
         parsed_obj = getattr(response, "parsed", None)
         if isinstance(parsed_obj, GeminiAnswerPayload):

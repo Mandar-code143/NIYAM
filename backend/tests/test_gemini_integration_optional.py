@@ -10,8 +10,8 @@ from app.services.research_pipeline import run_research_query
 
 
 @pytest.mark.skipif(
-    not os.getenv("GEMINI_API_KEY"),
-    reason="GEMINI_API_KEY not configured; skipping live Gemini integration test",
+    not (os.getenv("GEMINI_API_KEY") and os.getenv("RUN_LIVE_GEMINI_TESTS") == "1"),
+    reason="Set GEMINI_API_KEY and RUN_LIVE_GEMINI_TESTS=1 to run live paid Gemini integration tests",
 )
 def test_live_gemini_section_43a_research() -> None:
     settings = get_settings()
