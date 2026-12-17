@@ -1,9 +1,11 @@
-import { AlertTriangle, Check, CheckCircle2, Copy, Info, ShieldAlert } from "lucide-react";
+import { AlertTriangle, Check, CheckCircle2, Copy, Info } from "lucide-react";
 import { useState } from "react";
 
 import { CitationBadge } from "@/components/evidence/CitationBadge";
 import type { CitationResponse, ResearchResponse } from "@/lib/api";
 import { cn } from "@/lib/utils";
+import { RefusalPanel } from "./RefusalPanel";
+import { RetrievalTrace } from "./RetrievalTrace";
 
 interface ResearchAnswerProps {
   result: ResearchResponse;
@@ -13,21 +15,26 @@ interface ResearchAnswerProps {
 export function ResearchAnswer({ result, onSelectCitation }: ResearchAnswerProps) {
   const [copied, setCopied] = useState(false);
 
+  if (!result.answerable) {
+    return <RefusalPanel result={result} onInspectSection={(secId) => onSelectCitation(secId)} />;
+  }
+
   const citationById = new Map<string, CitationResponse>(
     result.citations.map((c) => [c.section_id, c]),
   );
 
-  const processingStatus = String(result.processing["status"] ?? "unknown");
   const modelName =
     typeof result.processing["model"] === "string" ? result.processing["model"] : null;
+  const degradedMode = Boolean(result.retrieval["degraded_mode"]);
 
   const handleCopy = async () => {
     const refs = result.citations
       .map(
         (c) =>
-          `- ${c.document_title}, ${c.provision_number}${
-            c.heading ? ` (${c.heading})` : ""
-          } [${c.section_id}, pp. ${c.page_start}-${c.page_end}]`,
+          `- ${
+            c.canonical_citation ||
+            `[${c.document_title}, ${c.provision_number}, PDF pp. ${c.page_start}-${c.page_end}]`
+          } (${c.section_id})`,
       )
       .join("\n");
     const content = `${result.answer}${refs ? `\n\nVerified References:\n${refs}` : ""}`;
@@ -42,23 +49,11 @@ export function ResearchAnswer({ result, onSelectCitation }: ResearchAnswerProps
     <article className="rounded-sm border border-border bg-card p-6">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
         <div className="flex flex-wrap items-center gap-2">
-          {result.answerable ? (
-            <span className="inline-flex items-center gap-1.5 rounded-sm border border-primary/30 bg-accent px-2.5 py-1 font-mono text-[11px] font-medium text-success">
-              <CheckCircle2 className="h-3.5 w-3.5" />
-              Answerable · {result.citations.length} source reference
-              {result.citations.length === 1 ? "" : "s"} verified
-            </span>
-          ) : processingStatus === "llm_not_configured" ? (
-            <span className="inline-flex items-center gap-1.5 rounded-sm border border-warning/35 bg-gold-soft px-2.5 py-1 font-mono text-[11px] font-medium text-warning">
-              <AlertTriangle className="h-3.5 w-3.5" />
-              LLM not configured · Evidence retrieved
-            </span>
-          ) : (
-            <span className="inline-flex items-center gap-1.5 rounded-sm border border-destructive/30 bg-destructive/10 px-2.5 py-1 font-mono text-[11px] font-medium text-destructive">
-              <ShieldAlert className="h-3.5 w-3.5" />
-              Not answerable ({processingStatus})
-            </span>
-          )}
+          <span className="inline-flex items-center gap-1.5 rounded-sm border border-primary/30 bg-accent px-2.5 py-1 font-mono text-[11px] font-medium text-success">
+            <CheckCircle2 className="h-3.5 w-3.5" />
+            Answerable · {result.citations.length} source reference
+            {result.citations.length === 1 ? "" : "s"} verified
+          </span>
 
           {modelName && (
             <span className="rounded-sm bg-muted px-2 py-0.5 font-mono text-[11px] text-muted-foreground">
@@ -80,6 +75,16 @@ export function ResearchAnswer({ result, onSelectCitation }: ResearchAnswerProps
         </div>
       </div>
 
+      {degradedMode && (
+        <div className="mt-4 flex items-start gap-2.5 rounded-sm border border-warning/30 bg-gold-soft p-3 text-xs text-warning">
+          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
+          <div>
+            Semantic vector search was unavailable for this query; results were retrieved using
+            exact identifier and lexical search fallback.
+          </div>
+        </div>
+      )}
+
       <div className="mt-5 font-serif text-[17px] leading-[1.7] whitespace-pre-wrap text-foreground">
         {result.answer}
       </div>
@@ -100,35 +105,45 @@ export function ResearchAnswer({ result, onSelectCitation }: ResearchAnswerProps
             Claim-Level Statutory Traceability
           </div>
           <ul className="mt-3 space-y-3">
-            {result.claims.map((claim, idx) => (
-              <li
-                key={idx}
-                className="rounded-sm border border-border bg-background p-3.5 text-sm leading-relaxed text-foreground"
-              >
-                <p>{claim.text}</p>
-                <div className="mt-2 flex flex-wrap items-center gap-1.5">
-                  {claim.citation_ids.length > 0 ? (
-                    claim.citation_ids.map((cid) => {
-                      const cit = citationById.get(cid);
-                      const label = cit ? `${cit.document_id} · ${cit.provision_number}` : cid;
-                      return (
-                        <CitationBadge
-                          key={cid}
-                          sectionId={cid}
-                          label={label}
-                          verificationStatus={cit?.verification_status ?? "verification_incomplete"}
-                          onClick={() => onSelectCitation(cid, cit?.verification_status)}
-                        />
-                      );
-                    })
-                  ) : (
-                    <span className="font-mono text-[11px] text-warning">
-                      No verified citation attached to this claim
-                    </span>
+            {result.claims.map((claim, idx) => {
+              const supported = claim.supported !== false && claim.citation_ids.length > 0;
+              return (
+                <li
+                  key={idx}
+                  className={cn(
+                    "rounded-sm border bg-background p-3.5 text-sm leading-relaxed text-foreground",
+                    supported ? "border-border" : "border-warning/40",
                   )}
-                </div>
-              </li>
-            ))}
+                >
+                  <p>{claim.text}</p>
+                  <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                    {supported ? (
+                      claim.citation_ids.map((cid) => {
+                        const cit = citationById.get(cid);
+                        const label =
+                          cit?.canonical_citation ||
+                          (cit ? `${cit.document_id} · ${cit.provision_number}` : cid);
+                        return (
+                          <CitationBadge
+                            key={cid}
+                            sectionId={cid}
+                            label={label}
+                            verificationStatus={
+                              cit?.verification_status ?? "verification_incomplete"
+                            }
+                            onClick={() => onSelectCitation(cid, cit?.verification_status)}
+                          />
+                        );
+                      })
+                    ) : (
+                      <span className="font-mono text-[11px] text-warning">
+                        Unverified claim — no verified statutory citation attached
+                      </span>
+                    )}
+                  </div>
+                </li>
+              );
+            })}
           </ul>
         </div>
       )}
@@ -149,9 +164,7 @@ export function ResearchAnswer({ result, onSelectCitation }: ResearchAnswerProps
                 key={cit.section_id}
                 type="button"
                 onClick={() => onSelectCitation(cit.section_id, cit.verification_status)}
-                className={cn(
-                  "flex flex-col items-start rounded-sm border border-border bg-background p-3 text-left transition-colors hover:border-primary/40 hover:bg-accent",
-                )}
+                className="flex flex-col items-start rounded-sm border border-border bg-background p-3 text-left transition-colors hover:border-primary/40 hover:bg-accent"
               >
                 <div className="flex w-full items-center justify-between gap-2">
                   <span className="font-mono text-xs font-medium text-primary">
@@ -162,7 +175,9 @@ export function ResearchAnswer({ result, onSelectCitation }: ResearchAnswerProps
                     Source reference verified
                   </span>
                 </div>
-                <div className="mt-1 text-xs font-medium text-foreground">{cit.document_title}</div>
+                <div className="mt-1 text-xs font-medium text-foreground">
+                  {cit.canonical_citation || cit.document_title}
+                </div>
                 <div className="mt-0.5 text-xs text-muted-foreground">
                   Provision {cit.provision_number}
                   {cit.heading ? ` · ${cit.heading}` : ""} ·{" "}
@@ -175,6 +190,8 @@ export function ResearchAnswer({ result, onSelectCitation }: ResearchAnswerProps
           </div>
         </div>
       )}
+
+      <RetrievalTrace retrieval={result.retrieval} />
     </article>
   );
 }

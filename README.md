@@ -1,24 +1,18 @@
 # NIYAM — Cited Statutory Legal Research Assistant
 
-NIYAM is an AI-powered statutory legal research workstation for **Indian Information Technology and Data Protection Law**. Every research response is grounded in verbatim statutory provisions extracted from official Government of India PDFs and verified against a local SQLite database before citations are displayed.
+NIYAM is an AI-powered statutory legal research workstation for **Indian Information Technology and Data Protection Law**. Every research response is grounded in verbatim statutory provisions extracted from official Government of India PDFs, retrieved via **Hybrid Search (Exact Identifier + SQLite FTS5 + Semantic ChromaDB + Reciprocal Rank Fusion)**, and verified against a local SQLite database before citations are displayed.
 
-## Day 1 Scope
+## Architecture & Scope (Day 1 + Day 2)
 
-Day 1 delivers the corpus pipeline and end-to-end thin slice:
-
-1. Official statutory PDF ingestion for four primary instruments (`IT_ACT_2000`, `DPDP_ACT_2023`, `SPDI_RULES_2011`, `DPDP_RULES_2025`).
-2. Page-aware PyMuPDF extraction (`PageExtraction`) retaining original text, page numbers, hashes, and layout warnings.
-3. Document-specific legal section & rule parsing (`Section`) with alphabetic suffix support (`43A`, `66A`), marginal-heading alignment, bilingual Gazette page filtering, and schedule isolation.
-4. Deterministic legal-aware chunking (`Chunk`) keeping provisions intact or splitting long provisions at subsection boundaries.
-5. Basic statutory retrieval (exact legal identifier recognition + SQLite FTS5 with lexical fallback).
-6. Server-side Google Gen AI structured generation (`google-genai`) + database-backed citation verification (`CitationVerifier`) + Answer/Citation persistence (`Answer`, `Citation`, `Thread`).
-7. TanStack Start workstation UI with Research (`/`), Sources (`/sources`), Ingestion Status (`/ingestion`), Evidence Panel, and Citation Drawer.
-
-## Architecture
-
-- **Frontend:** TanStack Start + React 19 + TypeScript + Vite + Tailwind CSS v4 + Radix UI + Lucide Icons (`http://localhost:3000` or Vite dev port).
-- **Backend:** Separate Python 3.10+ FastAPI service (`http://localhost:8000`) + SQLAlchemy 2.0 + SQLite + PyMuPDF + Google Gen AI SDK (`google-genai`).
-- **Security boundary:** `GEMINI_API_KEY` is read strictly by the Python backend and is never exposed to the browser. Hosted Lovable browser previews do not execute the Python backend.
+- **Frontend:** TanStack Start + React 19 + TypeScript + Vite + Tailwind CSS v4 + Radix UI + Lucide Icons (`http://localhost:3000`).
+- **Backend:** Separate Python 3.10+ FastAPI service (`http://localhost:8000`) + SQLAlchemy 2.0 + SQLite + PyMuPDF + Sentence-Transformers + ChromaDB + Google Gen AI SDK (`google-genai`).
+- **Corpus:** Four official statutory instruments (`IT_ACT_2000`, `DPDP_ACT_2023`, `SPDI_RULES_2011`, `DPDP_RULES_2025`) — `209` parsed provisions and `237` section-aware chunks.
+- **Day 2 Capabilities:**
+  - Synchronized SQLite FTS5 (`sections_fts` and `chunks_fts`) with hash-based tracking and zero write side-effects during read queries.
+  - Local CPU embeddings via `sentence-transformers/all-MiniLM-L6-v2` (384-dim normalized vectors) persisted in ChromaDB (`storage/chroma/`, collection `niyam_legal_chunks_v1`).
+  - Hybrid Retrieval + Weighted Reciprocal Rank Fusion (`RRF_K=60`, weights `exact=3.0`, `lexical=1.0`, `semantic=1.0`) with automatic degraded-mode fallback if Chroma/model is unavailable.
+  - Canonical database-backed citation formatting (`[Document Short Title, Section/Rule X, PDF pp. Y–Z]`) and chunk/section/claim verification.
+  - Conservative scope screening + calibrated evidence sufficiency refusal (`out_of_scope`, `no_evidence`, `insufficient_evidence`, `ambiguous_provision`, `citation_validation_failed`) with clearly labelled closest-section suggestions.
 
 ## Folder Structure
 
@@ -26,27 +20,34 @@ Day 1 delivers the corpus pipeline and end-to-end thin slice:
 build-it-better-main/
 ├── backend/
 │   ├── app/
-│   │   ├── api/routes/          # health, documents, research, ingestion
+│   │   ├── api/routes/          # health, documents, research, ingestion, retrieval
 │   │   ├── database/            # SQLAlchemy models, engine, Pydantic schemas
 │   │   ├── services/
 │   │   │   ├── ingestion/       # source_registry, download_service, pdf_extractor, section_parser, chunker, ingestion_service
-│   │   │   ├── retrieval/       # basic_retriever (identifier + FTS5 + lexical fallback)
+│   │   │   ├── retrieval/       # basic_retriever, fts_index_manager, embedding_service, vector_store, vector_index_manager, fusion, hybrid_retriever, closest_sections
 │   │   │   ├── generation/      # gemini_service
+│   │   │   ├── citation_formatter.py
 │   │   │   ├── citation_verifier.py
+│   │   │   ├── refusal_service.py
 │   │   │   └── research_pipeline.py
 │   │   ├── config.py
 │   │   └── main.py
-│   ├── tests/                   # Pytest suites (mocked Gemini for unit tests)
+│   ├── tests/                   # Pytest suites + Day 2 retrieval benchmark fixtures
 │   └── requirements.txt
 ├── data/
 │   ├── raw/                     # Official statutory PDFs
 │   └── manifests/               # source_manifest.json
 ├── docs/
 │   ├── DAY1_GAP_AUDIT.md
-│   └── DAY1_COMPLETION_REPORT.md
+│   ├── DAY1_COMPLETION_REPORT.md
+│   ├── DAY2_GAP_AUDIT.md
+│   └── DAY2_COMPLETION_REPORT.md
+├── reports/
+│   └── day2_retrieval_benchmark.json
 ├── scripts/
 │   ├── download_sources.py
-│   └── verify_sources.py
+│   ├── verify_sources.py
+│   └── evaluate_retrieval.py
 ├── src/
 │   ├── components/              # layout, research, evidence, documents, ingestion, ui
 │   ├── lib/api.ts               # Typed FastAPI client
@@ -68,68 +69,80 @@ build-it-better-main/
 
 ### 1. Environment Variables
 
-Copy `.env.example` to `.env` in the project root:
+Copy `.env.example` to `.env` in the project root and set `GEMINI_API_KEY`:
 
-```sh
-cp .env.example .env
+```powershell
+Copy-Item .env.example .env
 ```
 
-Set `GEMINI_API_KEY` in `.env` for live AI answer generation. If `GEMINI_API_KEY` is unset, corpus ingestion, parsing, database persistence, source browsing, and statutory retrieval still work; answer generation returns an explicit `llm_not_configured` state.
+Key Day 2 variables in `.env.example`:
 
-### 2. Python Backend Setup
+- `EMBEDDING_MODEL=sentence-transformers/all-MiniLM-L6-v2`
+- `EMBEDDING_DEVICE=cpu`
+- `CHROMA_PERSIST_DIR=storage/chroma`
+- `CHROMA_COLLECTION_NAME=niyam_legal_chunks_v1`
+- `RRF_K=60`, `RRF_EXACT_WEIGHT=3.0`, `RRF_LEXICAL_WEIGHT=1.0`, `RRF_SEMANTIC_WEIGHT=1.0`
 
-```sh
+### 2. Python Dependencies (CPU-Compatible)
+
+```powershell
 python -m venv .venv
-# Windows PowerShell: .venv\Scripts\Activate.ps1
-# macOS/Linux: source .venv/bin/activate
-pip install -r backend/requirements.txt
+.\.venv\Scripts\Activate.ps1
+pip install -r backend\requirements.txt
 ```
 
-### 3. Download & Verify Official PDFs
+`sentence-transformers`, `chromadb`, and `numpy` run on CPU by default—no GPU/CUDA setup is required. On first run with internet access, `sentence-transformers/all-MiniLM-L6-v2` is downloaded once into your HuggingFace cache; subsequent starts load directly from the local cache (`local_files_only=True` first).
 
-```sh
-python scripts/download_sources.py
-python scripts/verify_sources.py
+### 3. Verify PDFs, Ingest Corpus, and Build Vector Index
+
+```powershell
+python scripts\verify_sources.py
 ```
 
-If an official portal temporarily blocks automated download, place the official PDF manually in `data/raw/<DOCUMENT_ID>.pdf` and re-run `python scripts/verify_sources.py`.
+Start the backend (`uvicorn`), then ingest and build/sync the ChromaDB vector index (`storage/chroma/` is derived from SQLite `storage/niyam.db` and is always rebuildable):
 
-### 4. Start the Backend API (`http://localhost:8000`)
-
-```sh
+```powershell
 uvicorn app.main:app --app-dir backend --host 127.0.0.1 --port 8000 --reload
 ```
 
-On startup, SQLite initializes at `storage/niyam.db` (anchored to project root). Trigger ingestion via the **Ingestion status** UI page (`/ingestion`) or `POST http://localhost:8000/api/ingestion/run`.
+In another terminal (or via the `/ingestion` UI):
 
-### 5. Frontend Setup & Startup (`http://localhost:3000`)
+```powershell
+Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8000/api/ingestion/run
+Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8000/api/retrieval/reindex -ContentType "application/json" -Body '{"force_rebuild": false}'
+Invoke-RestMethod http://127.0.0.1:8000/api/retrieval/status
+```
 
-```sh
+### 4. Start the TanStack Start Frontend (`http://localhost:3000`)
+
+```powershell
 npm install
 npm run dev -- --port 3000
 ```
 
-If Vite runs on port `5173`, `CORS_ORIGINS` already allows both `http://localhost:3000` and `http://localhost:5173`.
+## Running Tests & Retrieval Benchmark
 
-## Running Tests & Checks
+```powershell
+# Backend tests (mocked Gemini & local fixtures)
+python -m pytest -c backend\pytest.ini backend\tests -v
 
-```sh
-# Backend unit tests (uses mocked Gemini; optional live test skips if GEMINI_API_KEY is unset)
-pytest backend/tests
+# Optional live Gemini integration test
+$env:RUN_LIVE_GEMINI_TESTS="1"
+python -m pytest -c backend\pytest.ini backend\tests\test_gemini_integration_optional.py -v
+Remove-Item Env:RUN_LIVE_GEMINI_TESTS
 
-# Frontend tests, typecheck, lint, and production build
+# Day 2 retrieval benchmark (writes reports/day2_retrieval_benchmark.json)
+python scripts\evaluate_retrieval.py --k 5
+
+# Frontend checks
 npm test
 npx tsc --noEmit
 npm run lint
 npm run build
 ```
 
-## Citation Limitations & Legal Disclaimer
+## Understanding Refusal & Troubleshooting
 
-- **Source reference verified** confirms that a cited identifier (`section_id`) maps to an actual stored statutory provision in NIYAM's SQLite corpus and was present in the retrieved evidence context. It does **not** certify complete legal correctness or current enforcement/commencement status unless verified notifications are stored.
-- NIYAM provides statutory research assistance only and does **not** constitute personalized legal advice.
-
-## Day 1 Limitations & Planned Day 2 Extensions
-
-- **Day 1 Limitations:** Lexical + FTS5 retrieval only (no dense vector search or ChromaDB yet), single-turn research answers without full multi-turn thread history UI, and commencement/amendment notifications stored as unverified metadata placeholders.
-- **Planned Day 2:** Sentence-Transformer embeddings + ChromaDB vector index, Reciprocal Rank Fusion (RRF) hybrid retrieval, agentic tool orchestration, and richer refusal/closest-provision guidance.
+- **Refusal behaviour:** When a query is clearly outside Indian IT/data-protection law (`out_of_scope`), asks for a non-existent section (`no_evidence`), has ambiguous bare numbers like `"Section 8"` (`ambiguous_provision`), or fails relevance thresholds (`insufficient_evidence`), NIYAM skips Gemini generation and displays a calm refusal notice along with **suggested closest provisions** (explicitly labelled as _not_ verified support for an answer).
+- **Model/Index errors:** If the embedding model cannot download or `storage/chroma/` is missing or incompatible, `hybrid_retrieve` automatically switches to **degraded mode** (Exact Identifier + SQLite FTS5/lexical) and reports the degraded state in `/api/retrieval/status` and the UI's collapsible **Retrieval details** trace. Rebuild the vector index via `POST /api/retrieval/reindex` with `{"force_rebuild": true}`.
+- **Disclaimer:** NIYAM provides statutory legal research assistance only and does not constitute personalized legal advice.

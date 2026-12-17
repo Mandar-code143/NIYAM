@@ -7,7 +7,8 @@ from sqlalchemy import select, text
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session, joinedload
 
-from app.database.models import Document, Section
+from app.database.models import Chunk, Document, Section
+from app.services.retrieval.fts_index_manager import get_fts_status
 
 
 @dataclass(frozen=True)
@@ -56,6 +57,10 @@ _STOPWORDS = frozenset(
 )
 
 
+def _is_statutory_year(token: str) -> bool:
+    return token.isdigit() and len(token) == 4 and 1900 <= int(token) <= 2100
+
+
 def extract_legal_identifiers(query: str) -> list[str]:
     """Extract normalized section/rule identifiers (e.g. '43A', '66A', '3', 'IT_ACT_2000_S43A')."""
     found: list[str] = []
@@ -69,12 +74,16 @@ def extract_legal_identifiers(query: str) -> list[str]:
 
     for match in _PROVISION_REF_RE.finditer(query):
         num = match.group(1).upper()
+        if _is_statutory_year(num):
+            continue
         if num not in seen:
             seen.add(num)
             found.append(num)
 
     for match in _BARE_NUM_SUFFIX_RE.finditer(query):
         num = match.group(1).upper()
+        if _is_statutory_year(num):
+            continue
         if num not in seen:
             seen.add(num)
             found.append(num)
@@ -101,33 +110,14 @@ def _tokenize(query: str) -> list[str]:
     return [tok for tok in tokens if tok not in _STOPWORDS]
 
 
-def _ensure_fts5_index(session: Session) -> bool:
-    """Create and sync a SQLite FTS5 index over sections if FTS5 is supported."""
-    bind = session.get_bind()
-    if bind is None or bind.dialect.name != "sqlite":
+def _is_fts5_ready(session: Session, table_name: str = "sections_fts") -> bool:
+    """Read-only check verifying FTS5 table exists and is synchronized with SQLite."""
+    status = get_fts_status(session)
+    if not status.fts5_available or not status.in_sync:
         return False
-    try:
-        session.execute(
-            text(
-                "CREATE VIRTUAL TABLE IF NOT EXISTS sections_fts "
-                "USING fts5(section_id UNINDEXED, document_id UNINDEXED, provision_number, heading, full_text)"
-            )
-        )
-        sec_count = session.execute(text("SELECT COUNT(*) FROM sections")).scalar() or 0
-        fts_count = session.execute(text("SELECT COUNT(*) FROM sections_fts")).scalar() or 0
-        if int(sec_count) != int(fts_count):
-            session.execute(text("DELETE FROM sections_fts"))
-            session.execute(
-                text(
-                    "INSERT INTO sections_fts(section_id, document_id, provision_number, heading, full_text) "
-                    "SELECT id, document_id, provision_number, COALESCE(heading, ''), full_text FROM sections"
-                )
-            )
-            session.commit()
-        return True
-    except SQLAlchemyError:
-        session.rollback()
-        return False
+    if table_name == "chunks_fts":
+        return status.chunks_indexed > 0
+    return status.sections_indexed > 0
 
 
 def _fts5_search(
@@ -282,11 +272,11 @@ def retrieve_provisions(
                     score = min(0.99, score + 0.04)
                 add_passage(sec, score, "exact_identifier")
 
-    # 2. Keyword search (SQLite FTS5 with lexical fallback)
+    # 2. Keyword search (read-only SQLite FTS5 with lexical fallback)
     tokens = _tokenize(cleaned_query)
     if tokens:
         used_fts = False
-        if _ensure_fts5_index(session):
+        if _is_fts5_ready(session, "sections_fts"):
             try:
                 fts_hits = _fts5_search(session, tokens, document_id=document_id, limit=limit * 2)
                 used_fts = True
@@ -318,3 +308,98 @@ def retrieve_provisions(
         methods_used=methods_used,
         passages=ordered,
     )
+
+
+def search_chunks_lexical(
+    session: Session,
+    query: str,
+    document_id: str | None = None,
+    limit: int = 20,
+    force_fallback: bool = False,
+) -> tuple[list[tuple[Chunk, float, str]], str]:
+    """Read-only chunk-level lexical search using chunks_fts with automatic lexical fallback."""
+    tokens = _tokenize(query)
+    if not tokens:
+        return [], "none"
+
+    if not force_fallback and _is_fts5_ready(session, "chunks_fts"):
+        clean_tokens = [tok.replace('"', "") for tok in tokens[:10] if tok.replace('"', "")]
+        if clean_tokens:
+            try:
+                def _run_chunk_fts(match_expr: str) -> list[tuple[str, float]]:
+                    sql = (
+                        "SELECT chunk_id, bm25(chunks_fts, 4.0, 2.5, 1.0) AS rank_score "
+                        "FROM chunks_fts WHERE chunks_fts MATCH :q "
+                    )
+                    params: dict[str, object] = {"q": match_expr, "limit": limit}
+                    if document_id:
+                        sql += "AND document_id = :doc_id "
+                        params["doc_id"] = document_id
+                    sql += "ORDER BY rank_score LIMIT :limit"
+                    rows = session.execute(text(sql), params).fetchall()
+                    out: list[tuple[str, float]] = []
+                    for row in rows:
+                        raw = abs(float(row[1]))
+                        norm = min(0.84, round(0.35 + (raw / (raw + 5.0)) * 0.49, 4))
+                        out.append((str(row[0]), norm))
+                    return out
+
+                seen: dict[str, float] = {}
+                if len(clean_tokens) > 1:
+                    and_expr = " AND ".join(f'"{tok}"' for tok in clean_tokens)
+                    for cid, sc in _run_chunk_fts(and_expr):
+                        seen[cid] = min(0.88, round(sc + 0.06, 4))
+                if len(seen) < limit:
+                    or_expr = " OR ".join(f'"{tok}"' for tok in clean_tokens)
+                    for cid, sc in _run_chunk_fts(or_expr):
+                        if cid not in seen:
+                            seen[cid] = sc
+
+                ranked_ids = sorted(seen.items(), key=lambda x: -x[1])[:limit]
+                if ranked_ids:
+                    chunk_rows = session.scalars(
+                        select(Chunk)
+                        .options(joinedload(Chunk.section).joinedload(Section.document))
+                        .where(Chunk.id.in_([cid for cid, _ in ranked_ids]))
+                    ).all()
+                    by_id = {c.id: c for c in chunk_rows}
+                    results = [
+                        (by_id[cid], score, "fts5")
+                        for cid, score in ranked_ids
+                        if cid in by_id
+                    ]
+                    return results, "fts5"
+                return [], "fts5"
+            except SQLAlchemyError:
+                pass
+
+    # Pure Python lexical fallback (never mutates DB)
+    stmt = select(Chunk).options(joinedload(Chunk.section).joinedload(Section.document))
+    if document_id:
+        stmt = stmt.where(Chunk.document_id == document_id)
+    all_chunks = list(session.scalars(stmt).all())
+    if not all_chunks:
+        return [], "lexical_fallback"
+
+    token_set = set(tokens)
+    scored: list[tuple[Chunk, float, str]] = []
+    for ch in all_chunks:
+        sec = ch.section
+        heading_l = ((sec.heading if sec else "") or "").lower()
+        prov_l = (sec.provision_number if sec else "").lower()
+        body_l = ch.text.lower()
+        hits = 0.0
+        for tok in token_set:
+            if tok == prov_l:
+                hits += 3.0
+            if tok in heading_l:
+                hits += 2.0
+            elif tok in body_l:
+                hits += 1.0
+        if hits > 0:
+            max_possible = len(token_set) * 2.0 + 1.0
+            score = min(0.84, round(0.25 + min(1.0, hits / max_possible) * 0.59, 4))
+            scored.append((ch, score, "lexical_fallback"))
+
+    scored.sort(key=lambda item: (-item[1], item[0].page_start, item[0].id))
+    return scored[:limit], "lexical_fallback"

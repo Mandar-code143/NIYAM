@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-17T14:03:15.226208+00:00",
+  "generated_at": "2026-12-17T15:04:27.130269+00:00",
   "documents": {
     "IT_ACT_2000": {
       "document_id": "IT_ACT_2000",
@@ -13,9 +13,7 @@
       "parsing_status": "completed",
       "chunking_status": "completed",
       "persistence_status": "completed",
-      "warnings": [
-        "Skipped front-matter/empty pages: [1, 2, 3, 4, 5, 6]"
-      ],
+      "warnings": ["Skipped front-matter/empty pages: [1, 2, 3, 4, 5, 6]"],
       "manual_placement": "Place the official PDF at data/raw/IT_ACT_2000.pdf, then run scripts/verify_sources.py",
       "retrieved_at": "2026-12-16T15:18:09.348224+00:00",
       "sha256": "003b3218fe399b293c73f6aef9ca52e5c1d080388c43fb0523572c1dc5f3d529",
@@ -79,9 +77,7 @@
       "page_count": 41,
       "download_status": "downloaded",
       "validation_status": "valid_pdf",
-      "warnings": [
-        "Skipped 23 Hindi Gazette pages (1-23); parsed English statutory text"
-      ],
+      "warnings": ["Skipped 23 Hindi Gazette pages (1-23); parsed English statutory text"],
       "provisions_parsed": 30,
       "chunks_created": 39
     }

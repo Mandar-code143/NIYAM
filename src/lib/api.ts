@@ -54,6 +54,7 @@ export interface SectionDetail extends SectionSummary {
   official_url: string;
   source_sha256: string | null;
   source_version: string | null;
+  canonical_citation?: string | null;
 }
 
 export interface SectionListResponse {
@@ -67,6 +68,7 @@ export interface SectionListResponse {
 export interface ClaimResponse {
   text: string;
   citation_ids: string[];
+  supported?: boolean;
 }
 
 export interface CitationResponse {
@@ -80,6 +82,8 @@ export interface CitationResponse {
   official_url: string;
   verification_status: string;
   excerpt: string | null;
+  chunk_id?: string | null;
+  canonical_citation?: string | null;
 }
 
 export interface EvidenceResponse {
@@ -92,6 +96,26 @@ export interface EvidenceResponse {
   page_end: number;
   score: number;
   retrieval_method: string;
+  chunk_id?: string | null;
+  contributing_channels?: string[];
+  fused_rank?: number | null;
+  channel_ranks?: Record<string, number>;
+  granularity?: string;
+}
+
+export interface ClosestSectionResponse {
+  section_id: string;
+  document_id: string;
+  document_title: string;
+  provision_type: string;
+  provision_number: string;
+  heading: string | null;
+  page_start: number;
+  page_end: number;
+  match_channels: string[];
+  suggestion_only: boolean;
+  official_url: string;
+  reason: string;
 }
 
 export interface ResearchResponse {
@@ -102,9 +126,44 @@ export interface ResearchResponse {
   citations: CitationResponse[];
   evidence: EvidenceResponse[];
   refusal_reason: string | null;
+  refusal_message?: string | null;
+  closest_sections?: ClosestSectionResponse[];
   retrieval: Record<string, unknown>;
   processing: Record<string, unknown>;
   created_at: string;
+}
+
+export interface RetrievalStatusResponse {
+  chroma_available: boolean;
+  collection_name: string;
+  indexed_chunk_count: number;
+  expected_chunk_count: number;
+  index_in_sync: boolean;
+  index_compatible: boolean;
+  embedding_model: string;
+  embedding_dimension: number | null;
+  model_loaded: boolean;
+  last_index_update: string | null;
+  fts5_available: boolean;
+  fts5_in_sync: boolean;
+  degraded_mode: boolean;
+  degraded_reasons: string[];
+}
+
+export interface ReindexResponse {
+  status: string;
+  collection_name: string;
+  embedding_model: string;
+  embedding_dimension: number | null;
+  expected_chunks: number;
+  indexed_chunks: number;
+  upserted_chunks: number;
+  deleted_stale_chunks: number;
+  rebuilt: boolean;
+  corpus_hash: string;
+  elapsed_ms: number;
+  warnings: string[];
+  error: string | null;
 }
 
 export interface IngestionDocumentStatus {
@@ -288,6 +347,24 @@ export function runIngestion(
     body: {
       document_ids: options.documentIds ?? null,
       force: options.force ?? false,
+    },
+    ...(signal ? { signal } : {}),
+    timeoutMs: 120_000,
+  });
+}
+
+export function getRetrievalStatus(signal?: AbortSignal): Promise<RetrievalStatusResponse> {
+  return requestJson<RetrievalStatusResponse>("/retrieval/status", signal ? { signal } : {});
+}
+
+export function triggerReindex(
+  options: { forceRebuild?: boolean } = {},
+  signal?: AbortSignal,
+): Promise<ReindexResponse> {
+  return requestJson<ReindexResponse>("/retrieval/reindex", {
+    method: "POST",
+    body: {
+      force_rebuild: options.forceRebuild ?? false,
     },
     ...(signal ? { signal } : {}),
     timeoutMs: 120_000,

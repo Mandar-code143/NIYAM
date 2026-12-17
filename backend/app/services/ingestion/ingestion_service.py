@@ -18,6 +18,7 @@ from app.services.ingestion.download_service import (
 from app.services.ingestion.pdf_extractor import PdfExtractionResult, extract_pdf_pages
 from app.services.ingestion.section_parser import ParseResult, parse_document_provisions
 from app.services.ingestion.source_registry import SOURCE_BY_ID, SOURCES, SourceSpec
+from app.services.retrieval.fts_index_manager import sync_fts_in_transaction
 
 
 @dataclass
@@ -290,6 +291,8 @@ def _persist_document_payload(
             )
         )
 
+    session.flush()
+    sync_fts_in_transaction(session)
     session.commit()
 
 
@@ -423,11 +426,12 @@ def ingest_document(
     else:
         summary.parsing_status = "completed"
 
-    # Stage 4: Chunk provisions
+    # Stage 4: Chunk provisions with page-level text map for exact chunk page provenance
     summary.chunking_status = "chunking"
     if track_live:
         coordinator.set_status(summary)
-    chunks = chunk_provisions(parsed.provisions)
+    page_texts = {page.page_number: page.normalized_text for page in extraction.pages}
+    chunks = chunk_provisions(parsed.provisions, page_texts=page_texts)
     summary.chunks_created = len(chunks)
     summary.chunking_status = "completed" if chunks else "needs_review"
 

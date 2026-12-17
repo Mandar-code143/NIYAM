@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session, joinedload
 from app.database.database import get_db
 from app.database.models import Document, PageExtraction, Section
 from app.database.schemas import DocumentResponse, SectionDetail, SectionListResponse, SectionSummary
+from app.services.citation_formatter import format_verified_citation
 from app.services.ingestion.download_service import read_manifest
 from app.services.ingestion.source_registry import SOURCE_BY_ID, SOURCES
 
@@ -182,6 +183,12 @@ def get_section_detail(section_id: str, db: Session = Depends(get_db)) -> Sectio
         )
 
     doc = section.document
+    canonical = None
+    try:
+        canonical = format_verified_citation(section)
+    except ValueError:
+        canonical = None
+
     return SectionDetail(
         id=section.id,
         document_id=section.document_id,
@@ -201,4 +208,5 @@ def get_section_detail(section_id: str, db: Session = Depends(get_db)) -> Sectio
         official_url=doc.official_url,
         source_sha256=doc.source_sha256,
         source_version=doc.source_version,
+        canonical_citation=canonical,
     )
