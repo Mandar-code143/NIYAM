@@ -84,7 +84,7 @@ export function CitationDrawer({ sectionId, verificationStatus, onClose }: Citat
           </SheetTitle>
           <SheetDescription className="text-xs text-muted-foreground">
             {detail
-              ? `${detail.document_title} · ${detail.hierarchy_path}`
+              ? `${detail.canonical_citation ? `${detail.canonical_citation} · ` : ""}${detail.document_title} · ${detail.hierarchy_path}`
               : "Retrieving exact stored provision text from the NIYAM database."}
           </SheetDescription>
         </SheetHeader>

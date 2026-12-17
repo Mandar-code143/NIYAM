@@ -56,9 +56,9 @@ export function EvidencePanel({
         </div>
       ) : (
         <div className="mt-4 space-y-3">
-          {evidence.map((item) => (
+          {evidence.map((item, idx) => (
             <EvidenceItem
-              key={item.section_id}
+              key={item.chunk_id || `${item.section_id}-${idx}`}
               item={item}
               documentTitle={titleById.get(item.document_id) ?? item.document_id}
               onInspect={onInspectSection}
