@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from typing import Literal
 from datetime import datetime
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -38,6 +39,7 @@ class DocumentResponse(BaseModel):
 class SectionSummary(BaseModel):
     id: str
     document_id: str
+    parent_section_id: str | None = None
     provision_type: str
     provision_number: str
     heading: str | None
@@ -48,6 +50,32 @@ class SectionSummary(BaseModel):
     page_end: int
     parse_status: str
     parse_confidence: float
+
+
+class LibrarySearchItem(BaseModel):
+    section_id: str
+    document_id: str
+    document_title: str
+    document_short_title: str
+    provision_type: str
+    provision_number: str
+    heading: str | None
+    part_name: str | None
+    chapter_name: str | None
+    hierarchy_path: str
+    page_start: int
+    page_end: int
+    parse_status: str
+    match_excerpt: str
+    canonical_citation: str | None = None
+
+
+class LibrarySearchResponse(BaseModel):
+    query: str
+    total: int
+    limit: int
+    offset: int
+    items: list[LibrarySearchItem] = Field(default_factory=list)
 
 
 class SectionDetail(SectionSummary):
@@ -128,6 +156,7 @@ class ClosestSectionResponse(BaseModel):
 
 class ResearchResponse(BaseModel):
     answer_id: str
+    thread_id: str | None = None
     answerable: bool
     answer: str
     claims: list[ClaimResponse] = Field(default_factory=list)
@@ -208,6 +237,87 @@ class IngestionRunResponse(BaseModel):
     started_at: datetime
     completed_at: datetime
     documents: list[IngestionDocumentStatus]
+
+
+class ThreadCreate(BaseModel):
+    title: str = Field(min_length=1, max_length=200)
+
+
+class ThreadRename(BaseModel):
+    title: str = Field(min_length=1, max_length=200)
+
+
+class ThreadSummary(BaseModel):
+    id: str
+    title: str
+    created_at: datetime
+    updated_at: datetime
+    answer_count: int
+    pin_count: int = 0
+    latest_question: str | None = None
+
+
+class ThreadListResponse(BaseModel):
+    total: int
+    limit: int
+    offset: int
+    items: list[ThreadSummary] = Field(default_factory=list)
+
+
+class ThreadAnswerResponse(BaseModel):
+    id: str
+    thread_id: str | None = None
+    question: str
+    answer: str
+    answerable: bool
+    status: str
+    model_name: str | None = None
+    refusal_reason: str | None = None
+    claims: list[ClaimResponse] = Field(default_factory=list)
+    citations: list[CitationResponse] = Field(default_factory=list)
+    closest_sections: list[ClosestSectionResponse] = Field(default_factory=list)
+    retrieval: dict[str, object] = Field(default_factory=dict)
+    created_at: datetime
+
+
+class ThreadPinCreate(BaseModel):
+    target_type: Literal["answer", "section"]
+    answer_id: str | None = None
+    section_id: str | None = None
+    note: str | None = Field(default=None, max_length=500)
+    suggestion_only: bool = False
+
+
+class ThreadPinResponse(BaseModel):
+    id: str
+    thread_id: str
+    target_type: str
+    target_id: str
+    answer_id: str | None = None
+    section_id: str | None = None
+    title: str
+    document_id: str | None = None
+    document_title: str | None = None
+    provision_type: str | None = None
+    provision_number: str | None = None
+    canonical_citation: str | None = None
+    page_start: int | None = None
+    page_end: int | None = None
+    official_url: str | None = None
+    excerpt: str | None = None
+    note: str | None = None
+    suggestion_only: bool = False
+    created_at: datetime
+
+
+class ThreadDetailResponse(BaseModel):
+    id: str
+    title: str
+    created_at: datetime
+    updated_at: datetime
+    answer_count: int
+    answers: list[ThreadAnswerResponse] = Field(default_factory=list)
+    pins: list[ThreadPinResponse] = Field(default_factory=list)
 
 
 class ErrorBody(BaseModel):

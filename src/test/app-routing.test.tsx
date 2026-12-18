@@ -18,7 +18,7 @@ describe("App routing", () => {
       context: { queryClient: new QueryClient() },
     });
 
-    for (const path of ["/", "/sources", "/ingestion"]) {
+    for (const path of ["/", "/sources", "/ingestion", "/threads", "/threads/sample-1/print"]) {
       const matches = router.matchRoutes(path);
       expect(matches.at(-1)?.routeId).not.toBe(rootRouteId);
     }

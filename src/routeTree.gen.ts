@@ -12,6 +12,8 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as IngestionRouteImport } from './routes/ingestion'
 import { Route as SourcesRouteImport } from './routes/sources'
+import { Route as ThreadsIndexRouteImport } from './routes/threads.index'
+import { Route as ThreadsThreadIdPrintRouteImport } from './routes/threads.$threadId.print'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -28,35 +30,60 @@ const SourcesRoute = SourcesRouteImport.update({
   path: '/sources',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ThreadsIndexRoute = ThreadsIndexRouteImport.update({
+  id: '/threads/',
+  path: '/threads/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ThreadsThreadIdPrintRoute = ThreadsThreadIdPrintRouteImport.update({
+  id: '/threads/$threadId/print',
+  path: '/threads/$threadId/print',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/ingestion': typeof IngestionRoute
   '/sources': typeof SourcesRoute
+  '/threads/': typeof ThreadsIndexRoute
+  '/threads/$threadId/print': typeof ThreadsThreadIdPrintRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/ingestion': typeof IngestionRoute
   '/sources': typeof SourcesRoute
+  '/threads': typeof ThreadsIndexRoute
+  '/threads/$threadId/print': typeof ThreadsThreadIdPrintRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/ingestion': typeof IngestionRoute
   '/sources': typeof SourcesRoute
+  '/threads/': typeof ThreadsIndexRoute
+  '/threads/$threadId/print': typeof ThreadsThreadIdPrintRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/ingestion' | '/sources'
+  fullPaths:
+    '/' | '/ingestion' | '/sources' | '/threads/' | '/threads/$threadId/print'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/ingestion' | '/sources'
-  id: '__root__' | '/' | '/ingestion' | '/sources'
+  to: '/' | '/ingestion' | '/sources' | '/threads' | '/threads/$threadId/print'
+  id:
+    | '__root__'
+    | '/'
+    | '/ingestion'
+    | '/sources'
+    | '/threads/'
+    | '/threads/$threadId/print'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   IngestionRoute: typeof IngestionRoute
   SourcesRoute: typeof SourcesRoute
+  ThreadsIndexRoute: typeof ThreadsIndexRoute
+  ThreadsThreadIdPrintRoute: typeof ThreadsThreadIdPrintRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -82,6 +109,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SourcesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/threads/': {
+      id: '/threads/'
+      path: '/threads'
+      fullPath: '/threads/'
+      preLoaderRoute: typeof ThreadsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/threads/$threadId/print': {
+      id: '/threads/$threadId/print'
+      path: '/threads/$threadId/print'
+      fullPath: '/threads/$threadId/print'
+      preLoaderRoute: typeof ThreadsThreadIdPrintRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -89,6 +130,8 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   IngestionRoute: IngestionRoute,
   SourcesRoute: SourcesRoute,
+  ThreadsIndexRoute: ThreadsIndexRoute,
+  ThreadsThreadIdPrintRoute: ThreadsThreadIdPrintRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

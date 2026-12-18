@@ -2,23 +2,29 @@ import { useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 
-import { DocumentDetail } from "@/components/documents/DocumentDetail";
-import { SourceDocumentList } from "@/components/documents/SourceDocumentList";
 import { CitationDrawer } from "@/components/evidence/CitationDrawer";
 import { AppShell } from "@/components/layout/AppShell";
+import { LibraryBrowser } from "@/components/library/LibraryBrowser";
 import { ResearchError } from "@/components/research/ResearchError";
-import { ApiClientError, getDocuments } from "@/lib/api";
+import { PinToThreadDialog } from "@/components/threads/PinToThreadDialog";
+import { ApiClientError, getDocuments, type SectionDetail } from "@/lib/api";
 
 export const Route = createFileRoute("/sources")({
+  validateSearch: (search: Record<string, unknown>) => ({
+    documentId: typeof search["documentId"] === "string" ? search["documentId"] : undefined,
+    sectionId: typeof search["sectionId"] === "string" ? search["sectionId"] : undefined,
+  }),
   head: () => ({
-    meta: [{ title: "Sources — NIYAM Legal Research Workstation" }],
+    meta: [{ title: "Statutory Library — NIYAM Legal Research Workstation" }],
   }),
   component: SourcesPage,
 });
 
 function SourcesPage() {
-  const [selectedDocId, setSelectedDocId] = useState<string | null>("IT_ACT_2000");
+  const { documentId, sectionId } = Route.useSearch();
   const [inspectSectionId, setInspectSectionId] = useState<string | null>(null);
+  const [pinTarget, setPinTarget] = useState<{ sectionId: string; label: string } | null>(null);
+  const [pinToast, setPinToast] = useState<string | null>(null);
 
   const documentsQuery = useQuery({
     queryKey: ["documents"],
@@ -31,28 +37,27 @@ function SourcesPage() {
     (!(documentsQuery.error instanceof ApiClientError) || documentsQuery.error.isOffline);
 
   const documents = documentsQuery.data ?? [];
-  const selectedDocument = documents.find((d) => d.id === selectedDocId) ?? documents[0] ?? null;
 
   return (
-    <AppShell title="Sources" breadcrumb="Corpus">
+    <AppShell title="Statutory Library" breadcrumb="Corpus">
       <div className="space-y-6">
         <div className="border-b border-border pb-4">
           <div className="font-mono text-[11px] font-medium tracking-[0.16em] text-primary uppercase">
             Primary Statutory Instruments
           </div>
           <h1 className="mt-1 font-serif text-3xl font-semibold text-foreground">
-            Registered Legal Sources
+            Statutory Library Browser
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Inspect the four primary Indian IT and Data Protection enactments, source checksums,
-            extraction status, and parsed provisions.
+            Browse chapters, sections, rules, and schedules across all four Indian IT and Data
+            Protection instruments, search provisions, and inspect authoritative statutory text.
           </p>
         </div>
 
         {isOffline ? (
           <ResearchError
             isOffline={true}
-            message="Connect the Python FastAPI backend to load live source status, checksums, and parsed provisions."
+            message="Connect the Python FastAPI backend to browse the hierarchical statutory library and search provisions."
           />
         ) : documentsQuery.isPending ? (
           <div className="rounded-sm border border-border bg-card p-8 text-center text-sm text-muted-foreground">
@@ -68,23 +73,37 @@ function SourcesPage() {
             }
           />
         ) : (
-          <div className="grid gap-6 lg:grid-cols-12 lg:items-start">
-            <div className="lg:col-span-5">
-              <SourceDocumentList
-                documents={documents}
-                selectedDocumentId={selectedDocument?.id ?? null}
-                onSelectDocument={setSelectedDocId}
-              />
-            </div>
+          <LibraryBrowser
+            documents={documents}
+            initialDocumentId={documentId}
+            initialSectionId={sectionId}
+            onOpenDrawer={setInspectSectionId}
+            onPinSection={(detail: SectionDetail) =>
+              setPinTarget({
+                sectionId: detail.id,
+                label:
+                  detail.canonical_citation ||
+                  `${detail.provision_type.toUpperCase()} ${detail.provision_number}`,
+              })
+            }
+          />
+        )}
 
-            <div className="lg:col-span-7">
-              <DocumentDetail document={selectedDocument} onInspectSection={setInspectSectionId} />
-            </div>
+        {pinToast && (
+          <div className="rounded-sm border border-primary/35 bg-accent px-4 py-2.5 font-mono text-xs text-accent-foreground">
+            {pinToast}
           </div>
         )}
       </div>
 
       <CitationDrawer sectionId={inspectSectionId} onClose={() => setInspectSectionId(null)} />
+      <PinToThreadDialog
+        open={Boolean(pinTarget)}
+        targetLabel={pinTarget?.label ?? ""}
+        sectionId={pinTarget?.sectionId ?? null}
+        onClose={() => setPinTarget(null)}
+        onPinned={(tid) => setPinToast(`Pinned provision to research thread ${tid.slice(0, 8)}.`)}
+      />
     </AppShell>
   );
 }

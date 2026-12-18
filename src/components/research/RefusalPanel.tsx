@@ -7,6 +7,8 @@ import { RetrievalTrace } from "./RetrievalTrace";
 interface RefusalPanelProps {
   result: ResearchResponse;
   onInspectSection: (sectionId: string) => void;
+  onPinSuggestion?: ((sectionId: string) => void) | undefined;
+  pinnedSectionIds?: Set<string> | undefined;
 }
 
 const REASON_LABELS: Record<string, string> = {
@@ -21,7 +23,12 @@ const REASON_LABELS: Record<string, string> = {
   generation_error: "LLM generation error",
 };
 
-export function RefusalPanel({ result, onInspectSection }: RefusalPanelProps) {
+export function RefusalPanel({
+  result,
+  onInspectSection,
+  onPinSuggestion,
+  pinnedSectionIds,
+}: RefusalPanelProps) {
   const reasonCode =
     result.refusal_reason ?? String(result.processing["status"] ?? "insufficient_evidence");
   const reasonHeading = REASON_LABELS[reasonCode] ?? "Insufficient evidence to answer reliably";
@@ -51,7 +58,12 @@ export function RefusalPanel({ result, onInspectSection }: RefusalPanelProps) {
         Refusal reason code: <span className="text-foreground">{reasonCode}</span>
       </div>
 
-      <ClosestProvisions items={closest} onInspectSection={onInspectSection} />
+      <ClosestProvisions
+        items={closest}
+        onInspectSection={onInspectSection}
+        onPinSuggestion={onPinSuggestion}
+        pinnedSectionIds={pinnedSectionIds}
+      />
       <RetrievalTrace retrieval={result.retrieval} />
     </article>
   );
