@@ -2,7 +2,7 @@
 
 NIYAM is an AI-powered statutory legal research workstation for **Indian Information Technology and Data Protection Law**. Every research response is grounded in verbatim statutory provisions extracted from official Government of India PDFs, retrieved via **Hybrid Search (Exact Identifier + SQLite FTS5 + Semantic ChromaDB + Reciprocal Rank Fusion)**, and verified against a local SQLite database before citations are displayed.
 
-## Architecture & Scope (Day 1 + Day 2)
+## Architecture & Scope (Day 1 + Day 2 + Day 3)
 
 - **Frontend:** TanStack Start + React 19 + TypeScript + Vite + Tailwind CSS v4 + Radix UI + Lucide Icons (`http://localhost:3000`).
 - **Backend:** Separate Python 3.10+ FastAPI service (`http://localhost:8000`) + SQLAlchemy 2.0 + SQLite + PyMuPDF + Sentence-Transformers + ChromaDB + Google Gen AI SDK (`google-genai`).
@@ -13,6 +13,12 @@ NIYAM is an AI-powered statutory legal research workstation for **Indian Informa
   - Hybrid Retrieval + Weighted Reciprocal Rank Fusion (`RRF_K=60`, weights `exact=3.0`, `lexical=1.0`, `semantic=1.0`) with automatic degraded-mode fallback if Chroma/model is unavailable.
   - Canonical database-backed citation formatting (`[Document Short Title, Section/Rule X, PDF pp. Y–Z]`) and chunk/section/claim verification.
   - Conservative scope screening + calibrated evidence sufficiency refusal (`out_of_scope`, `no_evidence`, `insufficient_evidence`, `ambiguous_provision`, `citation_validation_failed`) with clearly labelled closest-section suggestions.
+- **Day 3 Capabilities:**
+  - **Hierarchical Statutory Library (`/sources`):** Deterministic chapter/part/type/parent-child tree builder (`buildProvisionTree.ts`), keyboard-accessible `DocumentTree`, cross-document provision search (`GET /api/library/search`), visible parser warnings, canonical citation copy, and Pin-to-Thread workflow.
+  - **Persistent Research Threads (`/threads` + `/`):** Multi-turn conversations saved in SQLite (`Thread`, `Answer`, `Citation`, `AnswerClaim`, `AnswerClaimCitation`) with thread listing, creation, renaming, and reload persistence (`GET/POST /api/threads`, `GET/PATCH /api/threads/{thread_id}`).
+  - **Persistent Pinning (`ThreadPin`):** Pin answers or statutory provisions (including `suggestion_only` labels for unverified closest suggestions) via `GET/POST /api/threads/{thread_id}/pins` and `DELETE /api/threads/{thread_id}/pins/{pin_id}`.
+  - **Printable Research Notes (`/threads/$threadId/print`):** Print-focused note layout with `@media print` styling for browser Print / Save as PDF, preserving questions, answers, canonical citations, pinned provisions, and responsible-use disclaimers.
+  - **Day 3 40-Question Evaluation Dataset:** Manually reviewed corpus-verified evaluation set ([day3_legal_evaluation_40.json](backend/tests/fixtures/day3_legal_evaluation_40.json)) plus validator script (`scripts/validate_day3_evaluation_set.py`), separate from the 24-query Day 2 internal benchmark.
 
 ## Folder Structure
 
@@ -20,11 +26,12 @@ NIYAM is an AI-powered statutory legal research workstation for **Indian Informa
 build-it-better-main/
 ├── backend/
 │   ├── app/
-│   │   ├── api/routes/          # health, documents, research, ingestion, retrieval
-│   │   ├── database/            # SQLAlchemy models, engine, Pydantic schemas
+│   │   ├── api/routes/          # health, documents/library, research, ingestion, retrieval, threads
+│   │   ├── database/            # SQLAlchemy models (Document..ThreadPin), engine, Pydantic schemas
 │   │   ├── services/
 │   │   │   ├── ingestion/       # source_registry, download_service, pdf_extractor, section_parser, chunker, ingestion_service
 │   │   │   ├── retrieval/       # basic_retriever, fts_index_manager, embedding_service, vector_store, vector_index_manager, fusion, hybrid_retriever, closest_sections
+│   │   │   ├── threads/         # thread_service (threads, AnswerClaim, ThreadPin CRUD)
 │   │   │   ├── generation/      # gemini_service
 │   │   │   ├── citation_formatter.py
 │   │   │   ├── citation_verifier.py
@@ -32,7 +39,7 @@ build-it-better-main/
 │   │   │   └── research_pipeline.py
 │   │   ├── config.py
 │   │   └── main.py
-│   ├── tests/                   # Pytest suites + Day 2 retrieval benchmark fixtures
+│   ├── tests/                   # Pytest suites + Day 2 benchmark + Day 3 40-question evaluation fixtures
 │   └── requirements.txt
 ├── data/
 │   ├── raw/                     # Official statutory PDFs
@@ -41,17 +48,21 @@ build-it-better-main/
 │   ├── DAY1_GAP_AUDIT.md
 │   ├── DAY1_COMPLETION_REPORT.md
 │   ├── DAY2_GAP_AUDIT.md
-│   └── DAY2_COMPLETION_REPORT.md
+│   ├── DAY2_COMPLETION_REPORT.md
+│   ├── DAY3_GAP_AUDIT.md
+│   └── DAY3_COMPLETION_REPORT.md
 ├── reports/
-│   └── day2_retrieval_benchmark.json
+│   ├── day2_retrieval_benchmark.json
+│   └── day3_evaluation_validation.json
 ├── scripts/
 │   ├── download_sources.py
 │   ├── verify_sources.py
-│   └── evaluate_retrieval.py
+│   ├── evaluate_retrieval.py
+│   └── validate_day3_evaluation_set.py
 ├── src/
-│   ├── components/              # layout, research, evidence, documents, ingestion, ui
+│   ├── components/              # layout, library, threads, research, evidence, documents, ingestion, ui
 │   ├── lib/api.ts               # Typed FastAPI client
-│   ├── routes/                  # /, /sources, /ingestion
+│   ├── routes/                  # /, /sources, /threads, /threads/$threadId/print, /ingestion
 │   └── test/                    # Vitest tests
 └── .env.example
 ```
@@ -133,6 +144,9 @@ Remove-Item Env:RUN_LIVE_GEMINI_TESTS
 
 # Day 2 retrieval benchmark (writes reports/day2_retrieval_benchmark.json)
 python scripts\evaluate_retrieval.py --k 5
+
+# Day 3 40-question evaluation dataset validation (writes reports/day3_evaluation_validation.json)
+python scripts\validate_day3_evaluation_set.py
 
 # Frontend checks
 npm test

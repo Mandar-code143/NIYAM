@@ -1,13 +1,20 @@
-import { ArrowUpRight, Compass } from "lucide-react";
+import { ArrowUpRight, Compass, Pin } from "lucide-react";
 
 import type { ClosestSectionResponse } from "@/lib/api";
 
 interface ClosestProvisionsProps {
   items: ClosestSectionResponse[];
   onInspectSection: (sectionId: string) => void;
+  onPinSuggestion?: ((sectionId: string) => void) | undefined;
+  pinnedSectionIds?: Set<string> | undefined;
 }
 
-export function ClosestProvisions({ items, onInspectSection }: ClosestProvisionsProps) {
+export function ClosestProvisions({
+  items,
+  onInspectSection,
+  onPinSuggestion,
+  pinnedSectionIds,
+}: ClosestProvisionsProps) {
   if (items.length === 0) return null;
 
   return (
@@ -62,14 +69,27 @@ export function ClosestProvisions({ items, onInspectSection }: ClosestProvisions
                 )}
               </div>
 
-              <button
-                type="button"
-                onClick={() => onInspectSection(item.section_id)}
-                className="inline-flex shrink-0 items-center gap-1 rounded-sm border border-border bg-card px-2.5 py-1 font-mono text-[11px] text-foreground transition-colors hover:border-primary/40 hover:bg-accent"
-              >
-                <span>Open provision</span>
-                <ArrowUpRight className="h-3 w-3" />
-              </button>
+              <div className="flex shrink-0 items-center gap-1.5">
+                {onPinSuggestion && (
+                  <button
+                    type="button"
+                    disabled={Boolean(pinnedSectionIds?.has(item.section_id))}
+                    onClick={() => onPinSuggestion(item.section_id)}
+                    className="inline-flex items-center gap-1 rounded-sm border border-warning/35 bg-gold-soft px-2 py-1 font-mono text-[11px] text-warning transition-colors hover:bg-warning/15 disabled:opacity-60"
+                  >
+                    <Pin className="h-3 w-3" />
+                    {pinnedSectionIds?.has(item.section_id) ? "Pinned" : "Pin suggestion"}
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => onInspectSection(item.section_id)}
+                  className="inline-flex shrink-0 items-center gap-1 rounded-sm border border-border bg-card px-2.5 py-1 font-mono text-[11px] text-foreground transition-colors hover:border-primary/40 hover:bg-accent"
+                >
+                  <span>Open provision</span>
+                  <ArrowUpRight className="h-3 w-3" />
+                </button>
+              </div>
             </div>
           );
         })}

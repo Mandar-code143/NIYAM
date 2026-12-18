@@ -7,7 +7,7 @@ from datetime import datetime, timezone
 from sqlalchemy.orm import Session
 
 from app.config import Settings, get_settings
-from app.database.models import Answer, Citation, Thread
+from app.database.models import Answer, AnswerClaim, AnswerClaimCitation, Citation, Thread, utc_now
 from app.database.schemas import (
     CitationResponse,
     ClaimResponse,
@@ -44,16 +44,26 @@ from app.services.retrieval.hybrid_retriever import hybrid_retrieve
 from app.services.retrieval.vector_store import VectorStore
 
 
-def _ensure_thread(session: Session, thread_id: str | None, question: str) -> str | None:
+def _ensure_thread(
+    session: Session,
+    thread_id: str | None,
+    question: str,
+    activity_at: datetime | None = None,
+) -> str | None:
     if not thread_id:
         return None
+    ts = activity_at or utc_now()
     existing = session.get(Thread, thread_id)
     if existing is not None:
+        existing.updated_at = ts
+        session.flush()
         return existing.id
     thread = Thread(
         id=thread_id,
         title=question.strip()[:120] or "Research session",
         metadata_json=json.dumps({"created_via": "research_pipeline"}),
+        created_at=ts,
+        updated_at=ts,
     )
     session.add(thread)
     session.flush()
@@ -146,7 +156,7 @@ def run_research_query(
     if not in_scope:
         answer_id = str(uuid.uuid4())
         now = datetime.now(timezone.utc)
-        resolved_thread = _ensure_thread(session, thread_id, cleaned_question)
+        resolved_thread = _ensure_thread(session, thread_id, cleaned_question, activity_at=now)
         refusal_msg = scope_msg or (
             "This question appears outside the scope of Indian IT and data protection statutory law."
         )
@@ -165,6 +175,7 @@ def run_research_query(
         session.commit()
         return ResearchResponse(
             answer_id=answer_id,
+            thread_id=resolved_thread,
             answerable=False,
             answer=refusal_msg,
             claims=[],
@@ -206,7 +217,7 @@ def run_research_query(
     if not assessment.sufficient:
         answer_id = str(uuid.uuid4())
         now = datetime.now(timezone.utc)
-        resolved_thread = _ensure_thread(session, thread_id, cleaned_question)
+        resolved_thread = _ensure_thread(session, thread_id, cleaned_question, activity_at=now)
         closest_models = _closest_to_schema(assessment.closest_sections)
         refusal_reason = assessment.refusal_reason or "insufficient_evidence"
         refusal_msg = assessment.refusal_message or (
@@ -215,6 +226,7 @@ def run_research_query(
         meta_to_store = retrieval_meta | {
             "sufficiency": assessment.indicators,
             "closest_section_ids": [c.section_id for c in closest_models],
+            "closest_sections": [c.model_dump() for c in closest_models],
         }
         answer_row = Answer(
             id=answer_id,
@@ -231,6 +243,7 @@ def run_research_query(
         session.commit()
         return ResearchResponse(
             answer_id=answer_id,
+            thread_id=resolved_thread,
             answerable=False,
             answer=refusal_msg,
             claims=[],
@@ -256,7 +269,7 @@ def run_research_query(
     except GeminiNotConfiguredError as exc:
         answer_id = str(uuid.uuid4())
         now = datetime.now(timezone.utc)
-        resolved_thread = _ensure_thread(session, thread_id, cleaned_question)
+        resolved_thread = _ensure_thread(session, thread_id, cleaned_question, activity_at=now)
         closest_models = _closest_to_schema(select_closest_sections(retrieval, settings=cfg))
         msg = (
             "Answer generation is unavailable because GEMINI_API_KEY is not configured on the backend. "
@@ -269,7 +282,13 @@ def run_research_query(
             answer_text=msg,
             answerable=False,
             model_name=None,
-            retrieval_metadata_json=json.dumps(retrieval_meta),
+            retrieval_metadata_json=json.dumps(
+                retrieval_meta
+                | {
+                    "closest_section_ids": [c.section_id for c in closest_models],
+                    "closest_sections": [c.model_dump() for c in closest_models],
+                }
+            ),
             status="llm_not_configured",
             created_at=now,
         )
@@ -277,6 +296,7 @@ def run_research_query(
         session.commit()
         return ResearchResponse(
             answer_id=answer_id,
+            thread_id=resolved_thread,
             answerable=False,
             answer=msg,
             claims=[],
@@ -296,7 +316,7 @@ def run_research_query(
     except GeminiGenerationError as exc:
         answer_id = str(uuid.uuid4())
         now = datetime.now(timezone.utc)
-        resolved_thread = _ensure_thread(session, thread_id, cleaned_question)
+        resolved_thread = _ensure_thread(session, thread_id, cleaned_question, activity_at=now)
         closest_models = _closest_to_schema(select_closest_sections(retrieval, settings=cfg))
         msg = "Gemini answer generation failed. Retrieved statutory evidence remains inspectable."
         answer_row = Answer(
@@ -306,7 +326,13 @@ def run_research_query(
             answer_text=msg,
             answerable=False,
             model_name=cfg.gemini_model,
-            retrieval_metadata_json=json.dumps(retrieval_meta),
+            retrieval_metadata_json=json.dumps(
+                retrieval_meta
+                | {
+                    "closest_section_ids": [c.section_id for c in closest_models],
+                    "closest_sections": [c.model_dump() for c in closest_models],
+                }
+            ),
             status=REFUSAL_GENERATION_UNAVAILABLE,
             created_at=now,
         )
@@ -314,6 +340,7 @@ def run_research_query(
         session.commit()
         return ResearchResponse(
             answer_id=answer_id,
+            thread_id=resolved_thread,
             answerable=False,
             answer=msg,
             claims=[],
@@ -410,10 +437,10 @@ def run_research_query(
         if rejected_citations:
             citation_validation_status = "filtered_invalid_citations"
 
-    # 6. Persist Answer and ONLY verified Citation rows
+    # 6. Persist Answer and ONLY verified Citation / AnswerClaim rows
     answer_id = str(uuid.uuid4())
     now = datetime.now(timezone.utc)
-    resolved_thread = _ensure_thread(session, thread_id, cleaned_question)
+    resolved_thread = _ensure_thread(session, thread_id, cleaned_question, activity_at=now)
 
     answer_row = Answer(
         id=answer_id,
@@ -428,6 +455,7 @@ def run_research_query(
                 "rejected_citations": rejected_citations,
                 "citation_validation": citation_validation_status,
                 "closest_section_ids": [c.section_id for c in closest_models],
+                "closest_sections": [c.model_dump() for c in closest_models],
             }
         ),
         status=final_status,
@@ -470,10 +498,41 @@ def run_research_query(
                 )
             )
 
+        for claim_order, claim_item in enumerate(verified_claims, start=1):
+            claim_id = str(uuid.uuid4())
+            session.add(
+                AnswerClaim(
+                    id=claim_id,
+                    answer_id=answer_id,
+                    claim_order=claim_order,
+                    text=claim_item.text,
+                    supported=claim_item.supported,
+                    created_at=now,
+                )
+            )
+            session.flush()
+            seen_claim_sections: set[str] = set()
+            cit_order = 0
+            for sec_id in claim_item.citation_ids:
+                if sec_id not in valid_section_set or sec_id in seen_claim_sections:
+                    continue
+                seen_claim_sections.add(sec_id)
+                cit_order += 1
+                session.add(
+                    AnswerClaimCitation(
+                        id=str(uuid.uuid4()),
+                        claim_id=claim_id,
+                        section_id=sec_id,
+                        citation_order=cit_order,
+                        created_at=now,
+                    )
+                )
+
     session.commit()
 
     return ResearchResponse(
         answer_id=answer_id,
+        thread_id=resolved_thread,
         answerable=final_answerable,
         answer=answer_text,
         claims=verified_claims if final_answerable else [],

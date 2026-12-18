@@ -8,7 +8,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from app.api.routes import documents, health, ingestion, research, retrieval
+from app.api.routes import documents, health, ingestion, research, retrieval, threads
 from app.config import get_settings
 from app.database.database import init_database
 
@@ -35,7 +35,7 @@ def create_app() -> FastAPI:
         allow_origins=list(settings.cors_origins),
         allow_origin_regex=r"^http://(localhost|127\.0\.0\.1|192\.168\.\d+\.\d+|10\.\d+\.\d+\.\d+):(3000|5173|4173)$",
         allow_credentials=True,
-        allow_methods=["GET", "POST", "OPTIONS"],
+        allow_methods=["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
         allow_headers=["Content-Type", "Authorization"],
     )
 
@@ -83,6 +83,7 @@ def create_app() -> FastAPI:
     application.include_router(research.router, prefix="/api")
     application.include_router(ingestion.router, prefix="/api")
     application.include_router(retrieval.router, prefix="/api")
+    application.include_router(threads.router, prefix="/api")
 
     return application
 

@@ -169,3 +169,34 @@
     scroll-behavior: auto !important;
   }
 }
+
+@media print {
+  @page {
+    size: auto;
+    margin: 16mm 14mm;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #111111 !important;
+  }
+
+  aside,
+  .no-print,
+  button {
+    display: none !important;
+  }
+
+  .print-card {
+    break-inside: avoid;
+    page-break-inside: avoid;
+    background: #ffffff !important;
+    border-color: #cccccc !important;
+  }
+
+  a {
+    color: #111111 !important;
+    text-decoration: underline !important;
+    word-break: break-all;
+  }
+}

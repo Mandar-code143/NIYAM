@@ -4,12 +4,19 @@ import json
 from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, Query
-from sqlalchemy import func, or_, select
+from sqlalchemy import case, func, or_, select
 from sqlalchemy.orm import Session, joinedload
 
 from app.database.database import get_db
 from app.database.models import Document, PageExtraction, Section
-from app.database.schemas import DocumentResponse, SectionDetail, SectionListResponse, SectionSummary
+from app.database.schemas import (
+    DocumentResponse,
+    LibrarySearchItem,
+    LibrarySearchResponse,
+    SectionDetail,
+    SectionListResponse,
+    SectionSummary,
+)
 from app.services.citation_formatter import format_verified_citation
 from app.services.ingestion.download_service import read_manifest
 from app.services.ingestion.source_registry import SOURCE_BY_ID, SOURCES
@@ -116,7 +123,7 @@ def list_document_sections(
     document_id: str,
     search: str | None = Query(default=None, max_length=200),
     provision_type: str | None = Query(default=None, max_length=40),
-    limit: int = Query(default=50, ge=1, le=200),
+    limit: int = Query(default=50, ge=1, le=500),
     offset: int = Query(default=0, ge=0),
     db: Session = Depends(get_db),
 ) -> SectionListResponse:
@@ -149,6 +156,7 @@ def list_document_sections(
         SectionSummary(
             id=row.id,
             document_id=row.document_id,
+            parent_section_id=row.parent_section_id,
             provision_type=row.provision_type,
             provision_number=row.provision_number,
             heading=row.heading,
@@ -192,6 +200,7 @@ def get_section_detail(section_id: str, db: Session = Depends(get_db)) -> Sectio
     return SectionDetail(
         id=section.id,
         document_id=section.document_id,
+        parent_section_id=section.parent_section_id,
         provision_type=section.provision_type,
         provision_number=section.provision_number,
         heading=section.heading,
@@ -209,4 +218,131 @@ def get_section_detail(section_id: str, db: Session = Depends(get_db)) -> Sectio
         source_sha256=doc.source_sha256,
         source_version=doc.source_version,
         canonical_citation=canonical,
+    )
+
+
+def _build_search_excerpt(text: str, query: str, max_chars: int = 240) -> str:
+    cleaned = " ".join(text.split())
+    if len(cleaned) <= max_chars:
+        return cleaned
+    idx = cleaned.lower().find(query.lower())
+    if idx < 0:
+        return f"{cleaned[: max_chars - 1].rstrip()}…"
+    start = max(0, idx - 60)
+    end = min(len(cleaned), start + max_chars)
+    snippet = cleaned[start:end].strip()
+    if start > 0:
+        snippet = f"…{snippet}"
+    if end < len(cleaned):
+        snippet = f"{snippet}…"
+    return snippet
+
+
+@router.get("/library/search", response_model=LibrarySearchResponse)
+def search_library_provisions(
+    q: str = Query(..., min_length=1, max_length=200),
+    document_id: str | None = Query(default=None, max_length=80),
+    provision_type: str | None = Query(default=None, max_length=40),
+    limit: int = Query(default=25, ge=1, le=100),
+    offset: int = Query(default=0, ge=0),
+    db: Session = Depends(get_db),
+) -> LibrarySearchResponse:
+    cleaned_q = " ".join(q.strip().split())
+    if not cleaned_q:
+        raise HTTPException(
+            status_code=422,
+            detail={"code": "empty_search_query", "message": "Search query must not be blank."},
+        )
+
+    pattern = f"%{cleaned_q}%"
+    base_stmt = select(Section).join(Document, Section.document_id == Document.id).options(
+        joinedload(Section.document)
+    )
+    count_stmt = (
+        select(func.count(Section.id))
+        .join(Document, Section.document_id == Document.id)
+    )
+
+    if document_id and document_id.strip():
+        doc_filter = document_id.strip()
+        if doc_filter not in SOURCE_BY_ID and db.get(Document, doc_filter) is None:
+            raise HTTPException(
+                status_code=404,
+                detail={"code": "document_not_found", "message": f"Unknown document '{doc_filter}'"},
+            )
+        base_stmt = base_stmt.where(Section.document_id == doc_filter)
+        count_stmt = count_stmt.where(Section.document_id == doc_filter)
+
+    if provision_type and provision_type.strip():
+        ptype = provision_type.strip()
+        base_stmt = base_stmt.where(Section.provision_type == ptype)
+        count_stmt = count_stmt.where(Section.provision_type == ptype)
+
+    norm_ident = cleaned_q.lower().replace("section", "").replace("rule", "").strip()
+    ident_conditions = [
+        Section.provision_number.ilike(pattern),
+        Section.heading.ilike(pattern),
+        Section.full_text.ilike(pattern),
+        Section.chapter_name.ilike(pattern),
+        Section.part_name.ilike(pattern),
+        Document.title.ilike(pattern),
+        Document.short_title.ilike(pattern),
+    ]
+    if norm_ident and norm_ident != cleaned_q.lower():
+        ident_conditions.append(Section.provision_number.ilike(f"%{norm_ident}%"))
+    cond = or_(*ident_conditions)
+    base_stmt = base_stmt.where(cond)
+    count_stmt = count_stmt.where(cond)
+
+    # Prioritize exact provision identifier matches before heading and body hits.
+    rank_expr = case(
+        (func.lower(Section.provision_number) == norm_ident, 0),
+        (Section.provision_number.ilike(pattern), 1),
+        (Section.provision_number.ilike(f"%{norm_ident}%") if norm_ident else Section.provision_number.ilike(pattern), 1),
+        (Section.heading.ilike(pattern), 2),
+        else_=3,
+    )
+
+    total = int(db.scalar(count_stmt) or 0)
+    rows = db.scalars(
+        base_stmt.order_by(rank_expr.asc(), Section.document_id.asc(), Section.page_start.asc(), Section.id.asc())
+        .offset(offset)
+        .limit(limit)
+    ).all()
+
+    items: list[LibrarySearchItem] = []
+    for row in rows:
+        doc = row.document
+        canonical = None
+        if doc is not None:
+            try:
+                canonical = format_verified_citation(row)
+            except ValueError:
+                canonical = None
+        items.append(
+            LibrarySearchItem(
+                section_id=row.id,
+                document_id=row.document_id,
+                document_title=doc.title if doc else row.document_id,
+                document_short_title=doc.short_title if doc else row.document_id,
+                provision_type=row.provision_type,
+                provision_number=row.provision_number,
+                heading=row.heading,
+                part_name=row.part_name,
+                chapter_name=row.chapter_name,
+                hierarchy_path=row.hierarchy_path,
+                page_start=row.page_start,
+                page_end=row.page_end,
+                parse_status=row.parse_status,
+                match_excerpt=_build_search_excerpt(row.full_text, cleaned_q),
+                canonical_citation=canonical,
+            )
+        )
+
+    return LibrarySearchResponse(
+        query=cleaned_q,
+        total=total,
+        limit=limit,
+        offset=offset,
+        items=items,
     )

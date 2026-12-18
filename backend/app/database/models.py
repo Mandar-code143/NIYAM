@@ -3,7 +3,19 @@ from __future__ import annotations
 from datetime import datetime, timezone
 from typing import Any
 
-from sqlalchemy import Boolean, Date, DateTime, Float, ForeignKey, Index, Integer, String, Text, UniqueConstraint
+from sqlalchemy import (
+    Boolean,
+    CheckConstraint,
+    Date,
+    DateTime,
+    Float,
+    ForeignKey,
+    Index,
+    Integer,
+    String,
+    Text,
+    UniqueConstraint,
+)
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
 
@@ -104,7 +116,8 @@ class Thread(Base):
     metadata_json: Mapped[str | None] = mapped_column(Text)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now, nullable=False)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now, onupdate=utc_now, nullable=False)
-    answers: Mapped[list[Answer]] = relationship(back_populates="thread")
+    answers: Mapped[list[Answer]] = relationship(back_populates="thread", order_by="Answer.created_at")
+    pins: Mapped[list[ThreadPin]] = relationship(back_populates="thread", cascade="all, delete-orphan")
 
 
 class Answer(Base):
@@ -122,6 +135,78 @@ class Answer(Base):
 
     thread: Mapped[Thread | None] = relationship(back_populates="answers")
     citations: Mapped[list[Citation]] = relationship(back_populates="answer", cascade="all, delete-orphan")
+    claims: Mapped[list[AnswerClaim]] = relationship(
+        back_populates="answer",
+        cascade="all, delete-orphan",
+        order_by="AnswerClaim.claim_order",
+    )
+
+
+class AnswerClaim(Base):
+    __tablename__ = "answer_claims"
+    __table_args__ = (
+        UniqueConstraint("answer_id", "claim_order", name="uq_answer_claim_order"),
+        Index("ix_answer_claims_answer_id", "answer_id"),
+    )
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    answer_id: Mapped[str] = mapped_column(ForeignKey("answers.id", ondelete="CASCADE"), nullable=False)
+    claim_order: Mapped[int] = mapped_column(Integer, nullable=False)
+    text: Mapped[str] = mapped_column(Text, nullable=False)
+    supported: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now, nullable=False)
+
+    answer: Mapped[Answer] = relationship(back_populates="claims")
+    claim_citations: Mapped[list[AnswerClaimCitation]] = relationship(
+        back_populates="claim",
+        cascade="all, delete-orphan",
+        order_by="AnswerClaimCitation.citation_order",
+    )
+
+
+class AnswerClaimCitation(Base):
+    __tablename__ = "answer_claim_citations"
+    __table_args__ = (
+        UniqueConstraint("claim_id", "section_id", name="uq_claim_citation_section"),
+        Index("ix_answer_claim_citations_claim_id", "claim_id"),
+    )
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    claim_id: Mapped[str] = mapped_column(ForeignKey("answer_claims.id", ondelete="CASCADE"), nullable=False)
+    section_id: Mapped[str] = mapped_column(ForeignKey("sections.id", ondelete="RESTRICT"), nullable=False)
+    citation_order: Mapped[int] = mapped_column(Integer, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now, nullable=False)
+
+    claim: Mapped[AnswerClaim] = relationship(back_populates="claim_citations")
+    section: Mapped[Section] = relationship()
+
+
+class ThreadPin(Base):
+    __tablename__ = "thread_pins"
+    __table_args__ = (
+        CheckConstraint("target_type IN ('answer', 'section')", name="ck_thread_pin_target_type"),
+        CheckConstraint(
+            "(target_type = 'answer' AND answer_id IS NOT NULL AND section_id IS NULL) OR "
+            "(target_type = 'section' AND section_id IS NOT NULL AND answer_id IS NULL)",
+            name="ck_thread_pin_exact_target",
+        ),
+        UniqueConstraint("thread_id", "answer_id", name="uq_thread_pin_answer"),
+        UniqueConstraint("thread_id", "section_id", name="uq_thread_pin_section"),
+        Index("ix_thread_pins_thread_id", "thread_id"),
+    )
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    thread_id: Mapped[str] = mapped_column(ForeignKey("threads.id", ondelete="CASCADE"), nullable=False)
+    target_type: Mapped[str] = mapped_column(String(20), nullable=False)
+    answer_id: Mapped[str | None] = mapped_column(ForeignKey("answers.id", ondelete="CASCADE"))
+    section_id: Mapped[str | None] = mapped_column(ForeignKey("sections.id", ondelete="CASCADE"))
+    note: Mapped[str | None] = mapped_column(Text)
+    suggestion_only: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now, nullable=False)
+
+    thread: Mapped[Thread] = relationship(back_populates="pins")
+    answer: Mapped[Answer | None] = relationship()
+    section: Mapped[Section | None] = relationship()
 
 
 class Citation(Base):

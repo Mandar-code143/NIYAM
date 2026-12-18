@@ -35,6 +35,7 @@ export interface DocumentResponse {
 export interface SectionSummary {
   id: string;
   document_id: string;
+  parent_section_id?: string | null;
   provision_type: string;
   provision_number: string;
   heading: string | null;
@@ -63,6 +64,32 @@ export interface SectionListResponse {
   limit: number;
   offset: number;
   items: SectionSummary[];
+}
+
+export interface LibrarySearchItem {
+  section_id: string;
+  document_id: string;
+  document_title: string;
+  document_short_title: string;
+  provision_type: string;
+  provision_number: string;
+  heading: string | null;
+  part_name: string | null;
+  chapter_name: string | null;
+  hierarchy_path: string;
+  page_start: number;
+  page_end: number;
+  parse_status: string;
+  match_excerpt: string;
+  canonical_citation?: string | null;
+}
+
+export interface LibrarySearchResponse {
+  query: string;
+  total: number;
+  limit: number;
+  offset: number;
+  items: LibrarySearchItem[];
 }
 
 export interface ClaimResponse {
@@ -120,6 +147,7 @@ export interface ClosestSectionResponse {
 
 export interface ResearchResponse {
   answer_id: string;
+  thread_id?: string | null;
   answerable: boolean;
   answer: string;
   claims: ClaimResponse[];
@@ -193,6 +221,71 @@ export interface IngestionRunResponse {
   documents: IngestionDocumentStatus[];
 }
 
+export interface ThreadSummary {
+  id: string;
+  title: string;
+  created_at: string;
+  updated_at: string;
+  answer_count: number;
+  pin_count: number;
+  latest_question?: string | null;
+}
+
+export interface ThreadListResponse {
+  total: number;
+  limit: number;
+  offset: number;
+  items: ThreadSummary[];
+}
+
+export interface ThreadAnswerResponse {
+  id: string;
+  thread_id?: string | null;
+  question: string;
+  answer: string;
+  answerable: boolean;
+  status: string;
+  model_name?: string | null;
+  refusal_reason?: string | null;
+  claims: ClaimResponse[];
+  citations: CitationResponse[];
+  closest_sections: ClosestSectionResponse[];
+  retrieval: Record<string, unknown>;
+  created_at: string;
+}
+
+export interface ThreadPinResponse {
+  id: string;
+  thread_id: string;
+  target_type: "answer" | "section";
+  target_id: string;
+  answer_id?: string | null;
+  section_id?: string | null;
+  title: string;
+  document_id?: string | null;
+  document_title?: string | null;
+  provision_type?: string | null;
+  provision_number?: string | null;
+  canonical_citation?: string | null;
+  page_start?: number | null;
+  page_end?: number | null;
+  official_url?: string | null;
+  excerpt?: string | null;
+  note?: string | null;
+  suggestion_only: boolean;
+  created_at: string;
+}
+
+export interface ThreadDetailResponse {
+  id: string;
+  title: string;
+  created_at: string;
+  updated_at: string;
+  answer_count: number;
+  answers: ThreadAnswerResponse[];
+  pins: ThreadPinResponse[];
+}
+
 export class ApiClientError extends Error {
   readonly code: string;
   readonly status: number | null;
@@ -211,7 +304,7 @@ export class ApiClientError extends Error {
 }
 
 interface RequestOptions {
-  method?: "GET" | "POST";
+  method?: "GET" | "POST" | "PATCH" | "DELETE";
   body?: unknown;
   signal?: AbortSignal;
   timeoutMs?: number;
@@ -260,6 +353,10 @@ async function requestJson<T>(path: string, options: RequestOptions = {}): Promi
         status: response.status,
         isOffline: false,
       });
+    }
+
+    if (response.status === 204 || !text) {
+      return undefined as T;
     }
 
     return parsed as T;
@@ -321,6 +418,28 @@ export function getSectionDetail(sectionId: string, signal?: AbortSignal): Promi
   );
 }
 
+export function searchLibraryProvisions(
+  params: {
+    q: string;
+    documentId?: string;
+    provisionType?: string;
+    limit?: number;
+    offset?: number;
+  },
+  signal?: AbortSignal,
+): Promise<LibrarySearchResponse> {
+  const qs = new URLSearchParams();
+  qs.set("q", params.q.trim());
+  if (params.documentId) qs.set("document_id", params.documentId);
+  if (params.provisionType) qs.set("provision_type", params.provisionType);
+  if (params.limit !== undefined) qs.set("limit", String(params.limit));
+  if (params.offset !== undefined) qs.set("offset", String(params.offset));
+  return requestJson<LibrarySearchResponse>(
+    `/library/search?${qs.toString()}`,
+    signal ? { signal } : {},
+  );
+}
+
 export function askResearchQuestion(
   question: string,
   threadId: string | null = null,
@@ -330,7 +449,7 @@ export function askResearchQuestion(
     method: "POST",
     body: { question, thread_id: threadId },
     ...(signal ? { signal } : {}),
-    timeoutMs: 45_000,
+    timeoutMs: 90_000,
   });
 }
 
@@ -369,4 +488,87 @@ export function triggerReindex(
     ...(signal ? { signal } : {}),
     timeoutMs: 120_000,
   });
+}
+
+export function getThreads(
+  params: { limit?: number; offset?: number } = {},
+  signal?: AbortSignal,
+): Promise<ThreadListResponse> {
+  const qs = new URLSearchParams();
+  if (params.limit !== undefined) qs.set("limit", String(params.limit));
+  if (params.offset !== undefined) qs.set("offset", String(params.offset));
+  const suffix = qs.toString() ? `?${qs.toString()}` : "";
+  return requestJson<ThreadListResponse>(`/threads${suffix}`, signal ? { signal } : {});
+}
+
+export function createThread(title: string, signal?: AbortSignal): Promise<ThreadSummary> {
+  return requestJson<ThreadSummary>("/threads", {
+    method: "POST",
+    body: { title },
+    ...(signal ? { signal } : {}),
+  });
+}
+
+export function getThreadDetail(
+  threadId: string,
+  signal?: AbortSignal,
+): Promise<ThreadDetailResponse> {
+  return requestJson<ThreadDetailResponse>(
+    `/threads/${encodeURIComponent(threadId)}`,
+    signal ? { signal } : {},
+  );
+}
+
+export function renameThread(
+  threadId: string,
+  title: string,
+  signal?: AbortSignal,
+): Promise<ThreadSummary> {
+  return requestJson<ThreadSummary>(`/threads/${encodeURIComponent(threadId)}`, {
+    method: "PATCH",
+    body: { title },
+    ...(signal ? { signal } : {}),
+  });
+}
+
+export function getThreadPins(
+  threadId: string,
+  signal?: AbortSignal,
+): Promise<ThreadPinResponse[]> {
+  return requestJson<ThreadPinResponse[]>(
+    `/threads/${encodeURIComponent(threadId)}/pins`,
+    signal ? { signal } : {},
+  );
+}
+
+export function pinThreadItem(
+  threadId: string,
+  payload: {
+    target_type: "answer" | "section";
+    answer_id?: string | null;
+    section_id?: string | null;
+    note?: string | null;
+    suggestion_only?: boolean;
+  },
+  signal?: AbortSignal,
+): Promise<ThreadPinResponse> {
+  return requestJson<ThreadPinResponse>(`/threads/${encodeURIComponent(threadId)}/pins`, {
+    method: "POST",
+    body: payload,
+    ...(signal ? { signal } : {}),
+  });
+}
+
+export function unpinThreadItem(
+  threadId: string,
+  pinId: string,
+  signal?: AbortSignal,
+): Promise<void> {
+  return requestJson<void>(
+    `/threads/${encodeURIComponent(threadId)}/pins/${encodeURIComponent(pinId)}`,
+    {
+      method: "DELETE",
+      ...(signal ? { signal } : {}),
+    },
+  );
 }

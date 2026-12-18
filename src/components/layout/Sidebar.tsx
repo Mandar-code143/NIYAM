@@ -1,5 +1,5 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { BookOpen, Database, Scale, Search, X } from "lucide-react";
+import { BookOpen, Database, MessageSquare, Scale, Search, X } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 
@@ -16,8 +16,14 @@ const NAV_ITEMS = [
     icon: Search,
   },
   {
+    to: "/threads" as const,
+    label: "Threads",
+    description: "Saved sessions & pins",
+    icon: MessageSquare,
+  },
+  {
     to: "/sources" as const,
-    label: "Sources",
+    label: "Statutory Library",
     description: "Acts, rules & provisions",
     icon: BookOpen,
   },
@@ -117,7 +123,7 @@ export function Sidebar({ openMobile, onCloseMobile }: SidebarProps) {
             Indian IT Act 2000, IT SPDI Rules 2011, DPDP Act 2023, and DPDP Rules 2025.
           </p>
           <p className="mt-2 font-mono text-[11px] text-sidebar-foreground/50">
-            Day 1 Thin Slice · Statutory Reference Only
+            Day 3 Workspace · Statutory Reference Only
           </p>
         </div>
       </aside>
