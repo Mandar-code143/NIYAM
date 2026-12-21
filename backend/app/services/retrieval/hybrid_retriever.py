@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 import time
 import uuid
 
@@ -382,6 +382,25 @@ def hybrid_retrieve(
     if semantic_cands:
         channel_map["semantic"] = semantic_cands
 
+    # Align cross-instrument ranking when the query explicitly names statutory instruments
+    # without locking out unhinted strong dual-channel matches.
+    if document_id is None and doc_hints and cfg.rrf_doc_hint_weight > 0:
+        hint_set = set(doc_hints)
+        hint_cands: list[RetrievalCandidate] = []
+        seen_hint_ids: set[str] = set()
+        for src_cand in [*lexical_cands, *semantic_cands]:
+            if src_cand.document_id in hint_set and src_cand.candidate_id not in seen_hint_ids:
+                seen_hint_ids.add(src_cand.candidate_id)
+                hint_cands.append(
+                    replace(
+                        src_cand,
+                        retrieval_method="document_hint",
+                        channel_rank=len(hint_cands) + 1,
+                    )
+                )
+        if hint_cands:
+            channel_map["document_hint"] = hint_cands
+
     final_evidence, all_fused = fuse_rrf(
         channel_results=channel_map,
         rrf_k=cfg.rrf_k,
@@ -389,6 +408,7 @@ def hybrid_retrieve(
             "exact_identifier": cfg.rrf_exact_weight,
             "lexical": cfg.rrf_lexical_weight,
             "semantic": cfg.rrf_semantic_weight,
+            "document_hint": cfg.rrf_doc_hint_weight,
         },
         max_results=top_k,
         max_chunks_per_section=max_chunks_per_section,

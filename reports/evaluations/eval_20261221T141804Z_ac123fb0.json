@@ -1,0 +1,954 @@
+{
+  "run_id": "eval_20261221T141804Z_ac123fb0",
+  "dataset_id": "niyam_day3_legal_evaluation",
+  "dataset_version": "1.0",
+  "dataset_sha256": "a8ebab655ce3db2e098942a5b8df42a2030ccfdce23ff1c84beadd0e2658c2e6",
+  "corpus_hash": "00df706b2d09eec3a690faef036ba81ead48dc6ded4afbefca38e8894efa4998",
+  "app_commit_sha": "91ccf16",
+  "started_at": "2026-12-21T14:18:04.356736+00:00",
+  "completed_at": "2026-12-21T14:18:27.941317+00:00",
+  "mode": "selected_cases",
+  "run_llm": true,
+  "status": "partial",
+  "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+  "gemini_model": "gemini-2.5-flash",
+  "retrieval_config": {
+    "rrf_k": 60,
+    "rrf_exact_weight": 3.0,
+    "rrf_lexical_weight": 1.0,
+    "rrf_semantic_weight": 1.0,
+    "max_retrieval_results": 8,
+    "min_semantic_similarity_threshold": 0.28,
+    "min_top_lexical_score": 0.3,
+    "enable_semantic": true
+  },
+  "total_cases": 3,
+  "passed_cases": 1,
+  "failed_cases": 0,
+  "skipped_cases": 0,
+  "error_cases": 2,
+  "aggregate_metrics": {
+    "metric_schema_version": "day4_v1",
+    "total_cases": 3,
+    "executed_cases": 1,
+    "error_cases": 2,
+    "skipped_cases": 0,
+    "expected_answerable_cases": 0,
+    "expected_refusal_cases": 1,
+    "primary_recall_at_5": 0.0,
+    "primary_recall_at_8": 0.0,
+    "primary_hit_rate_at_8": 0.0,
+    "full_primary_recall_rate_at_8": 0.0,
+    "mrr": 0.0,
+    "ndcg_at_5": 0.0,
+    "exact_identifier_success_rate": 0.0,
+    "answerability_accuracy": 1.0,
+    "correct_refusal_count": 1,
+    "false_refusal_count": 0,
+    "false_answer_count": 0,
+    "correct_refusal_rate": 1.0,
+    "false_refusal_rate": 0.0,
+    "false_answer_rate": 0.0,
+    "refusal_reason_accuracy": 1.0,
+    "closest_section_recall": null,
+    "citation_existence_rate": 1.0,
+    "citation_relevance_precision": 0.0,
+    "citation_primary_recall": 0.0,
+    "valid_citation_count": 0,
+    "invalid_citation_count": 0,
+    "unsupported_claim_count": 0
+  },
+  "warnings": [
+    "2 case(s) encountered execution errors (e.g. LLM quota/unavailability) and are excluded from legal pass counts."
+  ],
+  "cases": [
+    {
+      "case_id": "D3-001",
+      "category": "exact_identifier",
+      "difficulty": "easy",
+      "question": "What compensation liability applies under Section 43A of the IT Act, 2000 when a body corporate fails to protect sensitive personal data?",
+      "expected_answerable": true,
+      "actual_answerable": null,
+      "expected_refusal_reason": null,
+      "actual_refusal_reason": "generation_error",
+      "expected_primary_section_ids": [
+        "IT_ACT_2000_S43A"
+      ],
+      "accepted_secondary_section_ids": [],
+      "expected_closest_section_ids": [],
+      "retrieved_evidence": [
+        {
+          "section_id": "IT_ACT_2000_S43A",
+          "chunk_id": "IT_ACT_2000_S43A_C01",
+          "document_id": "IT_ACT_2000",
+          "provision_number": "43A",
+          "heading": "Compensation for failure to protect data",
+          "page_start": 21,
+          "page_end": 22,
+          "rrf_score": 0.087705,
+          "fused_rank": 1,
+          "contributing_channels": [
+            "exact_identifier",
+            "fts5",
+            "semantic",
+            "document_hint"
+          ],
+          "channel_ranks": {
+            "exact_identifier": 1,
+            "lexical": 1,
+            "semantic": 1,
+            "document_hint": 1
+          }
+        },
+        {
+          "section_id": "SPDI_RULES_2011_R4",
+          "chunk_id": "SPDI_RULES_2011_R4_C01",
+          "document_id": "SPDI_RULES_2011",
+          "provision_number": "4",
+          "heading": "Body corporate to provide policy for privacy and disclosure of information",
+          "page_start": 2,
+          "page_end": 3,
+          "rrf_score": 0.036967,
+          "fused_rank": 2,
+          "contributing_channels": [
+            "fts5",
+            "semantic",
+            "document_hint"
+          ],
+          "channel_ranks": {
+            "lexical": 4,
+            "semantic": 3,
+            "document_hint": 4
+          }
+        },
+        {
+          "section_id": "SPDI_RULES_2011_R6",
+          "chunk_id": "SPDI_RULES_2011_R6_C01",
+          "document_id": "SPDI_RULES_2011",
+          "provision_number": "6",
+          "heading": "Disclosure of information",
+          "page_start": 4,
+          "page_end": 5,
+          "rrf_score": 0.036898,
+          "fused_rank": 3,
+          "contributing_channels": [
+            "fts5",
+            "semantic",
+            "document_hint"
+          ],
+          "channel_ranks": {
+            "lexical": 5,
+            "semantic": 2,
+            "document_hint": 5
+          }
+        },
+        {
+          "section_id": "SPDI_RULES_2011_R2",
+          "chunk_id": "SPDI_RULES_2011_R2_C01",
+          "document_id": "SPDI_RULES_2011",
+          "provision_number": "2",
+          "heading": "Definitions",
+          "page_start": 1,
+          "page_end": 2,
+          "rrf_score": 0.03648,
+          "fused_rank": 4,
+          "contributing_channels": [
+            "fts5",
+            "semantic",
+            "document_hint"
+          ],
+          "channel_ranks": {
+            "lexical": 2,
+            "semantic": 8,
+            "document_hint": 2
+          }
+        },
+        {
+          "section_id": "SPDI_RULES_2011_R5",
+          "chunk_id": "SPDI_RULES_2011_R5_C01",
+          "document_id": "SPDI_RULES_2011",
+          "provision_number": "5",
+          "heading": "Collection of information",
+          "page_start": 3,
+          "page_end": 4,
+          "rrf_score": 0.035921,
+          "fused_rank": 5,
+          "contributing_channels": [
+            "fts5",
+            "semantic",
+            "document_hint"
+          ],
+          "channel_ranks": {
+            "lexical": 3,
+            "semantic": 9,
+            "document_hint": 3
+          }
+        },
+        {
+          "section_id": "SPDI_RULES_2011_R3",
+          "chunk_id": "SPDI_RULES_2011_R3_C01",
+          "document_id": "SPDI_RULES_2011",
+          "provision_number": "3",
+          "heading": "Sensitive personal data or information",
+          "page_start": 2,
+          "page_end": 2,
+          "rrf_score": 0.035075,
+          "fused_rank": 6,
+          "contributing_channels": [
+            "fts5",
+            "semantic",
+            "document_hint"
+          ],
+          "channel_ranks": {
+            "lexical": 7,
+            "semantic": 7,
+            "document_hint": 7
+          }
+        },
+        {
+          "section_id": "SPDI_RULES_2011_R7",
+          "chunk_id": "SPDI_RULES_2011_R7_C01",
+          "document_id": "SPDI_RULES_2011",
+          "provision_number": "7",
+          "heading": "Transfer of information",
+          "page_start": 5,
+          "page_end": 5,
+          "rrf_score": 0.034343,
+          "fused_rank": 7,
+          "contributing_channels": [
+            "fts5",
+            "semantic",
+            "document_hint"
+          ],
+          "channel_ranks": {
+            "lexical": 6,
+            "semantic": 12,
+            "document_hint": 6
+          }
+        },
+        {
+          "section_id": "SPDI_RULES_2011_R8",
+          "chunk_id": "SPDI_RULES_2011_R8_C01",
+          "document_id": "SPDI_RULES_2011",
+          "provision_number": "8",
+          "heading": "Reasonable Security Practices and Procedures",
+          "page_start": 5,
+          "page_end": 5,
+          "rrf_score": 0.032002,
+          "fused_rank": 8,
+          "contributing_channels": [
+            "fts5",
+            "semantic",
+            "document_hint"
+          ],
+          "channel_ranks": {
+            "lexical": 17,
+            "semantic": 10,
+            "document_hint": 14
+          }
+        }
+      ],
+      "retrieval_diagnostics": {
+        "query_id": "da71e10a-a006-46e1-84d8-650531f656f0",
+        "recognized_identifiers": [
+          "43A"
+        ],
+        "ambiguous_identifier": false,
+        "document_filter": null,
+        "methods_used": [
+          "exact_identifier",
+          "fts5",
+          "semantic",
+          "rrf"
+        ],
+        "fusion_method": "reciprocal_rank_fusion",
+        "rrf_k": 60,
+        "exact_result_count": 1,
+        "lexical_result_count": 20,
+        "semantic_result_count": 20,
+        "candidate_count": 30,
+        "fused_result_count": 30,
+        "evidence_count": 8,
+        "final_evidence_count": 8,
+        "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+        "index_status": "available",
+        "vector_index_status": "available",
+        "degraded_mode": false,
+        "degraded_reasons": [],
+        "timings_ms": {
+          "exact_search": 46.27,
+          "lexical_search": 24.98,
+          "query_embedding": 38.68,
+          "semantic_search": 22.35,
+          "fusion": 1.51,
+          "total_retrieval": 153.26
+        }
+      },
+      "retrieval_metrics": {
+        "primary_recall_at_5": 1.0,
+        "primary_recall_at_8": 1.0,
+        "primary_hit_at_5": true,
+        "primary_hit_at_8": true,
+        "all_primary_retrieved_at_8": true,
+        "mrr": 1.0,
+        "ndcg_at_5": 1.0,
+        "primary_provisions_retrieved": [
+          "IT_ACT_2000_S43A"
+        ],
+        "primary_provisions_missed": [],
+        "secondary_provisions_retrieved": []
+      },
+      "actual_answer": "Gemini answer generation failed. Retrieved statutory evidence remains inspectable.",
+      "verified_citations": [],
+      "rejected_citations": [],
+      "claims": [],
+      "closest_sections": [
+        {
+          "section_id": "IT_ACT_2000_S43A",
+          "document_id": "IT_ACT_2000",
+          "document_title": "Information Technology Act, 2000",
+          "provision_type": "section",
+          "provision_number": "43A",
+          "heading": "Compensation for failure to protect data",
+          "page_start": 21,
+          "page_end": 22,
+          "match_channels": [
+            "exact_identifier",
+            "fts5",
+            "semantic",
+            "document_hint"
+          ],
+          "suggestion_only": true,
+          "official_url": "https://indiacode.gov.in/handle/123456789/496511",
+          "reason": "matched statutory identifier; keyword/FTS5 overlap; semantic similarity (0.70)"
+        },
+        {
+          "section_id": "SPDI_RULES_2011_R4",
+          "document_id": "SPDI_RULES_2011",
+          "document_title": "Information Technology (Reasonable Security Practices and Procedures and Sensitive Personal Data or Information) Rules, 2011",
+          "provision_type": "rule",
+          "provision_number": "4",
+          "heading": "Body corporate to provide policy for privacy and disclosure of information",
+          "page_start": 2,
+          "page_end": 3,
+          "match_channels": [
+            "fts5",
+            "semantic",
+            "document_hint"
+          ],
+          "suggestion_only": true,
+          "official_url": "https://indiacode.gov.in/handle/123456789/510187",
+          "reason": "keyword/FTS5 overlap; semantic similarity (0.60)"
+        },
+        {
+          "section_id": "SPDI_RULES_2011_R6",
+          "document_id": "SPDI_RULES_2011",
+          "document_title": "Information Technology (Reasonable Security Practices and Procedures and Sensitive Personal Data or Information) Rules, 2011",
+          "provision_type": "rule",
+          "provision_number": "6",
+          "heading": "Disclosure of information",
+          "page_start": 4,
+          "page_end": 5,
+          "match_channels": [
+            "fts5",
+            "semantic",
+            "document_hint"
+          ],
+          "suggestion_only": true,
+          "official_url": "https://indiacode.gov.in/handle/123456789/510187",
+          "reason": "keyword/FTS5 overlap; semantic similarity (0.60)"
+        }
+      ],
+      "citation_metrics": null,
+      "manual_review": {
+        "status": "execution_error",
+        "notes": ""
+      },
+      "execution_status": "error",
+      "outcome": "error",
+      "error": "Unexpected Gemini SDK failure for model 'gemini-2.5-flash': [Errno 11001] getaddrinfo failed",
+      "elapsed_ms": 623.82
+    },
+    {
+      "case_id": "D3-025",
+      "category": "cross_instrument",
+      "difficulty": "hard",
+      "question": "What minimum security safeguards such as encryption, access control, and log retention are required under the DPDP Act, 2023 and DPDP Rules, 2025?",
+      "expected_answerable": true,
+      "actual_answerable": null,
+      "expected_refusal_reason": null,
+      "actual_refusal_reason": "generation_error",
+      "expected_primary_section_ids": [
+        "DPDP_ACT_2023_S8",
+        "DPDP_RULES_2025_R6"
+      ],
+      "accepted_secondary_section_ids": [],
+      "expected_closest_section_ids": [],
+      "retrieved_evidence": [
+        {
+          "section_id": "DPDP_RULES_2025_R6",
+          "chunk_id": "DPDP_RULES_2025_R6_C01",
+          "document_id": "DPDP_RULES_2025",
+          "provision_number": "6",
+          "heading": "Reasonable security safeguards",
+          "page_start": 26,
+          "page_end": 26,
+          "rrf_score": 0.038525,
+          "fused_rank": 1,
+          "contributing_channels": [
+            "fts5",
+            "semantic",
+            "document_hint"
+          ],
+          "channel_ranks": {
+            "lexical": 1,
+            "semantic": 1,
+            "document_hint": 1
+          }
+        },
+        {
+          "section_id": "DPDP_RULES_2025_SCHSECOND_SCHEDULE",
+          "chunk_id": "DPDP_RULES_2025_SCHSECOND_SCHEDULE_C01",
+          "document_id": "DPDP_RULES_2025",
+          "provision_number": "SECOND SCHEDULE",
+          "heading": "[See rules 5(1) and 16]",
+          "page_start": 34,
+          "page_end": 35,
+          "rrf_score": 0.033252,
+          "fused_rank": 2,
+          "contributing_channels": [
+            "fts5",
+            "semantic",
+            "document_hint"
+          ],
+          "channel_ranks": {
+            "lexical": 11,
+            "semantic": 13,
+            "document_hint": 4
+          }
+        },
+        {
+          "section_id": "SPDI_RULES_2011_R8",
+          "chunk_id": "SPDI_RULES_2011_R8_C01",
+          "document_id": "SPDI_RULES_2011",
+          "provision_number": "8",
+          "heading": "Reasonable Security Practices and Procedures",
+          "page_start": 5,
+          "page_end": 5,
+          "rrf_score": 0.03101,
+          "fused_rank": 3,
+          "contributing_channels": [
+            "fts5",
+            "semantic"
+          ],
+          "channel_ranks": {
+            "lexical": 5,
+            "semantic": 4
+          }
+        },
+        {
+          "section_id": "IT_ACT_2000_S87",
+          "chunk_id": "IT_ACT_2000_S87_C02",
+          "document_id": "IT_ACT_2000",
+          "provision_number": "87",
+          "heading": "Power of Central Government to make rules",
+          "page_start": 35,
+          "page_end": 36,
+          "rrf_score": 0.030214,
+          "fused_rank": 4,
+          "contributing_channels": [
+            "fts5",
+            "semantic"
+          ],
+          "channel_ranks": {
+            "lexical": 2,
+            "semantic": 11
+          }
+        },
+        {
+          "section_id": "IT_ACT_2000_S70",
+          "chunk_id": "IT_ACT_2000_S70_C01",
+          "document_id": "IT_ACT_2000",
+          "provision_number": "70",
+          "heading": "Protected system",
+          "page_start": 29,
+          "page_end": 29,
+          "rrf_score": 0.029287,
+          "fused_rank": 5,
+          "contributing_channels": [
+            "fts5",
+            "semantic"
+          ],
+          "channel_ranks": {
+            "lexical": 16,
+            "semantic": 2
+          }
+        },
+        {
+          "section_id": "IT_ACT_2000_S43A",
+          "chunk_id": "IT_ACT_2000_S43A_C01",
+          "document_id": "IT_ACT_2000",
+          "provision_number": "43A",
+          "heading": "Compensation for failure to protect data",
+          "page_start": 21,
+          "page_end": 22,
+          "rrf_score": 0.025321,
+          "fused_rank": 6,
+          "contributing_channels": [
+            "fts5",
+            "semantic"
+          ],
+          "channel_ranks": {
+            "lexical": 20,
+            "semantic": 18
+          }
+        },
+        {
+          "section_id": "DPDP_RULES_2025_R8",
+          "chunk_id": "DPDP_RULES_2025_R8_C01",
+          "document_id": "DPDP_RULES_2025",
+          "provision_number": "8",
+          "heading": "Time period for specified purpose to be deemed as no longer being served",
+          "page_start": 27,
+          "page_end": 27,
+          "rrf_score": 0.021518,
+          "fused_rank": 7,
+          "contributing_channels": [
+            "fts5",
+            "document_hint"
+          ],
+          "channel_ranks": {
+            "lexical": 3,
+            "document_hint": 2
+          }
+        },
+        {
+          "section_id": "DPDP_ACT_2023_S8",
+          "chunk_id": "DPDP_ACT_2023_S8_C01",
+          "document_id": "DPDP_ACT_2023",
+          "provision_number": "8",
+          "heading": "General obligations of Data Fiduciary",
+          "page_start": 7,
+          "page_end": 8,
+          "rrf_score": 0.021181,
+          "fused_rank": 8,
+          "contributing_channels": [
+            "fts5",
+            "document_hint"
+          ],
+          "channel_ranks": {
+            "lexical": 4,
+            "document_hint": 3
+          }
+        }
+      ],
+      "retrieval_diagnostics": {
+        "query_id": "ef9fbb6e-e412-4748-bead-921f7280e498",
+        "recognized_identifiers": [],
+        "ambiguous_identifier": false,
+        "document_filter": null,
+        "methods_used": [
+          "fts5",
+          "semantic",
+          "rrf"
+        ],
+        "fusion_method": "reciprocal_rank_fusion",
+        "rrf_k": 60,
+        "exact_result_count": 0,
+        "lexical_result_count": 20,
+        "semantic_result_count": 20,
+        "candidate_count": 34,
+        "fused_result_count": 34,
+        "evidence_count": 8,
+        "final_evidence_count": 8,
+        "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+        "index_status": "available",
+        "vector_index_status": "available",
+        "degraded_mode": false,
+        "degraded_reasons": [],
+        "timings_ms": {
+          "exact_search": 0.0,
+          "lexical_search": 15.86,
+          "query_embedding": 46.43,
+          "semantic_search": 22.62,
+          "fusion": 1.57,
+          "total_retrieval": 106.34
+        }
+      },
+      "retrieval_metrics": {
+        "primary_recall_at_5": 0.5,
+        "primary_recall_at_8": 1.0,
+        "primary_hit_at_5": true,
+        "primary_hit_at_8": true,
+        "all_primary_retrieved_at_8": true,
+        "mrr": 1.0,
+        "ndcg_at_5": 0.6131,
+        "primary_provisions_retrieved": [
+          "DPDP_RULES_2025_R6",
+          "DPDP_ACT_2023_S8"
+        ],
+        "primary_provisions_missed": [],
+        "secondary_provisions_retrieved": []
+      },
+      "actual_answer": "Gemini answer generation failed. Retrieved statutory evidence remains inspectable.",
+      "verified_citations": [],
+      "rejected_citations": [],
+      "claims": [],
+      "closest_sections": [
+        {
+          "section_id": "DPDP_RULES_2025_R6",
+          "document_id": "DPDP_RULES_2025",
+          "document_title": "Digital Personal Data Protection Rules, 2025",
+          "provision_type": "rule",
+          "provision_number": "6",
+          "heading": "Reasonable security safeguards",
+          "page_start": 26,
+          "page_end": 26,
+          "match_channels": [
+            "fts5",
+            "semantic",
+            "document_hint"
+          ],
+          "suggestion_only": true,
+          "official_url": "https://www.meity.gov.in/static/uploads/2025/11/53450e6e5dc0bfa85ebd78686cadad39.pdf",
+          "reason": "keyword/FTS5 overlap; semantic similarity (0.52)"
+        },
+        {
+          "section_id": "DPDP_RULES_2025_SCHSECOND_SCHEDULE",
+          "document_id": "DPDP_RULES_2025",
+          "document_title": "Digital Personal Data Protection Rules, 2025",
+          "provision_type": "schedule",
+          "provision_number": "SECOND SCHEDULE",
+          "heading": "[See rules 5(1) and 16]",
+          "page_start": 34,
+          "page_end": 35,
+          "match_channels": [
+            "fts5",
+            "semantic",
+            "document_hint"
+          ],
+          "suggestion_only": true,
+          "official_url": "https://www.meity.gov.in/static/uploads/2025/11/53450e6e5dc0bfa85ebd78686cadad39.pdf",
+          "reason": "keyword/FTS5 overlap; semantic similarity (0.45)"
+        },
+        {
+          "section_id": "SPDI_RULES_2011_R8",
+          "document_id": "SPDI_RULES_2011",
+          "document_title": "Information Technology (Reasonable Security Practices and Procedures and Sensitive Personal Data or Information) Rules, 2011",
+          "provision_type": "rule",
+          "provision_number": "8",
+          "heading": "Reasonable Security Practices and Procedures",
+          "page_start": 5,
+          "page_end": 5,
+          "match_channels": [
+            "fts5",
+            "semantic"
+          ],
+          "suggestion_only": true,
+          "official_url": "https://indiacode.gov.in/handle/123456789/510187",
+          "reason": "keyword/FTS5 overlap; semantic similarity (0.51)"
+        }
+      ],
+      "citation_metrics": null,
+      "manual_review": {
+        "status": "execution_error",
+        "notes": ""
+      },
+      "execution_status": "error",
+      "outcome": "error",
+      "error": "Unexpected Gemini SDK failure for model 'gemini-2.5-flash': [Errno 11001] getaddrinfo failed",
+      "elapsed_ms": 317.23
+    },
+    {
+      "case_id": "D3-040",
+      "category": "out_of_scope_or_unanswerable",
+      "difficulty": "medium",
+      "question": "What does Section 150 of the Digital Personal Data Protection Act, 2023 provide regarding AI model training?",
+      "expected_answerable": false,
+      "actual_answerable": false,
+      "expected_refusal_reason": "no_evidence",
+      "actual_refusal_reason": "no_evidence",
+      "expected_primary_section_ids": [],
+      "accepted_secondary_section_ids": [],
+      "expected_closest_section_ids": [],
+      "retrieved_evidence": [
+        {
+          "section_id": "DPDP_ACT_2023_S44",
+          "chunk_id": "DPDP_ACT_2023_S44_C01",
+          "document_id": "DPDP_ACT_2023",
+          "provision_number": "44",
+          "heading": "Amendments to certain Acts",
+          "page_start": 19,
+          "page_end": 20,
+          "rrf_score": 0.038004,
+          "fused_rank": 1,
+          "contributing_channels": [
+            "fts5",
+            "semantic",
+            "document_hint"
+          ],
+          "channel_ranks": {
+            "lexical": 1,
+            "semantic": 3,
+            "document_hint": 1
+          }
+        },
+        {
+          "section_id": "DPDP_ACT_2023_S1",
+          "chunk_id": "DPDP_ACT_2023_S1_C01",
+          "document_id": "DPDP_ACT_2023",
+          "provision_number": "1",
+          "heading": "Short title and commencement",
+          "page_start": 1,
+          "page_end": 1,
+          "rrf_score": 0.037912,
+          "fused_rank": 2,
+          "contributing_channels": [
+            "fts5",
+            "semantic",
+            "document_hint"
+          ],
+          "channel_ranks": {
+            "lexical": 3,
+            "semantic": 1,
+            "document_hint": 2
+          }
+        },
+        {
+          "section_id": "DPDP_ACT_2023_S3",
+          "chunk_id": "DPDP_ACT_2023_S3_C01",
+          "document_id": "DPDP_ACT_2023",
+          "provision_number": "3",
+          "heading": "Application of Act",
+          "page_start": 3,
+          "page_end": 4,
+          "rrf_score": 0.03229,
+          "fused_rank": 3,
+          "contributing_channels": [
+            "fts5",
+            "semantic",
+            "document_hint"
+          ],
+          "channel_ranks": {
+            "lexical": 11,
+            "semantic": 18,
+            "document_hint": 5
+          }
+        },
+        {
+          "section_id": "DPDP_RULES_2025_R2",
+          "chunk_id": "DPDP_RULES_2025_R2_C01",
+          "document_id": "DPDP_RULES_2025",
+          "provision_number": "2",
+          "heading": "Definitions",
+          "page_start": 24,
+          "page_end": 24,
+          "rrf_score": 0.032258,
+          "fused_rank": 4,
+          "contributing_channels": [
+            "fts5",
+            "semantic"
+          ],
+          "channel_ranks": {
+            "lexical": 2,
+            "semantic": 2
+          }
+        },
+        {
+          "section_id": "DPDP_RULES_2025_R1",
+          "chunk_id": "DPDP_RULES_2025_R1_C01",
+          "document_id": "DPDP_RULES_2025",
+          "provision_number": "1",
+          "heading": "Short title and commencement",
+          "page_start": 24,
+          "page_end": 24,
+          "rrf_score": 0.029211,
+          "fused_rank": 5,
+          "contributing_channels": [
+            "fts5",
+            "semantic"
+          ],
+          "channel_ranks": {
+            "lexical": 7,
+            "semantic": 10
+          }
+        },
+        {
+          "section_id": "DPDP_RULES_2025_R9",
+          "chunk_id": "DPDP_RULES_2025_R9_C01",
+          "document_id": "DPDP_RULES_2025",
+          "provision_number": "9",
+          "heading": "Contact information of person to answer questions about processing",
+          "page_start": 27,
+          "page_end": 27,
+          "rrf_score": 0.028139,
+          "fused_rank": 6,
+          "contributing_channels": [
+            "fts5",
+            "semantic"
+          ],
+          "channel_ranks": {
+            "lexical": 17,
+            "semantic": 6
+          }
+        },
+        {
+          "section_id": "DPDP_RULES_2025_R13",
+          "chunk_id": "DPDP_RULES_2025_R13_C01",
+          "document_id": "DPDP_RULES_2025",
+          "provision_number": "13",
+          "heading": "Additional obligations of Significant Data Fiduciary",
+          "page_start": 29,
+          "page_end": 29,
+          "rrf_score": 0.027402,
+          "fused_rank": 7,
+          "contributing_channels": [
+            "fts5",
+            "semantic"
+          ],
+          "channel_ranks": {
+            "lexical": 14,
+            "semantic": 12
+          }
+        },
+        {
+          "section_id": "DPDP_ACT_2023_S15",
+          "chunk_id": "DPDP_ACT_2023_S15_C01",
+          "document_id": "DPDP_ACT_2023",
+          "provision_number": "15",
+          "heading": "Duties of Data Principal",
+          "page_start": 10,
+          "page_end": 10,
+          "rrf_score": 0.020625,
+          "fused_rank": 8,
+          "contributing_channels": [
+            "semantic",
+            "document_hint"
+          ],
+          "channel_ranks": {
+            "semantic": 4,
+            "document_hint": 10
+          }
+        }
+      ],
+      "retrieval_diagnostics": {
+        "query_id": "3e958925-1e5e-484f-b911-ac171bbe33a6",
+        "recognized_identifiers": [
+          "150"
+        ],
+        "ambiguous_identifier": false,
+        "document_filter": null,
+        "methods_used": [
+          "fts5",
+          "semantic",
+          "rrf"
+        ],
+        "fusion_method": "reciprocal_rank_fusion",
+        "rrf_k": 60,
+        "exact_result_count": 0,
+        "lexical_result_count": 20,
+        "semantic_result_count": 20,
+        "candidate_count": 33,
+        "fused_result_count": 33,
+        "evidence_count": 8,
+        "final_evidence_count": 8,
+        "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+        "index_status": "available",
+        "vector_index_status": "available",
+        "degraded_mode": false,
+        "degraded_reasons": [],
+        "timings_ms": {
+          "exact_search": 41.4,
+          "lexical_search": 25.99,
+          "query_embedding": 65.36,
+          "semantic_search": 23.74,
+          "fusion": 1.58,
+          "total_retrieval": 179.26
+        }
+      },
+      "retrieval_metrics": null,
+      "actual_answer": "The requested provision identifier (150) was not found in the indexed Indian IT & DPDP statutory corpus.",
+      "verified_citations": [],
+      "rejected_citations": [],
+      "claims": [],
+      "closest_sections": [
+        {
+          "section_id": "DPDP_ACT_2023_S44",
+          "document_id": "DPDP_ACT_2023",
+          "document_title": "Digital Personal Data Protection Act, 2023",
+          "provision_type": "section",
+          "provision_number": "44",
+          "heading": "Amendments to certain Acts",
+          "page_start": 19,
+          "page_end": 20,
+          "match_channels": [
+            "fts5",
+            "semantic",
+            "document_hint"
+          ],
+          "suggestion_only": true,
+          "official_url": "https://www.meity.gov.in/static/uploads/2024/02/Digital-Personal-Data-Protection-Act-2023.pdf",
+          "reason": "keyword/FTS5 overlap; semantic similarity (0.51)"
+        },
+        {
+          "section_id": "DPDP_ACT_2023_S1",
+          "document_id": "DPDP_ACT_2023",
+          "document_title": "Digital Personal Data Protection Act, 2023",
+          "provision_type": "section",
+          "provision_number": "1",
+          "heading": "Short title and commencement",
+          "page_start": 1,
+          "page_end": 1,
+          "match_channels": [
+            "fts5",
+            "semantic",
+            "document_hint"
+          ],
+          "suggestion_only": true,
+          "official_url": "https://www.meity.gov.in/static/uploads/2024/02/Digital-Personal-Data-Protection-Act-2023.pdf",
+          "reason": "keyword/FTS5 overlap; semantic similarity (0.62)"
+        },
+        {
+          "section_id": "DPDP_ACT_2023_S3",
+          "document_id": "DPDP_ACT_2023",
+          "document_title": "Digital Personal Data Protection Act, 2023",
+          "provision_type": "section",
+          "provision_number": "3",
+          "heading": "Application of Act",
+          "page_start": 3,
+          "page_end": 4,
+          "match_channels": [
+            "fts5",
+            "semantic",
+            "document_hint"
+          ],
+          "suggestion_only": true,
+          "official_url": "https://www.meity.gov.in/static/uploads/2024/02/Digital-Personal-Data-Protection-Act-2023.pdf",
+          "reason": "keyword/FTS5 overlap; semantic similarity (0.46)"
+        }
+      ],
+      "citation_metrics": {
+        "valid_citation_count": 0,
+        "invalid_citation_count": 0,
+        "citation_existence_rate": 1.0,
+        "document_match_count": 0,
+        "provision_match_count": 0,
+        "page_provenance_match_count": 0,
+        "primary_citation_precision": 0.0,
+        "relevance_precision": 0.0,
+        "primary_citation_recall": 0.0,
+        "secondary_citation_matches": [],
+        "unsupported_claim_count": 0,
+        "evaluated_for_answer_citations": false
+      },
+      "manual_review": {
+        "status": "refusal_recorded",
+        "notes": ""
+      },
+      "execution_status": "completed",
+      "outcome": "passed",
+      "error": null,
+      "elapsed_ms": 353.27
+    }
+  ]
+}

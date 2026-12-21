@@ -2,17 +2,41 @@ from __future__ import annotations
 
 from contextlib import asynccontextmanager
 import logging
+import os
+import re
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from app.api.routes import documents, health, ingestion, research, retrieval, threads
+from app.api.routes import documents, evaluation, health, ingestion, research, retrieval, threads
 from app.config import get_settings
 from app.database.database import init_database
 
 logger = logging.getLogger("niyam.api")
+_API_KEY_PATTERN = re.compile(r"AIza[0-9A-Za-z_\-]{20,}")
+
+
+class _SecretRedactionFilter(logging.Filter):
+    def filter(self, record: logging.LogRecord) -> bool:
+        msg = record.getMessage()
+        redacted = _API_KEY_PATTERN.sub("[REDACTED_API_KEY]", msg)
+        active_key = os.getenv("GEMINI_API_KEY", "").strip()
+        if active_key and len(active_key) >= 8:
+            redacted = redacted.replace(active_key, "[REDACTED_API_KEY]")
+        if redacted != msg:
+            record.msg = redacted
+            record.args = ()
+        return True
+
+
+def redact_secret_text(text_val: str) -> str:
+    redacted = _API_KEY_PATTERN.sub("[REDACTED_API_KEY]", text_val)
+    active_key = os.getenv("GEMINI_API_KEY", "").strip()
+    if active_key and len(active_key) >= 8:
+        redacted = redacted.replace(active_key, "[REDACTED_API_KEY]")
+    return redacted
 
 
 @asynccontextmanager
@@ -23,6 +47,10 @@ async def lifespan(_app: FastAPI):
 
 def create_app() -> FastAPI:
     settings = get_settings()
+    niyam_logger = logging.getLogger("niyam")
+    if not any(isinstance(f, _SecretRedactionFilter) for f in niyam_logger.filters):
+        niyam_logger.addFilter(_SecretRedactionFilter())
+
     application = FastAPI(
         title="NIYAM Statutory Legal Research API",
         description="Cited legal research assistant for Indian IT and Data Protection Law.",
@@ -30,14 +58,52 @@ def create_app() -> FastAPI:
         lifespan=lifespan,
     )
 
+    origin_regex = (
+        r"^http://(localhost|127\.0\.0\.1|192\.168\.\d+\.\d+|10\.\d+\.\d+\.\d+):(3000|5173|4173)$"
+        if settings.enable_lan_cors
+        else r"^http://(localhost|127\.0\.0\.1):(3000|5173|4173)$"
+    )
+
     application.add_middleware(
         CORSMiddleware,
         allow_origins=list(settings.cors_origins),
-        allow_origin_regex=r"^http://(localhost|127\.0\.0\.1|192\.168\.\d+\.\d+|10\.\d+\.\d+\.\d+):(3000|5173|4173)$",
+        allow_origin_regex=origin_regex,
         allow_credentials=True,
         allow_methods=["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
         allow_headers=["Content-Type", "Authorization"],
     )
+
+    @application.middleware("http")
+    async def limit_request_body_size(request: Request, call_next):
+        max_bytes = settings.max_request_body_bytes
+        content_len = request.headers.get("content-length")
+        if content_len:
+            try:
+                if int(content_len) > max_bytes:
+                    return JSONResponse(
+                        status_code=413,
+                        content={
+                            "error": {
+                                "code": "request_too_large",
+                                "message": f"Request payload exceeds {max_bytes} byte limit.",
+                            }
+                        },
+                    )
+            except ValueError:
+                pass
+        if request.method in {"POST", "PUT", "PATCH"}:
+            body = await request.body()
+            if len(body) > max_bytes:
+                return JSONResponse(
+                    status_code=413,
+                    content={
+                        "error": {
+                            "code": "request_too_large",
+                            "message": f"Request payload exceeds {max_bytes} byte limit.",
+                        }
+                    },
+                )
+        return await call_next(request)
 
     @application.exception_handler(HTTPException)
     async def http_exception_handler(_request: Request, exc: HTTPException) -> JSONResponse:
@@ -84,6 +150,7 @@ def create_app() -> FastAPI:
     application.include_router(ingestion.router, prefix="/api")
     application.include_router(retrieval.router, prefix="/api")
     application.include_router(threads.router, prefix="/api")
+    application.include_router(evaluation.router, prefix="/api")
 
     return application
 

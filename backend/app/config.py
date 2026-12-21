@@ -55,7 +55,9 @@ class Settings:
     gemini_api_key: str | None
     gemini_model: str
     cors_origins: tuple[str, ...]
+    enable_lan_cors: bool = False
     max_question_chars: int = 2_000
+    max_request_body_bytes: int = 262_144
     max_retrieval_results: int = 8
     embedding_model: str = "sentence-transformers/all-MiniLM-L6-v2"
     embedding_device: str = "cpu"
@@ -67,6 +69,7 @@ class Settings:
     rrf_exact_weight: float = 3.0
     rrf_lexical_weight: float = 1.0
     rrf_semantic_weight: float = 1.0
+    rrf_doc_hint_weight: float = 0.35
     retrieval_candidates_per_channel: int = 20
     min_semantic_similarity_threshold: float = 0.28
     min_top_lexical_score: float = 0.30
@@ -80,7 +83,9 @@ def get_settings() -> Settings:
         gemini_api_key=os.getenv("GEMINI_API_KEY") or None,
         gemini_model=os.getenv("GEMINI_MODEL", "gemini-2.5-flash"),
         cors_origins=tuple(item.strip() for item in origins.split(",") if item.strip()),
+        enable_lan_cors=_parse_bool(os.getenv("ENABLE_LAN_CORS"), False),
         max_question_chars=int(os.getenv("MAX_QUESTION_CHARS", "2000")),
+        max_request_body_bytes=int(os.getenv("MAX_REQUEST_BODY_BYTES", "262144")),
         max_retrieval_results=int(os.getenv("MAX_RETRIEVAL_RESULTS", "8")),
         embedding_model=os.getenv("EMBEDDING_MODEL", "sentence-transformers/all-MiniLM-L6-v2"),
         embedding_device=os.getenv("EMBEDDING_DEVICE", "cpu"),
@@ -92,6 +97,7 @@ def get_settings() -> Settings:
         rrf_exact_weight=float(os.getenv("RRF_EXACT_WEIGHT", "3.0")),
         rrf_lexical_weight=float(os.getenv("RRF_LEXICAL_WEIGHT", "1.0")),
         rrf_semantic_weight=float(os.getenv("RRF_SEMANTIC_WEIGHT", "1.0")),
+        rrf_doc_hint_weight=float(os.getenv("RRF_DOC_HINT_WEIGHT", "0.35")),
         retrieval_candidates_per_channel=int(os.getenv("RETRIEVAL_CANDIDATES_PER_CHANNEL", "20")),
         min_semantic_similarity_threshold=float(os.getenv("MIN_SEMANTIC_SIMILARITY_THRESHOLD", "0.28")),
         min_top_lexical_score=float(os.getenv("MIN_TOP_LEXICAL_SCORE", "0.30")),

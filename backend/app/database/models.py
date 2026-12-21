@@ -244,6 +244,26 @@ class PageExtraction(Base):
     document: Mapped[Document] = relationship(back_populates="pages")
 
 
+class EvaluationRun(Base):
+    __tablename__ = "evaluation_runs"
+
+    run_id: Mapped[str] = mapped_column(String(80), primary_key=True)
+    dataset_id: Mapped[str] = mapped_column(String(120), nullable=False)
+    dataset_version: Mapped[str] = mapped_column(String(40), nullable=False)
+    dataset_sha256: Mapped[str] = mapped_column(String(64), nullable=False)
+    corpus_hash: Mapped[str] = mapped_column(String(64), nullable=False)
+    mode: Mapped[str] = mapped_column(String(32), nullable=False)
+    status: Mapped[str] = mapped_column(String(32), nullable=False)
+    total_cases: Mapped[int] = mapped_column(Integer, nullable=False)
+    passed_cases: Mapped[int] = mapped_column(Integer, nullable=False)
+    failed_cases: Mapped[int] = mapped_column(Integer, nullable=False)
+    skipped_cases: Mapped[int] = mapped_column(Integer, nullable=False)
+    error_cases: Mapped[int] = mapped_column(Integer, nullable=False)
+    report_path: Mapped[str] = mapped_column(Text, nullable=False)
+    started_at: Mapped[str] = mapped_column(String(64), nullable=False)
+    completed_at: Mapped[str] = mapped_column(String(64), nullable=False)
+
+
 class LegalStatus(Base):
     __tablename__ = "legal_status"
 

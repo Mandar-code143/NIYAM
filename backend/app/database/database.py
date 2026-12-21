@@ -7,6 +7,7 @@ from sqlalchemy import Engine, create_engine, event
 from sqlalchemy.orm import Session, sessionmaker
 
 from app.config import get_settings, resolve_database_url
+from app.database.migrations import upgrade_database
 from app.database.models import Base
 
 
@@ -38,8 +39,9 @@ engine = create_database_engine()
 SessionLocal = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False, class_=Session)
 
 
-def init_database(target_engine: Engine = engine) -> None:
+def init_database(target_engine: Engine = engine) -> list[str]:
     Base.metadata.create_all(bind=target_engine)
+    return upgrade_database(target_engine)
 
 
 def get_db() -> Generator[Session, None, None]:

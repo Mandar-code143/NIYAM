@@ -2,7 +2,7 @@
 
 NIYAM is an AI-powered statutory legal research workstation for **Indian Information Technology and Data Protection Law**. Every research response is grounded in verbatim statutory provisions extracted from official Government of India PDFs, retrieved via **Hybrid Search (Exact Identifier + SQLite FTS5 + Semantic ChromaDB + Reciprocal Rank Fusion)**, and verified against a local SQLite database before citations are displayed.
 
-## Architecture & Scope (Day 1 + Day 2 + Day 3)
+## Architecture & Scope (Day 1 + Day 2 + Day 3 + Day 4)
 
 - **Frontend:** TanStack Start + React 19 + TypeScript + Vite + Tailwind CSS v4 + Radix UI + Lucide Icons (`http://localhost:3000`).
 - **Backend:** Separate Python 3.10+ FastAPI service (`http://localhost:8000`) + SQLAlchemy 2.0 + SQLite + PyMuPDF + Sentence-Transformers + ChromaDB + Google Gen AI SDK (`google-genai`).
@@ -10,7 +10,7 @@ NIYAM is an AI-powered statutory legal research workstation for **Indian Informa
 - **Day 2 Capabilities:**
   - Synchronized SQLite FTS5 (`sections_fts` and `chunks_fts`) with hash-based tracking and zero write side-effects during read queries.
   - Local CPU embeddings via `sentence-transformers/all-MiniLM-L6-v2` (384-dim normalized vectors) persisted in ChromaDB (`storage/chroma/`, collection `niyam_legal_chunks_v1`).
-  - Hybrid Retrieval + Weighted Reciprocal Rank Fusion (`RRF_K=60`, weights `exact=3.0`, `lexical=1.0`, `semantic=1.0`) with automatic degraded-mode fallback if Chroma/model is unavailable.
+  - Hybrid Retrieval + Weighted Reciprocal Rank Fusion (`RRF_K=60`, weights `exact=3.0`, `lexical=1.0`, `semantic=1.0`, cross-instrument `document_hint=0.35`) with automatic degraded-mode fallback if Chroma/model is unavailable.
   - Canonical database-backed citation formatting (`[Document Short Title, Section/Rule X, PDF pp. Y–Z]`) and chunk/section/claim verification.
   - Conservative scope screening + calibrated evidence sufficiency refusal (`out_of_scope`, `no_evidence`, `insufficient_evidence`, `ambiguous_provision`, `citation_validation_failed`) with clearly labelled closest-section suggestions.
 - **Day 3 Capabilities:**
@@ -19,6 +19,11 @@ NIYAM is an AI-powered statutory legal research workstation for **Indian Informa
   - **Persistent Pinning (`ThreadPin`):** Pin answers or statutory provisions (including `suggestion_only` labels for unverified closest suggestions) via `GET/POST /api/threads/{thread_id}/pins` and `DELETE /api/threads/{thread_id}/pins/{pin_id}`.
   - **Printable Research Notes (`/threads/$threadId/print`):** Print-focused note layout with `@media print` styling for browser Print / Save as PDF, preserving questions, answers, canonical citations, pinned provisions, and responsible-use disclaimers.
   - **Day 3 40-Question Evaluation Dataset:** Manually reviewed corpus-verified evaluation set ([day3_legal_evaluation_40.json](backend/tests/fixtures/day3_legal_evaluation_40.json)) plus validator script (`scripts/validate_day3_evaluation_set.py`), separate from the 24-query Day 2 internal benchmark.
+- **Day 4 Capabilities:**
+  - **One-Command Windows Installer & Tracked Migrations:** Idempotent installation via `install.ps1` / `install.bat` (`scripts/bootstrap_install.py`) and safe incremental schema upgrades (`backend/app/database/migrations.py`, `scripts/upgrade_db.py`) preserving existing `.env` secrets, Day 3 research databases, and Chroma indexes.
+  - **Reproducible 40-Question Evaluation Engine:** `backend/app/services/evaluation/*`, CLI runner (`scripts/run_evaluation.py`), and FastAPI routes (`/api/evaluation/*`) supporting `retrieval_only` (default), `full_answer` (explicit Gemini quota opt-in), and `selected_cases` (`D3-001,D3-025,...`), persisting immutable reports under `reports/evaluations/` and SQLite `evaluation_runs` with JSON/CSV export and compatibility-checked run comparison.
+  - **Evaluation Dashboard UI (`/evaluation`):** Trigger evaluation runs from persisted controls, inspect per-case RRF channels, missed primaries, and citation outcomes, compare compatible runs, and export reports without mock data.
+  - **Security & Reliability Hardening:** Loopback-only CORS default (`ENABLE_LAN_CORS=false`), bounded HTTP payload size (`MAX_REQUEST_BODY_BYTES=262144`, returning `413 request_too_large`), log secret redaction (`_SecretRedactionFilter`), and explicit local single-user trust model documented in [SECURITY.md](docs/SECURITY.md).
 
 ## Folder Structure
 
@@ -26,9 +31,10 @@ NIYAM is an AI-powered statutory legal research workstation for **Indian Informa
 build-it-better-main/
 ├── backend/
 │   ├── app/
-│   │   ├── api/routes/          # health, documents/library, research, ingestion, retrieval, threads
-│   │   ├── database/            # SQLAlchemy models (Document..ThreadPin), engine, Pydantic schemas
+│   │   ├── api/routes/          # health, documents/library, research, ingestion, retrieval, threads, evaluation
+│   │   ├── database/            # SQLAlchemy models (Document..EvaluationRun), migrations, engine, Pydantic schemas
 │   │   ├── services/
+│   │   │   ├── evaluation/      # metric_calculator, evaluation_store, evaluator, evaluation_runner
 │   │   │   ├── ingestion/       # source_registry, download_service, pdf_extractor, section_parser, chunker, ingestion_service
 │   │   │   ├── retrieval/       # basic_retriever, fts_index_manager, embedding_service, vector_store, vector_index_manager, fusion, hybrid_retriever, closest_sections
 │   │   │   ├── threads/         # thread_service (threads, AnswerClaim, ThreadPin CRUD)
@@ -50,20 +56,29 @@ build-it-better-main/
 │   ├── DAY2_GAP_AUDIT.md
 │   ├── DAY2_COMPLETION_REPORT.md
 │   ├── DAY3_GAP_AUDIT.md
-│   └── DAY3_COMPLETION_REPORT.md
+│   ├── DAY3_COMPLETION_REPORT.md
+│   ├── DAY4_BASELINE_AUDIT.md
+│   ├── DAY4_COMPLETION_REPORT.md
+│   └── SECURITY.md
 ├── reports/
+│   ├── evaluations/             # Immutable Day 4 JSON evaluation run artifacts
 │   ├── day2_retrieval_benchmark.json
 │   └── day3_evaluation_validation.json
 ├── scripts/
+│   ├── bootstrap_install.py
 │   ├── download_sources.py
-│   ├── verify_sources.py
 │   ├── evaluate_retrieval.py
-│   └── validate_day3_evaluation_set.py
+│   ├── run_evaluation.py
+│   ├── upgrade_db.py
+│   ├── validate_day3_evaluation_set.py
+│   └── verify_sources.py
 ├── src/
-│   ├── components/              # layout, library, threads, research, evidence, documents, ingestion, ui
+│   ├── components/              # layout, library, threads, evaluation, research, evidence, documents, ingestion, ui
 │   ├── lib/api.ts               # Typed FastAPI client
-│   ├── routes/                  # /, /sources, /threads, /threads/$threadId/print, /ingestion
+│   ├── routes/                  # /, /sources, /threads, /threads/$threadId/print, /evaluation, /ingestion
 │   └── test/                    # Vitest tests
+├── install.ps1
+├── install.bat
 └── .env.example
 ```
 
@@ -78,7 +93,29 @@ build-it-better-main/
 
 ## Setup & Running Locally
 
-### 1. Environment Variables
+### One-Command Windows Installation
+
+Clone the repository, add your `GEMINI_API_KEY` to `.env` (or let the installer copy `.env.example`), and run:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1
+```
+
+Or double-click / launch from `cmd.exe`:
+
+```bat
+install.bat
+```
+
+To verify prerequisites, `.env`, PDF sources, DB schema migrations, and index sync without installing packages:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1 -CheckOnly
+```
+
+### Manual Step-by-Step Setup
+
+#### 1. Environment Variables
 
 Copy `.env.example` to `.env` in the project root and set `GEMINI_API_KEY`:
 
@@ -86,15 +123,16 @@ Copy `.env.example` to `.env` in the project root and set `GEMINI_API_KEY`:
 Copy-Item .env.example .env
 ```
 
-Key Day 2 variables in `.env.example`:
+Key configuration variables in `.env.example`:
 
 - `EMBEDDING_MODEL=sentence-transformers/all-MiniLM-L6-v2`
 - `EMBEDDING_DEVICE=cpu`
 - `CHROMA_PERSIST_DIR=storage/chroma`
 - `CHROMA_COLLECTION_NAME=niyam_legal_chunks_v1`
-- `RRF_K=60`, `RRF_EXACT_WEIGHT=3.0`, `RRF_LEXICAL_WEIGHT=1.0`, `RRF_SEMANTIC_WEIGHT=1.0`
+- `RRF_K=60`, `RRF_EXACT_WEIGHT=3.0`, `RRF_LEXICAL_WEIGHT=1.0`, `RRF_SEMANTIC_WEIGHT=1.0`, `RRF_DOC_HINT_WEIGHT=0.35`
+- `ENABLE_LAN_CORS=false`, `MAX_QUESTION_CHARS=2000`, `MAX_REQUEST_BODY_BYTES=262144`
 
-### 2. Python Dependencies (CPU-Compatible)
+#### 2. Python Dependencies (CPU-Compatible)
 
 ```powershell
 python -m venv .venv
@@ -104,7 +142,7 @@ pip install -r backend\requirements.txt
 
 `sentence-transformers`, `chromadb`, and `numpy` run on CPU by default—no GPU/CUDA setup is required. On first run with internet access, `sentence-transformers/all-MiniLM-L6-v2` is downloaded once into your HuggingFace cache; subsequent starts load directly from the local cache (`local_files_only=True` first).
 
-### 3. Verify PDFs, Ingest Corpus, and Build Vector Index
+#### 3. Verify PDFs, Ingest Corpus, and Build Vector Index
 
 ```powershell
 python scripts\verify_sources.py
@@ -124,7 +162,7 @@ Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8000/api/retrieval/reindex 
 Invoke-RestMethod http://127.0.0.1:8000/api/retrieval/status
 ```
 
-### 4. Start the TanStack Start Frontend (`http://localhost:3000`)
+#### 4. Start the TanStack Start Frontend (`http://localhost:3000`)
 
 ```powershell
 npm install
@@ -147,6 +185,15 @@ python scripts\evaluate_retrieval.py --k 5
 
 # Day 3 40-question evaluation dataset validation (writes reports/day3_evaluation_validation.json)
 python scripts\validate_day3_evaluation_set.py
+
+# Day 4 reproducible 40-question evaluation suite (retrieval-only default; writes reports/evaluations/)
+python scripts\run_evaluation.py --mode retrieval-only
+
+# Day 4 selected-case evaluation with live Gemini & citation verification (uses Gemini quota)
+python scripts\run_evaluation.py --mode selected-cases --cases D3-001,D3-025,D3-040 --include-llm
+
+# Database migration status / safe upgrade check
+python scripts\upgrade_db.py --check
 
 # Frontend checks
 npm test

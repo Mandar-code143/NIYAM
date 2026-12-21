@@ -320,6 +320,46 @@ class ThreadDetailResponse(BaseModel):
     pins: list[ThreadPinResponse] = Field(default_factory=list)
 
 
+class EvaluationRunRequest(BaseModel):
+    mode: Literal["retrieval_only", "full_answer", "selected_cases"] = "retrieval_only"
+    case_ids: list[str] | None = None
+    include_llm: bool = False
+    enable_semantic: bool = True
+
+
+class EvaluationRunSummary(BaseModel):
+    run_id: str
+    dataset_id: str
+    dataset_version: str
+    dataset_sha256: str
+    corpus_hash: str
+    mode: str
+    status: str
+    total_cases: int
+    passed_cases: int
+    failed_cases: int
+    skipped_cases: int
+    error_cases: int
+    report_path: str
+    started_at: str
+    completed_at: str
+    embedding_model: str | None = None
+    gemini_model: str | None = None
+    aggregate_metrics: dict[str, object] | None = None
+
+
+class EvaluationRunListResponse(BaseModel):
+    runs: list[EvaluationRunSummary] = Field(default_factory=list)
+
+
+class EvaluationCompareResponse(BaseModel):
+    baseline_run_id: str
+    candidate_run_id: str
+    comparable: bool
+    warnings: list[str] = Field(default_factory=list)
+    deltas: dict[str, float | None] = Field(default_factory=dict)
+
+
 class ErrorBody(BaseModel):
     code: str
     message: str

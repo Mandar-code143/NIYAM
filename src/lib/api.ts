@@ -286,6 +286,120 @@ export interface ThreadDetailResponse {
   pins: ThreadPinResponse[];
 }
 
+export interface EvaluationDatasetCase {
+  id: string;
+  category: string;
+  difficulty: string;
+  question: string;
+  expected_answerable: boolean;
+  expected_refusal_reason?: string | null;
+}
+
+export interface EvaluationDatasetResponse {
+  dataset_id: string;
+  dataset_version: string;
+  dataset_sha256: string;
+  total_questions: number;
+  cases: EvaluationDatasetCase[];
+}
+
+export interface EvaluationRunSummary {
+  run_id: string;
+  dataset_id: string;
+  dataset_version: string;
+  dataset_sha256: string;
+  corpus_hash: string;
+  mode: "retrieval_only" | "full_answer" | "selected_cases";
+  status: "completed" | "partial" | "failed";
+  total_cases: number;
+  passed_cases: number;
+  failed_cases: number;
+  skipped_cases: number;
+  error_cases: number;
+  report_path: string;
+  started_at: string;
+  completed_at: string;
+  embedding_model?: string | null;
+  gemini_model?: string | null;
+  aggregate_metrics?: Record<string, unknown> | null;
+}
+
+export interface EvaluationCaseResult {
+  case_id: string;
+  category: string;
+  difficulty: string;
+  question: string;
+  expected_answerable: boolean;
+  actual_answerable: boolean | null;
+  expected_refusal_reason: string | null;
+  actual_refusal_reason: string | null;
+  expected_primary_section_ids: string[];
+  accepted_secondary_section_ids: string[];
+  expected_closest_section_ids: string[];
+  retrieved_evidence: Array<{
+    section_id: string;
+    chunk_id?: string | null;
+    document_id: string;
+    provision_number: string;
+    heading?: string | null;
+    page_start: number;
+    page_end: number;
+    rrf_score: number;
+    fused_rank: number;
+    contributing_channels: string[];
+    channel_ranks: Record<string, number>;
+  }>;
+  retrieval_diagnostics: Record<string, unknown>;
+  retrieval_metrics: {
+    primary_recall_at_5: number;
+    primary_recall_at_8: number;
+    primary_hit_at_5: boolean;
+    primary_hit_at_8: boolean;
+    all_primary_retrieved_at_8: boolean;
+    mrr: number;
+    ndcg_at_5: number;
+    primary_provisions_retrieved: string[];
+    primary_provisions_missed: string[];
+    secondary_provisions_retrieved: string[];
+  } | null;
+  actual_answer: string;
+  verified_citations: CitationResponse[];
+  rejected_citations: Array<{ section_id?: string; status?: string; reason?: string }>;
+  claims: ClaimResponse[];
+  closest_sections: ClosestSectionResponse[];
+  citation_metrics: {
+    valid_citation_count: number;
+    invalid_citation_count: number;
+    citation_existence_rate: number;
+    primary_citation_precision: number;
+    relevance_precision: number;
+    primary_citation_recall: number;
+    unsupported_claim_count: number;
+    evaluated_for_answer_citations: boolean;
+  } | null;
+  execution_status: "completed" | "error" | "skipped";
+  outcome: "passed" | "failed" | "error";
+  error?: string | null;
+  elapsed_ms: number;
+}
+
+export interface EvaluationRunDetail extends EvaluationRunSummary {
+  app_commit_sha?: string | null;
+  run_llm: boolean;
+  retrieval_config: Record<string, unknown>;
+  aggregate_metrics: Record<string, number | string | null>;
+  warnings: string[];
+  cases: EvaluationCaseResult[];
+}
+
+export interface EvaluationCompareResponse {
+  baseline_run_id: string;
+  candidate_run_id: string;
+  comparable: boolean;
+  warnings: string[];
+  deltas: Record<string, number | null>;
+}
+
 export class ApiClientError extends Error {
   readonly code: string;
   readonly status: number | null;
@@ -571,4 +685,73 @@ export function unpinThreadItem(
       ...(signal ? { signal } : {}),
     },
   );
+}
+
+export function getEvaluationDataset(signal?: AbortSignal): Promise<EvaluationDatasetResponse> {
+  return requestJson<EvaluationDatasetResponse>("/evaluation/dataset", signal ? { signal } : {});
+}
+
+export function listEvaluationRuns(
+  params: { limit?: number; offset?: number } = {},
+  signal?: AbortSignal,
+): Promise<{ runs: EvaluationRunSummary[] }> {
+  const qs = new URLSearchParams();
+  if (params.limit !== undefined) qs.set("limit", String(params.limit));
+  if (params.offset !== undefined) qs.set("offset", String(params.offset));
+  const suffix = qs.toString() ? `?${qs.toString()}` : "";
+  return requestJson<{ runs: EvaluationRunSummary[] }>(
+    `/evaluation/runs${suffix}`,
+    signal ? { signal } : {},
+  );
+}
+
+export function startEvaluationRun(
+  payload: {
+    mode: "retrieval_only" | "full_answer" | "selected_cases";
+    caseIds?: string[] | null;
+    includeLlm?: boolean;
+    enableSemantic?: boolean;
+  },
+  signal?: AbortSignal,
+): Promise<EvaluationRunDetail> {
+  return requestJson<EvaluationRunDetail>("/evaluation/run", {
+    method: "POST",
+    body: {
+      mode: payload.mode,
+      case_ids: payload.caseIds ?? null,
+      include_llm: payload.includeLlm ?? false,
+      enable_semantic: payload.enableSemantic ?? true,
+    },
+    ...(signal ? { signal } : {}),
+    timeoutMs: 300_000,
+  });
+}
+
+export function getEvaluationRun(
+  runId: string,
+  signal?: AbortSignal,
+): Promise<EvaluationRunDetail> {
+  return requestJson<EvaluationRunDetail>(
+    `/evaluation/runs/${encodeURIComponent(runId)}`,
+    signal ? { signal } : {},
+  );
+}
+
+export function compareEvaluationRuns(
+  baselineRunId: string,
+  candidateRunId: string,
+  signal?: AbortSignal,
+): Promise<EvaluationCompareResponse> {
+  const qs = new URLSearchParams({
+    baseline_run_id: baselineRunId,
+    candidate_run_id: candidateRunId,
+  });
+  return requestJson<EvaluationCompareResponse>(
+    `/evaluation/compare?${qs.toString()}`,
+    signal ? { signal } : {},
+  );
+}
+
+export function getEvaluationExportUrl(runId: string, format: "json" | "csv"): string {
+  return `${API_BASE_URL}/evaluation/runs/${encodeURIComponent(runId)}/export?format=${format}`;
 }
