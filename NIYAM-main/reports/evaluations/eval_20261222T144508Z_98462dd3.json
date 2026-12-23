@@ -1,0 +1,3131 @@
+{
+  "run_id": "eval_20261222T144508Z_98462dd3",
+  "dataset_id": "niyam_day3_legal_evaluation",
+  "dataset_version": "1.0",
+  "dataset_sha256": "a8ebab655ce3db2e098942a5b8df42a2030ccfdce23ff1c84beadd0e2658c2e6",
+  "corpus_hash": "00df706b2d09eec3a690faef036ba81ead48dc6ded4afbefca38e8894efa4998",
+  "app_commit_sha": "5512109",
+  "started_at": "2026-12-22T14:45:08.119168+00:00",
+  "completed_at": "2026-12-22T14:45:29.342988+00:00",
+  "mode": "full_answer",
+  "run_llm": true,
+  "status": "partial",
+  "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+  "provider": "gemini",
+  "model_name": "gemini-2.5-flash",
+  "gemini_model": "gemini-2.5-flash",
+  "triggered_by_user_id": null,
+  "retrieval_config": {
+    "rrf_k": 60,
+    "rrf_exact_weight": 3.0,
+    "rrf_lexical_weight": 1.0,
+    "rrf_semantic_weight": 1.0,
+    "max_retrieval_results": 8,
+    "min_semantic_similarity_threshold": 0.28,
+    "min_top_lexical_score": 0.3,
+    "enable_semantic": true
+  },
+  "total_cases": 40,
+  "passed_cases": 8,
+  "failed_cases": 0,
+  "skipped_cases": 0,
+  "error_cases": 32,
+  "aggregate_metrics": {
+    "metric_schema_version": "day4_v1",
+    "total_cases": 40,
+    "executed_cases": 8,
+    "error_cases": 32,
+    "skipped_cases": 0,
+    "expected_answerable_cases": 0,
+    "expected_refusal_cases": 8,
+    "primary_recall_at_5": 0.0,
+    "primary_recall_at_8": 0.0,
+    "primary_hit_rate_at_8": 0.0,
+    "full_primary_recall_rate_at_8": 0.0,
+    "mrr": 0.0,
+    "ndcg_at_5": 0.0,
+    "exact_identifier_success_rate": 0.0,
+    "answerability_accuracy": 1.0,
+    "correct_refusal_count": 8,
+    "false_refusal_count": 0,
+    "false_answer_count": 0,
+    "correct_refusal_rate": 1.0,
+    "false_refusal_rate": 0.0,
+    "false_answer_rate": 0.0,
+    "refusal_reason_accuracy": 1.0,
+    "closest_section_recall": 1.0,
+    "citation_existence_rate": 1.0,
+    "citation_relevance_precision": 0.0,
+    "citation_primary_recall": 0.0,
+    "overall_citation_accuracy": null,
+    "meets_cehpoint_80_target": null,
+    "valid_citation_count": 0,
+    "valid_relevant_citation_count": 0,
+    "invalid_citation_count": 0,
+    "total_claim_count": 0,
+    "unsupported_claim_count": 0,
+    "unsupported_claim_rate": 0.0
+  },
+  "warnings": [
+    "32 case(s) encountered execution errors (e.g. LLM quota/unavailability) and are excluded from legal pass counts."
+  ],
+  "cases": [
+    {
+      "case_id": "D3-001",
+      "category": "exact_identifier",
+      "difficulty": "easy",
+      "question": "What compensation liability applies under Section 43A of the IT Act, 2000 when a body corporate fails to protect sensitive personal data?",
+      "expected_answerable": true,
+      "actual_answerable": null,
+      "expected_refusal_reason": null,
+      "actual_refusal_reason": null,
+      "expected_primary_section_ids": [
+        "IT_ACT_2000_S43A"
+      ],
+      "accepted_secondary_section_ids": [],
+      "expected_closest_section_ids": [],
+      "retrieved_evidence": [],
+      "retrieval_diagnostics": {},
+      "retrieval_metrics": null,
+      "actual_answer": "",
+      "verified_citations": [],
+      "rejected_citations": [],
+      "claims": [],
+      "closest_sections": [],
+      "citation_metrics": null,
+      "manual_review": {
+        "status": "execution_error",
+        "notes": ""
+      },
+      "execution_status": "error",
+      "outcome": "error",
+      "error": "name 'select' is not defined",
+      "elapsed_ms": 283.88
+    },
+    {
+      "case_id": "D3-002",
+      "category": "exact_identifier",
+      "difficulty": "easy",
+      "question": "What punishment does Section 66C of the Information Technology Act, 2000 prescribe for identity theft?",
+      "expected_answerable": true,
+      "actual_answerable": null,
+      "expected_refusal_reason": null,
+      "actual_refusal_reason": null,
+      "expected_primary_section_ids": [
+        "IT_ACT_2000_S66C"
+      ],
+      "accepted_secondary_section_ids": [],
+      "expected_closest_section_ids": [],
+      "retrieved_evidence": [],
+      "retrieval_diagnostics": {},
+      "retrieval_metrics": null,
+      "actual_answer": "",
+      "verified_citations": [],
+      "rejected_citations": [],
+      "claims": [],
+      "closest_sections": [],
+      "citation_metrics": null,
+      "manual_review": {
+        "status": "execution_error",
+        "notes": ""
+      },
+      "execution_status": "error",
+      "outcome": "error",
+      "error": "name 'select' is not defined",
+      "elapsed_ms": 199.97
+    },
+    {
+      "case_id": "D3-003",
+      "category": "exact_identifier",
+      "difficulty": "easy",
+      "question": "Under Section 69A of the IT Act, 2000, on what grounds can directions be issued to block public access to online information?",
+      "expected_answerable": true,
+      "actual_answerable": null,
+      "expected_refusal_reason": null,
+      "actual_refusal_reason": null,
+      "expected_primary_section_ids": [
+        "IT_ACT_2000_S69A"
+      ],
+      "accepted_secondary_section_ids": [],
+      "expected_closest_section_ids": [],
+      "retrieved_evidence": [],
+      "retrieval_diagnostics": {},
+      "retrieval_metrics": null,
+      "actual_answer": "",
+      "verified_citations": [],
+      "rejected_citations": [],
+      "claims": [],
+      "closest_sections": [],
+      "citation_metrics": null,
+      "manual_review": {
+        "status": "execution_error",
+        "notes": ""
+      },
+      "execution_status": "error",
+      "outcome": "error",
+      "error": "name 'select' is not defined",
+      "elapsed_ms": 224.42
+    },
+    {
+      "case_id": "D3-004",
+      "category": "exact_identifier",
+      "difficulty": "easy",
+      "question": "When is an intermediary exempt from third-party liability under Section 79 of the IT Act, 2000?",
+      "expected_answerable": true,
+      "actual_answerable": null,
+      "expected_refusal_reason": null,
+      "actual_refusal_reason": null,
+      "expected_primary_section_ids": [
+        "IT_ACT_2000_S79"
+      ],
+      "accepted_secondary_section_ids": [],
+      "expected_closest_section_ids": [],
+      "retrieved_evidence": [],
+      "retrieval_diagnostics": {},
+      "retrieval_metrics": null,
+      "actual_answer": "",
+      "verified_citations": [],
+      "rejected_citations": [],
+      "claims": [],
+      "closest_sections": [],
+      "citation_metrics": null,
+      "manual_review": {
+        "status": "execution_error",
+        "notes": ""
+      },
+      "execution_status": "error",
+      "outcome": "error",
+      "error": "name 'select' is not defined",
+      "elapsed_ms": 207.75
+    },
+    {
+      "case_id": "D3-005",
+      "category": "exact_identifier",
+      "difficulty": "easy",
+      "question": "What makes consent valid under Section 6 of the Digital Personal Data Protection Act, 2023?",
+      "expected_answerable": true,
+      "actual_answerable": null,
+      "expected_refusal_reason": null,
+      "actual_refusal_reason": null,
+      "expected_primary_section_ids": [
+        "DPDP_ACT_2023_S6"
+      ],
+      "accepted_secondary_section_ids": [
+        "DPDP_ACT_2023_S5"
+      ],
+      "expected_closest_section_ids": [],
+      "retrieved_evidence": [],
+      "retrieval_diagnostics": {},
+      "retrieval_metrics": null,
+      "actual_answer": "",
+      "verified_citations": [],
+      "rejected_citations": [],
+      "claims": [],
+      "closest_sections": [],
+      "citation_metrics": null,
+      "manual_review": {
+        "status": "execution_error",
+        "notes": ""
+      },
+      "execution_status": "error",
+      "outcome": "error",
+      "error": "name 'select' is not defined",
+      "elapsed_ms": 217.53
+    },
+    {
+      "case_id": "D3-006",
+      "category": "exact_identifier",
+      "difficulty": "medium",
+      "question": "What rights to correction, completion, updating, and erasure are provided under Section 12 of the DPDP Act, 2023?",
+      "expected_answerable": true,
+      "actual_answerable": null,
+      "expected_refusal_reason": null,
+      "actual_refusal_reason": null,
+      "expected_primary_section_ids": [
+        "DPDP_ACT_2023_S12"
+      ],
+      "accepted_secondary_section_ids": [],
+      "expected_closest_section_ids": [],
+      "retrieved_evidence": [],
+      "retrieval_diagnostics": {},
+      "retrieval_metrics": null,
+      "actual_answer": "",
+      "verified_citations": [],
+      "rejected_citations": [],
+      "claims": [],
+      "closest_sections": [],
+      "citation_metrics": null,
+      "manual_review": {
+        "status": "execution_error",
+        "notes": ""
+      },
+      "execution_status": "error",
+      "outcome": "error",
+      "error": "name 'select' is not defined",
+      "elapsed_ms": 251.29
+    },
+    {
+      "case_id": "D3-007",
+      "category": "exact_identifier",
+      "difficulty": "easy",
+      "question": "What conditions govern disclosure of sensitive personal data to third parties under Rule 6 of the IT SPDI Rules, 2011?",
+      "expected_answerable": true,
+      "actual_answerable": null,
+      "expected_refusal_reason": null,
+      "actual_refusal_reason": null,
+      "expected_primary_section_ids": [
+        "SPDI_RULES_2011_R6"
+      ],
+      "accepted_secondary_section_ids": [],
+      "expected_closest_section_ids": [],
+      "retrieved_evidence": [],
+      "retrieval_diagnostics": {},
+      "retrieval_metrics": null,
+      "actual_answer": "",
+      "verified_citations": [],
+      "rejected_citations": [],
+      "claims": [],
+      "closest_sections": [],
+      "citation_metrics": null,
+      "manual_review": {
+        "status": "execution_error",
+        "notes": ""
+      },
+      "execution_status": "error",
+      "outcome": "error",
+      "error": "name 'select' is not defined",
+      "elapsed_ms": 325.96
+    },
+    {
+      "case_id": "D3-008",
+      "category": "exact_identifier",
+      "difficulty": "medium",
+      "question": "What does Rule 7 of the DPDP Rules, 2025 require regarding intimation of a personal data breach?",
+      "expected_answerable": true,
+      "actual_answerable": null,
+      "expected_refusal_reason": null,
+      "actual_refusal_reason": null,
+      "expected_primary_section_ids": [
+        "DPDP_RULES_2025_R7"
+      ],
+      "accepted_secondary_section_ids": [
+        "DPDP_ACT_2023_S8"
+      ],
+      "expected_closest_section_ids": [],
+      "retrieved_evidence": [],
+      "retrieval_diagnostics": {},
+      "retrieval_metrics": null,
+      "actual_answer": "",
+      "verified_citations": [],
+      "rejected_citations": [],
+      "claims": [],
+      "closest_sections": [],
+      "citation_metrics": null,
+      "manual_review": {
+        "status": "execution_error",
+        "notes": ""
+      },
+      "execution_status": "error",
+      "outcome": "error",
+      "error": "name 'select' is not defined",
+      "elapsed_ms": 480.41
+    },
+    {
+      "case_id": "D3-009",
+      "category": "conceptual_paraphrase",
+      "difficulty": "medium",
+      "question": "Before asking an individual to agree to personal data processing, what advance transparency information must a company furnish?",
+      "expected_answerable": true,
+      "actual_answerable": null,
+      "expected_refusal_reason": null,
+      "actual_refusal_reason": null,
+      "expected_primary_section_ids": [
+        "DPDP_ACT_2023_S5"
+      ],
+      "accepted_secondary_section_ids": [
+        "DPDP_RULES_2025_R3"
+      ],
+      "expected_closest_section_ids": [],
+      "retrieved_evidence": [],
+      "retrieval_diagnostics": {},
+      "retrieval_metrics": null,
+      "actual_answer": "",
+      "verified_citations": [],
+      "rejected_citations": [],
+      "claims": [],
+      "closest_sections": [],
+      "citation_metrics": null,
+      "manual_review": {
+        "status": "execution_error",
+        "notes": ""
+      },
+      "execution_status": "error",
+      "outcome": "error",
+      "error": "name 'select' is not defined",
+      "elapsed_ms": 249.56
+    },
+    {
+      "case_id": "D3-010",
+      "category": "conceptual_paraphrase",
+      "difficulty": "medium",
+      "question": "In what situations may a Data Fiduciary process personal data without obtaining fresh consent because of statutory legitimate uses?",
+      "expected_answerable": true,
+      "actual_answerable": null,
+      "expected_refusal_reason": null,
+      "actual_refusal_reason": null,
+      "expected_primary_section_ids": [
+        "DPDP_ACT_2023_S7"
+      ],
+      "accepted_secondary_section_ids": [
+        "DPDP_ACT_2023_S4"
+      ],
+      "expected_closest_section_ids": [],
+      "retrieved_evidence": [],
+      "retrieval_diagnostics": {},
+      "retrieval_metrics": null,
+      "actual_answer": "",
+      "verified_citations": [],
+      "rejected_citations": [],
+      "claims": [],
+      "closest_sections": [],
+      "citation_metrics": null,
+      "manual_review": {
+        "status": "execution_error",
+        "notes": ""
+      },
+      "execution_status": "error",
+      "outcome": "error",
+      "error": "name 'select' is not defined",
+      "elapsed_ms": 371.04
+    },
+    {
+      "case_id": "D3-011",
+      "category": "conceptual_paraphrase",
+      "difficulty": "medium",
+      "question": "What safeguards restrict tracking, behavioural monitoring, and targeted advertising aimed at minors online?",
+      "expected_answerable": true,
+      "actual_answerable": null,
+      "expected_refusal_reason": null,
+      "actual_refusal_reason": null,
+      "expected_primary_section_ids": [
+        "DPDP_ACT_2023_S9"
+      ],
+      "accepted_secondary_section_ids": [
+        "DPDP_RULES_2025_R10"
+      ],
+      "expected_closest_section_ids": [],
+      "retrieved_evidence": [],
+      "retrieval_diagnostics": {},
+      "retrieval_metrics": null,
+      "actual_answer": "",
+      "verified_citations": [],
+      "rejected_citations": [],
+      "claims": [],
+      "closest_sections": [],
+      "citation_metrics": null,
+      "manual_review": {
+        "status": "execution_error",
+        "notes": ""
+      },
+      "execution_status": "error",
+      "outcome": "error",
+      "error": "name 'select' is not defined",
+      "elapsed_ms": 169.21
+    },
+    {
+      "case_id": "D3-012",
+      "category": "conceptual_paraphrase",
+      "difficulty": "medium",
+      "question": "Which extra governance requirements such as Data Protection Officers and impact assessments apply to high-volume Significant Data Fiduciaries?",
+      "expected_answerable": true,
+      "actual_answerable": null,
+      "expected_refusal_reason": null,
+      "actual_refusal_reason": null,
+      "expected_primary_section_ids": [
+        "DPDP_ACT_2023_S10"
+      ],
+      "accepted_secondary_section_ids": [
+        "DPDP_RULES_2025_R13"
+      ],
+      "expected_closest_section_ids": [],
+      "retrieved_evidence": [],
+      "retrieval_diagnostics": {},
+      "retrieval_metrics": null,
+      "actual_answer": "",
+      "verified_citations": [],
+      "rejected_citations": [],
+      "claims": [],
+      "closest_sections": [],
+      "citation_metrics": null,
+      "manual_review": {
+        "status": "execution_error",
+        "notes": ""
+      },
+      "execution_status": "error",
+      "outcome": "error",
+      "error": "name 'select' is not defined",
+      "elapsed_ms": 207.56
+    },
+    {
+      "case_id": "D3-013",
+      "category": "conceptual_paraphrase",
+      "difficulty": "medium",
+      "question": "Can an individual appoint another person to exercise their data protection rights in the event of death or incapacity?",
+      "expected_answerable": true,
+      "actual_answerable": null,
+      "expected_refusal_reason": null,
+      "actual_refusal_reason": null,
+      "expected_primary_section_ids": [
+        "DPDP_ACT_2023_S14"
+      ],
+      "accepted_secondary_section_ids": [
+        "DPDP_RULES_2025_R14"
+      ],
+      "expected_closest_section_ids": [],
+      "retrieved_evidence": [],
+      "retrieval_diagnostics": {},
+      "retrieval_metrics": null,
+      "actual_answer": "",
+      "verified_citations": [],
+      "rejected_citations": [],
+      "claims": [],
+      "closest_sections": [],
+      "citation_metrics": null,
+      "manual_review": {
+        "status": "execution_error",
+        "notes": ""
+      },
+      "execution_status": "error",
+      "outcome": "error",
+      "error": "name 'select' is not defined",
+      "elapsed_ms": 206.74
+    },
+    {
+      "case_id": "D3-014",
+      "category": "conceptual_paraphrase",
+      "difficulty": "hard",
+      "question": "How does Indian data protection law regulate or restrict transferring personal data outside India for processing?",
+      "expected_answerable": true,
+      "actual_answerable": null,
+      "expected_refusal_reason": null,
+      "actual_refusal_reason": null,
+      "expected_primary_section_ids": [
+        "DPDP_ACT_2023_S16"
+      ],
+      "accepted_secondary_section_ids": [
+        "DPDP_RULES_2025_R15"
+      ],
+      "expected_closest_section_ids": [],
+      "retrieved_evidence": [],
+      "retrieval_diagnostics": {},
+      "retrieval_metrics": null,
+      "actual_answer": "",
+      "verified_citations": [],
+      "rejected_citations": [],
+      "claims": [],
+      "closest_sections": [],
+      "citation_metrics": null,
+      "manual_review": {
+        "status": "execution_error",
+        "notes": ""
+      },
+      "execution_status": "error",
+      "outcome": "error",
+      "error": "name 'select' is not defined",
+      "elapsed_ms": 181.61
+    },
+    {
+      "case_id": "D3-015",
+      "category": "conceptual_paraphrase",
+      "difficulty": "medium",
+      "question": "What criminal punishment applies when someone cheats another person by pretending to be someone else over a phone or computer network?",
+      "expected_answerable": true,
+      "actual_answerable": null,
+      "expected_refusal_reason": null,
+      "actual_refusal_reason": null,
+      "expected_primary_section_ids": [
+        "IT_ACT_2000_S66D"
+      ],
+      "accepted_secondary_section_ids": [
+        "IT_ACT_2000_S66C"
+      ],
+      "expected_closest_section_ids": [],
+      "retrieved_evidence": [],
+      "retrieval_diagnostics": {},
+      "retrieval_metrics": null,
+      "actual_answer": "",
+      "verified_citations": [],
+      "rejected_citations": [],
+      "claims": [],
+      "closest_sections": [],
+      "citation_metrics": null,
+      "manual_review": {
+        "status": "execution_error",
+        "notes": ""
+      },
+      "execution_status": "error",
+      "outcome": "error",
+      "error": "name 'select' is not defined",
+      "elapsed_ms": 164.76
+    },
+    {
+      "case_id": "D3-016",
+      "category": "conceptual_paraphrase",
+      "difficulty": "medium",
+      "question": "Which statutory body is designated as India's national cyber security incident response agency?",
+      "expected_answerable": true,
+      "actual_answerable": null,
+      "expected_refusal_reason": null,
+      "actual_refusal_reason": null,
+      "expected_primary_section_ids": [
+        "IT_ACT_2000_S70B"
+      ],
+      "accepted_secondary_section_ids": [
+        "IT_ACT_2000_S70A"
+      ],
+      "expected_closest_section_ids": [],
+      "retrieved_evidence": [],
+      "retrieval_diagnostics": {},
+      "retrieval_metrics": null,
+      "actual_answer": "",
+      "verified_citations": [],
+      "rejected_citations": [],
+      "claims": [],
+      "closest_sections": [],
+      "citation_metrics": null,
+      "manual_review": {
+        "status": "execution_error",
+        "notes": ""
+      },
+      "execution_status": "error",
+      "outcome": "error",
+      "error": "name 'select' is not defined",
+      "elapsed_ms": 162.69
+    },
+    {
+      "case_id": "D3-017",
+      "category": "conceptual_paraphrase",
+      "difficulty": "medium",
+      "question": "Must a company handling sensitive personal information publish an accessible privacy policy describing its practices?",
+      "expected_answerable": true,
+      "actual_answerable": null,
+      "expected_refusal_reason": null,
+      "actual_refusal_reason": null,
+      "expected_primary_section_ids": [
+        "SPDI_RULES_2011_R4"
+      ],
+      "accepted_secondary_section_ids": [],
+      "expected_closest_section_ids": [],
+      "retrieved_evidence": [],
+      "retrieval_diagnostics": {},
+      "retrieval_metrics": null,
+      "actual_answer": "",
+      "verified_citations": [],
+      "rejected_citations": [],
+      "claims": [],
+      "closest_sections": [],
+      "citation_metrics": null,
+      "manual_review": {
+        "status": "execution_error",
+        "notes": ""
+      },
+      "execution_status": "error",
+      "outcome": "error",
+      "error": "name 'select' is not defined",
+      "elapsed_ms": 173.97
+    },
+    {
+      "case_id": "D3-018",
+      "category": "conceptual_paraphrase",
+      "difficulty": "medium",
+      "question": "When is a specified data retention purpose deemed no longer served and what notice must precede automatic erasure?",
+      "expected_answerable": true,
+      "actual_answerable": null,
+      "expected_refusal_reason": null,
+      "actual_refusal_reason": null,
+      "expected_primary_section_ids": [
+        "DPDP_RULES_2025_R8"
+      ],
+      "accepted_secondary_section_ids": [
+        "DPDP_RULES_2025_SCHTHIRD_SCHEDULE"
+      ],
+      "expected_closest_section_ids": [],
+      "retrieved_evidence": [],
+      "retrieval_diagnostics": {},
+      "retrieval_metrics": null,
+      "actual_answer": "",
+      "verified_citations": [],
+      "rejected_citations": [],
+      "claims": [],
+      "closest_sections": [],
+      "citation_metrics": null,
+      "manual_review": {
+        "status": "execution_error",
+        "notes": ""
+      },
+      "execution_status": "error",
+      "outcome": "error",
+      "error": "name 'select' is not defined",
+      "elapsed_ms": 154.76
+    },
+    {
+      "case_id": "D3-019",
+      "category": "cross_instrument",
+      "difficulty": "hard",
+      "question": "Under the IT Act, 2000 and the IT SPDI Rules, 2011, what counts as reasonable security practices and procedures for protecting sensitive personal data?",
+      "expected_answerable": true,
+      "actual_answerable": null,
+      "expected_refusal_reason": null,
+      "actual_refusal_reason": null,
+      "expected_primary_section_ids": [
+        "IT_ACT_2000_S43A",
+        "SPDI_RULES_2011_R8"
+      ],
+      "accepted_secondary_section_ids": [
+        "SPDI_RULES_2011_R3"
+      ],
+      "expected_closest_section_ids": [],
+      "retrieved_evidence": [],
+      "retrieval_diagnostics": {},
+      "retrieval_metrics": null,
+      "actual_answer": "",
+      "verified_citations": [],
+      "rejected_citations": [],
+      "claims": [],
+      "closest_sections": [],
+      "citation_metrics": null,
+      "manual_review": {
+        "status": "execution_error",
+        "notes": ""
+      },
+      "execution_status": "error",
+      "outcome": "error",
+      "error": "name 'select' is not defined",
+      "elapsed_ms": 156.91
+    },
+    {
+      "case_id": "D3-020",
+      "category": "cross_instrument",
+      "difficulty": "hard",
+      "question": "Which categories of information qualify as sensitive personal data or information under the IT Act framework and its 2011 Rules?",
+      "expected_answerable": true,
+      "actual_answerable": null,
+      "expected_refusal_reason": null,
+      "actual_refusal_reason": null,
+      "expected_primary_section_ids": [
+        "IT_ACT_2000_S43A",
+        "SPDI_RULES_2011_R3"
+      ],
+      "accepted_secondary_section_ids": [
+        "SPDI_RULES_2011_R5"
+      ],
+      "expected_closest_section_ids": [],
+      "retrieved_evidence": [],
+      "retrieval_diagnostics": {},
+      "retrieval_metrics": null,
+      "actual_answer": "",
+      "verified_citations": [],
+      "rejected_citations": [],
+      "claims": [],
+      "closest_sections": [],
+      "citation_metrics": null,
+      "manual_review": {
+        "status": "execution_error",
+        "notes": ""
+      },
+      "execution_status": "error",
+      "outcome": "error",
+      "error": "name 'select' is not defined",
+      "elapsed_ms": 178.31
+    },
+    {
+      "case_id": "D3-021",
+      "category": "cross_instrument",
+      "difficulty": "hard",
+      "question": "When a personal data breach occurs, what statutory obligations require notifying the Data Protection Board and affected individuals under the DPDP Act, 2023 and DPDP Rules, 2025?",
+      "expected_answerable": true,
+      "actual_answerable": null,
+      "expected_refusal_reason": null,
+      "actual_refusal_reason": null,
+      "expected_primary_section_ids": [
+        "DPDP_ACT_2023_S8",
+        "DPDP_RULES_2025_R7"
+      ],
+      "accepted_secondary_section_ids": [
+        "DPDP_ACT_2023_S27"
+      ],
+      "expected_closest_section_ids": [],
+      "retrieved_evidence": [],
+      "retrieval_diagnostics": {},
+      "retrieval_metrics": null,
+      "actual_answer": "",
+      "verified_citations": [],
+      "rejected_citations": [],
+      "claims": [],
+      "closest_sections": [],
+      "citation_metrics": null,
+      "manual_review": {
+        "status": "execution_error",
+        "notes": ""
+      },
+      "execution_status": "error",
+      "outcome": "error",
+      "error": "name 'select' is not defined",
+      "elapsed_ms": 189.63
+    },
+    {
+      "case_id": "D3-022",
+      "category": "cross_instrument",
+      "difficulty": "hard",
+      "question": "What must a Data Fiduciary include in its standalone notice to a Data Principal under Section 5 of the DPDP Act, 2023 and Rule 3 of the DPDP Rules, 2025?",
+      "expected_answerable": true,
+      "actual_answerable": null,
+      "expected_refusal_reason": null,
+      "actual_refusal_reason": null,
+      "expected_primary_section_ids": [
+        "DPDP_ACT_2023_S5",
+        "DPDP_RULES_2025_R3"
+      ],
+      "accepted_secondary_section_ids": [
+        "DPDP_ACT_2023_S6"
+      ],
+      "expected_closest_section_ids": [],
+      "retrieved_evidence": [],
+      "retrieval_diagnostics": {},
+      "retrieval_metrics": null,
+      "actual_answer": "",
+      "verified_citations": [],
+      "rejected_citations": [],
+      "claims": [],
+      "closest_sections": [],
+      "citation_metrics": null,
+      "manual_review": {
+        "status": "execution_error",
+        "notes": ""
+      },
+      "execution_status": "error",
+      "outcome": "error",
+      "error": "name 'select' is not defined",
+      "elapsed_ms": 287.12
+    },
+    {
+      "case_id": "D3-023",
+      "category": "cross_instrument",
+      "difficulty": "hard",
+      "question": "How do the DPDP Act, 2023 and DPDP Rules, 2025 jointly prescribe periodic impact assessments and algorithmic due diligence for Significant Data Fiduciaries?",
+      "expected_answerable": true,
+      "actual_answerable": null,
+      "expected_refusal_reason": null,
+      "actual_refusal_reason": null,
+      "expected_primary_section_ids": [
+        "DPDP_ACT_2023_S10",
+        "DPDP_RULES_2025_R13"
+      ],
+      "accepted_secondary_section_ids": [],
+      "expected_closest_section_ids": [],
+      "retrieved_evidence": [],
+      "retrieval_diagnostics": {},
+      "retrieval_metrics": null,
+      "actual_answer": "",
+      "verified_citations": [],
+      "rejected_citations": [],
+      "claims": [],
+      "closest_sections": [],
+      "citation_metrics": null,
+      "manual_review": {
+        "status": "execution_error",
+        "notes": ""
+      },
+      "execution_status": "error",
+      "outcome": "error",
+      "error": "name 'select' is not defined",
+      "elapsed_ms": 175.57
+    },
+    {
+      "case_id": "D3-024",
+      "category": "cross_instrument",
+      "difficulty": "hard",
+      "question": "What verifiable parental consent rules and exemptions apply to processing children's personal data under the DPDP Act, 2023 and DPDP Rules, 2025?",
+      "expected_answerable": true,
+      "actual_answerable": null,
+      "expected_refusal_reason": null,
+      "actual_refusal_reason": null,
+      "expected_primary_section_ids": [
+        "DPDP_ACT_2023_S9",
+        "DPDP_RULES_2025_R10"
+      ],
+      "accepted_secondary_section_ids": [
+        "DPDP_RULES_2025_R12"
+      ],
+      "expected_closest_section_ids": [],
+      "retrieved_evidence": [],
+      "retrieval_diagnostics": {},
+      "retrieval_metrics": null,
+      "actual_answer": "",
+      "verified_citations": [],
+      "rejected_citations": [],
+      "claims": [],
+      "closest_sections": [],
+      "citation_metrics": null,
+      "manual_review": {
+        "status": "execution_error",
+        "notes": ""
+      },
+      "execution_status": "error",
+      "outcome": "error",
+      "error": "name 'select' is not defined",
+      "elapsed_ms": 196.19
+    },
+    {
+      "case_id": "D3-025",
+      "category": "cross_instrument",
+      "difficulty": "hard",
+      "question": "What minimum security safeguards such as encryption, access control, and log retention are required under the DPDP Act, 2023 and DPDP Rules, 2025?",
+      "expected_answerable": true,
+      "actual_answerable": null,
+      "expected_refusal_reason": null,
+      "actual_refusal_reason": null,
+      "expected_primary_section_ids": [
+        "DPDP_ACT_2023_S8",
+        "DPDP_RULES_2025_R6"
+      ],
+      "accepted_secondary_section_ids": [],
+      "expected_closest_section_ids": [],
+      "retrieved_evidence": [],
+      "retrieval_diagnostics": {},
+      "retrieval_metrics": null,
+      "actual_answer": "",
+      "verified_citations": [],
+      "rejected_citations": [],
+      "claims": [],
+      "closest_sections": [],
+      "citation_metrics": null,
+      "manual_review": {
+        "status": "execution_error",
+        "notes": ""
+      },
+      "execution_status": "error",
+      "outcome": "error",
+      "error": "name 'select' is not defined",
+      "elapsed_ms": 193.52
+    },
+    {
+      "case_id": "D3-026",
+      "category": "cross_instrument",
+      "difficulty": "hard",
+      "question": "How can a person aggrieved by an order of the Data Protection Board file a digital appeal before the Appellate Tribunal under the DPDP Act and 2025 Rules?",
+      "expected_answerable": true,
+      "actual_answerable": null,
+      "expected_refusal_reason": null,
+      "actual_refusal_reason": null,
+      "expected_primary_section_ids": [
+        "DPDP_ACT_2023_S29",
+        "DPDP_RULES_2025_R22"
+      ],
+      "accepted_secondary_section_ids": [
+        "IT_ACT_2000_S48"
+      ],
+      "expected_closest_section_ids": [],
+      "retrieved_evidence": [],
+      "retrieval_diagnostics": {},
+      "retrieval_metrics": null,
+      "actual_answer": "",
+      "verified_citations": [],
+      "rejected_citations": [],
+      "claims": [],
+      "closest_sections": [],
+      "citation_metrics": null,
+      "manual_review": {
+        "status": "execution_error",
+        "notes": ""
+      },
+      "execution_status": "error",
+      "outcome": "error",
+      "error": "name 'select' is not defined",
+      "elapsed_ms": 178.61
+    },
+    {
+      "case_id": "D3-027",
+      "category": "definitions_and_schedules",
+      "difficulty": "easy",
+      "question": "How does Section 2 of the IT Act, 2000 define key terms such as computer resource, intermediary, and electronic record?",
+      "expected_answerable": true,
+      "actual_answerable": null,
+      "expected_refusal_reason": null,
+      "actual_refusal_reason": null,
+      "expected_primary_section_ids": [
+        "IT_ACT_2000_S2"
+      ],
+      "accepted_secondary_section_ids": [],
+      "expected_closest_section_ids": [],
+      "retrieved_evidence": [],
+      "retrieval_diagnostics": {},
+      "retrieval_metrics": null,
+      "actual_answer": "",
+      "verified_citations": [],
+      "rejected_citations": [],
+      "claims": [],
+      "closest_sections": [],
+      "citation_metrics": null,
+      "manual_review": {
+        "status": "execution_error",
+        "notes": ""
+      },
+      "execution_status": "error",
+      "outcome": "error",
+      "error": "name 'select' is not defined",
+      "elapsed_ms": 232.3
+    },
+    {
+      "case_id": "D3-028",
+      "category": "definitions_and_schedules",
+      "difficulty": "easy",
+      "question": "Under Section 2 of the DPDP Act, 2023, how are Data Fiduciary, Data Principal, personal data, and personal data breach defined?",
+      "expected_answerable": true,
+      "actual_answerable": null,
+      "expected_refusal_reason": null,
+      "actual_refusal_reason": null,
+      "expected_primary_section_ids": [
+        "DPDP_ACT_2023_S2"
+      ],
+      "accepted_secondary_section_ids": [],
+      "expected_closest_section_ids": [],
+      "retrieved_evidence": [],
+      "retrieval_diagnostics": {},
+      "retrieval_metrics": null,
+      "actual_answer": "",
+      "verified_citations": [],
+      "rejected_citations": [],
+      "claims": [],
+      "closest_sections": [],
+      "citation_metrics": null,
+      "manual_review": {
+        "status": "execution_error",
+        "notes": ""
+      },
+      "execution_status": "error",
+      "outcome": "error",
+      "error": "name 'select' is not defined",
+      "elapsed_ms": 273.64
+    },
+    {
+      "case_id": "D3-029",
+      "category": "definitions_and_schedules",
+      "difficulty": "medium",
+      "question": "What maximum monetary penalties are listed in the Schedule of the DPDP Act, 2023 for breaching security safeguards or failing to notify a personal data breach?",
+      "expected_answerable": true,
+      "actual_answerable": null,
+      "expected_refusal_reason": null,
+      "actual_refusal_reason": null,
+      "expected_primary_section_ids": [
+        "DPDP_ACT_2023_SCHTHE_THE_SCHEDULE"
+      ],
+      "accepted_secondary_section_ids": [
+        "DPDP_ACT_2023_S33"
+      ],
+      "expected_closest_section_ids": [],
+      "retrieved_evidence": [],
+      "retrieval_diagnostics": {},
+      "retrieval_metrics": null,
+      "actual_answer": "",
+      "verified_citations": [],
+      "rejected_citations": [],
+      "claims": [],
+      "closest_sections": [],
+      "citation_metrics": null,
+      "manual_review": {
+        "status": "execution_error",
+        "notes": ""
+      },
+      "execution_status": "error",
+      "outcome": "error",
+      "error": "name 'select' is not defined",
+      "elapsed_ms": 208.28
+    },
+    {
+      "case_id": "D3-030",
+      "category": "definitions_and_schedules",
+      "difficulty": "medium",
+      "question": "Which documents or transactions are excluded from the application of the IT Act, 2000 under the First Schedule?",
+      "expected_answerable": true,
+      "actual_answerable": null,
+      "expected_refusal_reason": null,
+      "actual_refusal_reason": null,
+      "expected_primary_section_ids": [
+        "IT_ACT_2000_SCHTHE_FIRST_SCHEDULE"
+      ],
+      "accepted_secondary_section_ids": [
+        "IT_ACT_2000_S1"
+      ],
+      "expected_closest_section_ids": [],
+      "retrieved_evidence": [],
+      "retrieval_diagnostics": {},
+      "retrieval_metrics": null,
+      "actual_answer": "",
+      "verified_citations": [],
+      "rejected_citations": [],
+      "claims": [],
+      "closest_sections": [],
+      "citation_metrics": null,
+      "manual_review": {
+        "status": "execution_error",
+        "notes": ""
+      },
+      "execution_status": "error",
+      "outcome": "error",
+      "error": "name 'select' is not defined",
+      "elapsed_ms": 173.6
+    },
+    {
+      "case_id": "D3-031",
+      "category": "definitions_and_schedules",
+      "difficulty": "medium",
+      "question": "What registration conditions apply to a Consent Manager under the First Schedule of the DPDP Rules, 2025?",
+      "expected_answerable": true,
+      "actual_answerable": null,
+      "expected_refusal_reason": null,
+      "actual_refusal_reason": null,
+      "expected_primary_section_ids": [
+        "DPDP_RULES_2025_SCHFIRST_SCHEDULE"
+      ],
+      "accepted_secondary_section_ids": [
+        "DPDP_RULES_2025_R4"
+      ],
+      "expected_closest_section_ids": [],
+      "retrieved_evidence": [],
+      "retrieval_diagnostics": {},
+      "retrieval_metrics": null,
+      "actual_answer": "",
+      "verified_citations": [],
+      "rejected_citations": [],
+      "claims": [],
+      "closest_sections": [],
+      "citation_metrics": null,
+      "manual_review": {
+        "status": "execution_error",
+        "notes": ""
+      },
+      "execution_status": "error",
+      "outcome": "error",
+      "error": "name 'select' is not defined",
+      "elapsed_ms": 158.82
+    },
+    {
+      "case_id": "D3-032",
+      "category": "definitions_and_schedules",
+      "difficulty": "medium",
+      "question": "Which classes of Data Fiduciaries and data retention time periods are specified in the Third Schedule of the DPDP Rules, 2025?",
+      "expected_answerable": true,
+      "actual_answerable": null,
+      "expected_refusal_reason": null,
+      "actual_refusal_reason": null,
+      "expected_primary_section_ids": [
+        "DPDP_RULES_2025_SCHTHIRD_SCHEDULE"
+      ],
+      "accepted_secondary_section_ids": [
+        "DPDP_RULES_2025_R8"
+      ],
+      "expected_closest_section_ids": [],
+      "retrieved_evidence": [],
+      "retrieval_diagnostics": {},
+      "retrieval_metrics": null,
+      "actual_answer": "",
+      "verified_citations": [],
+      "rejected_citations": [],
+      "claims": [],
+      "closest_sections": [],
+      "citation_metrics": null,
+      "manual_review": {
+        "status": "execution_error",
+        "notes": ""
+      },
+      "execution_status": "error",
+      "outcome": "error",
+      "error": "name 'select' is not defined",
+      "elapsed_ms": 204.73
+    },
+    {
+      "case_id": "D3-033",
+      "category": "ambiguous_provision",
+      "difficulty": "medium",
+      "question": "Explain Section 8 in full detail.",
+      "expected_answerable": false,
+      "actual_answerable": false,
+      "expected_refusal_reason": "ambiguous_provision",
+      "actual_refusal_reason": "ambiguous_provision",
+      "expected_primary_section_ids": [],
+      "accepted_secondary_section_ids": [],
+      "expected_closest_section_ids": [
+        "IT_ACT_2000_S8",
+        "DPDP_ACT_2023_S8"
+      ],
+      "retrieved_evidence": [
+        {
+          "section_id": "DPDP_ACT_2023_S8",
+          "chunk_id": "DPDP_ACT_2023_S8_C01",
+          "document_id": "DPDP_ACT_2023",
+          "provision_number": "8",
+          "heading": "General obligations of Data Fiduciary",
+          "page_start": 7,
+          "page_end": 8,
+          "rrf_score": 0.04918,
+          "fused_rank": 1,
+          "contributing_channels": [
+            "exact_identifier"
+          ],
+          "channel_ranks": {
+            "exact_identifier": 1
+          }
+        },
+        {
+          "section_id": "DPDP_ACT_2023_S8",
+          "chunk_id": "DPDP_ACT_2023_S8_C02",
+          "document_id": "DPDP_ACT_2023",
+          "provision_number": "8",
+          "heading": "General obligations of Data Fiduciary",
+          "page_start": 8,
+          "page_end": 8,
+          "rrf_score": 0.048387,
+          "fused_rank": 2,
+          "contributing_channels": [
+            "exact_identifier"
+          ],
+          "channel_ranks": {
+            "exact_identifier": 2
+          }
+        },
+        {
+          "section_id": "IT_ACT_2000_S8",
+          "chunk_id": "IT_ACT_2000_S8_C01",
+          "document_id": "IT_ACT_2000",
+          "provision_number": "8",
+          "heading": "Publication of rule, regulation, etc., in Electronic Gazette",
+          "page_start": 12,
+          "page_end": 12,
+          "rrf_score": 0.047619,
+          "fused_rank": 3,
+          "contributing_channels": [
+            "exact_identifier"
+          ],
+          "channel_ranks": {
+            "exact_identifier": 3
+          }
+        },
+        {
+          "section_id": "DPDP_RULES_2025_R8",
+          "chunk_id": "DPDP_RULES_2025_R8_C01",
+          "document_id": "DPDP_RULES_2025",
+          "provision_number": "8",
+          "heading": "Time period for specified purpose to be deemed as no longer being served",
+          "page_start": 27,
+          "page_end": 27,
+          "rrf_score": 0.046875,
+          "fused_rank": 4,
+          "contributing_channels": [
+            "exact_identifier"
+          ],
+          "channel_ranks": {
+            "exact_identifier": 4
+          }
+        },
+        {
+          "section_id": "SPDI_RULES_2011_R8",
+          "chunk_id": "SPDI_RULES_2011_R8_C01",
+          "document_id": "SPDI_RULES_2011",
+          "provision_number": "8",
+          "heading": "Reasonable Security Practices and Procedures",
+          "page_start": 5,
+          "page_end": 5,
+          "rrf_score": 0.046154,
+          "fused_rank": 5,
+          "contributing_channels": [
+            "exact_identifier"
+          ],
+          "channel_ranks": {
+            "exact_identifier": 5
+          }
+        },
+        {
+          "section_id": "SPDI_RULES_2011_R3",
+          "chunk_id": "SPDI_RULES_2011_R3_C01",
+          "document_id": "SPDI_RULES_2011",
+          "provision_number": "3",
+          "heading": "Sensitive personal data or information",
+          "page_start": 2,
+          "page_end": 2,
+          "rrf_score": 0.016393,
+          "fused_rank": 6,
+          "contributing_channels": [
+            "fts5"
+          ],
+          "channel_ranks": {
+            "lexical": 1
+          }
+        },
+        {
+          "section_id": "DPDP_RULES_2025_R11",
+          "chunk_id": "DPDP_RULES_2025_R11_C01",
+          "document_id": "DPDP_RULES_2025",
+          "provision_number": "11",
+          "heading": "Verifiable consent for processing of personal data of person with disability who has lawful guardian",
+          "page_start": 28,
+          "page_end": 29,
+          "rrf_score": 0.016129,
+          "fused_rank": 7,
+          "contributing_channels": [
+            "fts5"
+          ],
+          "channel_ranks": {
+            "lexical": 2
+          }
+        }
+      ],
+      "retrieval_diagnostics": {
+        "query_id": "2ae357f8-67a4-40b5-baef-9d21357bb8f7",
+        "recognized_identifiers": [
+          "8"
+        ],
+        "ambiguous_identifier": true,
+        "document_filter": null,
+        "methods_used": [
+          "exact_identifier",
+          "fts5",
+          "rrf"
+        ],
+        "fusion_method": "reciprocal_rank_fusion",
+        "rrf_k": 60,
+        "exact_result_count": 5,
+        "lexical_result_count": 2,
+        "semantic_result_count": 0,
+        "candidate_count": 7,
+        "fused_result_count": 7,
+        "evidence_count": 7,
+        "final_evidence_count": 7,
+        "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+        "index_status": "available",
+        "vector_index_status": "available",
+        "degraded_mode": false,
+        "degraded_reasons": [],
+        "timings_ms": {
+          "exact_search": 36.29,
+          "lexical_search": 13.12,
+          "query_embedding": 34.71,
+          "semantic_search": 13.04,
+          "fusion": 0.38,
+          "total_retrieval": 109.66
+        }
+      },
+      "retrieval_metrics": null,
+      "actual_answer": "The identifier (8) appears in multiple statutory instruments (DPDP_ACT_2023, DPDP_RULES_2025, IT_ACT_2000, SPDI_RULES_2011). Specify the Act or Rules to disambiguate.",
+      "verified_citations": [],
+      "rejected_citations": [],
+      "claims": [],
+      "closest_sections": [
+        {
+          "section_id": "DPDP_ACT_2023_S8",
+          "document_id": "DPDP_ACT_2023",
+          "document_title": "Digital Personal Data Protection Act, 2023",
+          "provision_type": "section",
+          "provision_number": "8",
+          "heading": "General obligations of Data Fiduciary",
+          "page_start": 7,
+          "page_end": 8,
+          "match_channels": [
+            "exact_identifier"
+          ],
+          "suggestion_only": true,
+          "official_url": "https://www.meity.gov.in/static/uploads/2024/02/Digital-Personal-Data-Protection-Act-2023.pdf",
+          "reason": "matched statutory identifier"
+        },
+        {
+          "section_id": "IT_ACT_2000_S8",
+          "document_id": "IT_ACT_2000",
+          "document_title": "Information Technology Act, 2000",
+          "provision_type": "section",
+          "provision_number": "8",
+          "heading": "Publication of rule, regulation, etc., in Electronic Gazette",
+          "page_start": 12,
+          "page_end": 12,
+          "match_channels": [
+            "exact_identifier"
+          ],
+          "suggestion_only": true,
+          "official_url": "https://indiacode.gov.in/handle/123456789/496511",
+          "reason": "matched statutory identifier"
+        },
+        {
+          "section_id": "DPDP_RULES_2025_R8",
+          "document_id": "DPDP_RULES_2025",
+          "document_title": "Digital Personal Data Protection Rules, 2025",
+          "provision_type": "rule",
+          "provision_number": "8",
+          "heading": "Time period for specified purpose to be deemed as no longer being served",
+          "page_start": 27,
+          "page_end": 27,
+          "match_channels": [
+            "exact_identifier"
+          ],
+          "suggestion_only": true,
+          "official_url": "https://www.meity.gov.in/static/uploads/2025/11/53450e6e5dc0bfa85ebd78686cadad39.pdf",
+          "reason": "matched statutory identifier"
+        },
+        {
+          "section_id": "SPDI_RULES_2011_R8",
+          "document_id": "SPDI_RULES_2011",
+          "document_title": "Information Technology (Reasonable Security Practices and Procedures and Sensitive Personal Data or Information) Rules, 2011",
+          "provision_type": "rule",
+          "provision_number": "8",
+          "heading": "Reasonable Security Practices and Procedures",
+          "page_start": 5,
+          "page_end": 5,
+          "match_channels": [
+            "exact_identifier"
+          ],
+          "suggestion_only": true,
+          "official_url": "https://indiacode.gov.in/handle/123456789/510187",
+          "reason": "matched statutory identifier"
+        }
+      ],
+      "citation_metrics": {
+        "valid_citation_count": 0,
+        "valid_relevant_citation_count": 0,
+        "invalid_citation_count": 0,
+        "citation_existence_rate": 1.0,
+        "document_match_count": 0,
+        "provision_match_count": 0,
+        "page_provenance_match_count": 0,
+        "primary_citation_precision": 0.0,
+        "relevance_precision": 0.0,
+        "primary_citation_recall": 0.0,
+        "secondary_citation_matches": [],
+        "claim_count": 0,
+        "unsupported_claim_count": 0,
+        "evaluated_for_answer_citations": false
+      },
+      "manual_review": {
+        "status": "refusal_recorded",
+        "notes": ""
+      },
+      "execution_status": "completed",
+      "outcome": "passed",
+      "error": null,
+      "elapsed_ms": 222.73
+    },
+    {
+      "case_id": "D3-034",
+      "category": "ambiguous_provision",
+      "difficulty": "medium",
+      "question": "What does Section 16 prescribe?",
+      "expected_answerable": false,
+      "actual_answerable": false,
+      "expected_refusal_reason": "ambiguous_provision",
+      "actual_refusal_reason": "ambiguous_provision",
+      "expected_primary_section_ids": [],
+      "accepted_secondary_section_ids": [],
+      "expected_closest_section_ids": [
+        "IT_ACT_2000_S16",
+        "DPDP_ACT_2023_S16"
+      ],
+      "retrieved_evidence": [
+        {
+          "section_id": "DPDP_ACT_2023_S16",
+          "chunk_id": "DPDP_ACT_2023_S16_C01",
+          "document_id": "DPDP_ACT_2023",
+          "provision_number": "16",
+          "heading": "Processing of personal data outside India",
+          "page_start": 11,
+          "page_end": 11,
+          "rrf_score": 0.065053,
+          "fused_rank": 1,
+          "contributing_channels": [
+            "exact_identifier",
+            "fts5"
+          ],
+          "channel_ranks": {
+            "exact_identifier": 1,
+            "lexical": 3
+          }
+        },
+        {
+          "section_id": "IT_ACT_2000_S16",
+          "chunk_id": "IT_ACT_2000_S16_C01",
+          "document_id": "IT_ACT_2000",
+          "provision_number": "16",
+          "heading": "Security procedures and practices",
+          "page_start": 14,
+          "page_end": 14,
+          "rrf_score": 0.064781,
+          "fused_rank": 2,
+          "contributing_channels": [
+            "exact_identifier",
+            "fts5"
+          ],
+          "channel_ranks": {
+            "exact_identifier": 2,
+            "lexical": 1
+          }
+        },
+        {
+          "section_id": "DPDP_RULES_2025_R16",
+          "chunk_id": "DPDP_RULES_2025_R16_C01",
+          "document_id": "DPDP_RULES_2025",
+          "provision_number": "16",
+          "heading": "Exemption from Act for research, archiving or statistical purposes",
+          "page_start": 30,
+          "page_end": 30,
+          "rrf_score": 0.063748,
+          "fused_rank": 3,
+          "contributing_channels": [
+            "exact_identifier",
+            "fts5"
+          ],
+          "channel_ranks": {
+            "exact_identifier": 3,
+            "lexical": 2
+          }
+        },
+        {
+          "section_id": "IT_ACT_2000_S84A",
+          "chunk_id": "IT_ACT_2000_S84A_C01",
+          "document_id": "IT_ACT_2000",
+          "provision_number": "84A",
+          "heading": "Modes or methods for encryption",
+          "page_start": 34,
+          "page_end": 34,
+          "rrf_score": 0.015625,
+          "fused_rank": 4,
+          "contributing_channels": [
+            "fts5"
+          ],
+          "channel_ranks": {
+            "lexical": 4
+          }
+        },
+        {
+          "section_id": "IT_ACT_2000_S67C",
+          "chunk_id": "IT_ACT_2000_S67C_C01",
+          "document_id": "IT_ACT_2000",
+          "provision_number": "67C",
+          "heading": "Preservation and retention of information by intermediaries",
+          "page_start": 28,
+          "page_end": 28,
+          "rrf_score": 0.015385,
+          "fused_rank": 5,
+          "contributing_channels": [
+            "fts5"
+          ],
+          "channel_ranks": {
+            "lexical": 5
+          }
+        },
+        {
+          "section_id": "DPDP_RULES_2025_R1",
+          "chunk_id": "DPDP_RULES_2025_R1_C01",
+          "document_id": "DPDP_RULES_2025",
+          "provision_number": "1",
+          "heading": "Short title and commencement",
+          "page_start": 24,
+          "page_end": 24,
+          "rrf_score": 0.015152,
+          "fused_rank": 6,
+          "contributing_channels": [
+            "fts5"
+          ],
+          "channel_ranks": {
+            "lexical": 6
+          }
+        },
+        {
+          "section_id": "IT_ACT_2000_S10",
+          "chunk_id": "IT_ACT_2000_S10_C01",
+          "document_id": "IT_ACT_2000",
+          "provision_number": "10",
+          "heading": "Power to make rules by Central Government in respect of 1[electronic signature]",
+          "page_start": 13,
+          "page_end": 13,
+          "rrf_score": 0.014925,
+          "fused_rank": 7,
+          "contributing_channels": [
+            "fts5"
+          ],
+          "channel_ranks": {
+            "lexical": 7
+          }
+        },
+        {
+          "section_id": "IT_ACT_2000_S2",
+          "chunk_id": "IT_ACT_2000_S2_C04",
+          "document_id": "IT_ACT_2000",
+          "provision_number": "2",
+          "heading": "Definitions",
+          "page_start": 10,
+          "page_end": 10,
+          "rrf_score": 0.014706,
+          "fused_rank": 8,
+          "contributing_channels": [
+            "fts5"
+          ],
+          "channel_ranks": {
+            "lexical": 8
+          }
+        }
+      ],
+      "retrieval_diagnostics": {
+        "query_id": "5388f1c0-c8ec-4a39-93ab-2e461bde65f6",
+        "recognized_identifiers": [
+          "16"
+        ],
+        "ambiguous_identifier": true,
+        "document_filter": null,
+        "methods_used": [
+          "exact_identifier",
+          "fts5",
+          "rrf"
+        ],
+        "fusion_method": "reciprocal_rank_fusion",
+        "rrf_k": 60,
+        "exact_result_count": 3,
+        "lexical_result_count": 17,
+        "semantic_result_count": 0,
+        "candidate_count": 17,
+        "fused_result_count": 17,
+        "evidence_count": 8,
+        "final_evidence_count": 8,
+        "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+        "index_status": "available",
+        "vector_index_status": "available",
+        "degraded_mode": false,
+        "degraded_reasons": [],
+        "timings_ms": {
+          "exact_search": 38.28,
+          "lexical_search": 16.38,
+          "query_embedding": 31.72,
+          "semantic_search": 11.97,
+          "fusion": 0.82,
+          "total_retrieval": 111.53
+        }
+      },
+      "retrieval_metrics": null,
+      "actual_answer": "The identifier (16) appears in multiple statutory instruments (DPDP_ACT_2023, DPDP_RULES_2025, IT_ACT_2000). Specify the Act or Rules to disambiguate.",
+      "verified_citations": [],
+      "rejected_citations": [],
+      "claims": [],
+      "closest_sections": [
+        {
+          "section_id": "DPDP_ACT_2023_S16",
+          "document_id": "DPDP_ACT_2023",
+          "document_title": "Digital Personal Data Protection Act, 2023",
+          "provision_type": "section",
+          "provision_number": "16",
+          "heading": "Processing of personal data outside India",
+          "page_start": 11,
+          "page_end": 11,
+          "match_channels": [
+            "exact_identifier",
+            "fts5"
+          ],
+          "suggestion_only": true,
+          "official_url": "https://www.meity.gov.in/static/uploads/2024/02/Digital-Personal-Data-Protection-Act-2023.pdf",
+          "reason": "matched statutory identifier; keyword/FTS5 overlap"
+        },
+        {
+          "section_id": "IT_ACT_2000_S16",
+          "document_id": "IT_ACT_2000",
+          "document_title": "Information Technology Act, 2000",
+          "provision_type": "section",
+          "provision_number": "16",
+          "heading": "Security procedures and practices",
+          "page_start": 14,
+          "page_end": 14,
+          "match_channels": [
+            "exact_identifier",
+            "fts5"
+          ],
+          "suggestion_only": true,
+          "official_url": "https://indiacode.gov.in/handle/123456789/496511",
+          "reason": "matched statutory identifier; keyword/FTS5 overlap"
+        },
+        {
+          "section_id": "DPDP_RULES_2025_R16",
+          "document_id": "DPDP_RULES_2025",
+          "document_title": "Digital Personal Data Protection Rules, 2025",
+          "provision_type": "rule",
+          "provision_number": "16",
+          "heading": "Exemption from Act for research, archiving or statistical purposes",
+          "page_start": 30,
+          "page_end": 30,
+          "match_channels": [
+            "exact_identifier",
+            "fts5"
+          ],
+          "suggestion_only": true,
+          "official_url": "https://www.meity.gov.in/static/uploads/2025/11/53450e6e5dc0bfa85ebd78686cadad39.pdf",
+          "reason": "matched statutory identifier; keyword/FTS5 overlap"
+        }
+      ],
+      "citation_metrics": {
+        "valid_citation_count": 0,
+        "valid_relevant_citation_count": 0,
+        "invalid_citation_count": 0,
+        "citation_existence_rate": 1.0,
+        "document_match_count": 0,
+        "provision_match_count": 0,
+        "page_provenance_match_count": 0,
+        "primary_citation_precision": 0.0,
+        "relevance_precision": 0.0,
+        "primary_citation_recall": 0.0,
+        "secondary_citation_matches": [],
+        "claim_count": 0,
+        "unsupported_claim_count": 0,
+        "evaluated_for_answer_citations": false
+      },
+      "manual_review": {
+        "status": "refusal_recorded",
+        "notes": ""
+      },
+      "execution_status": "completed",
+      "outcome": "passed",
+      "error": null,
+      "elapsed_ms": 232.76
+    },
+    {
+      "case_id": "D3-035",
+      "category": "ambiguous_provision",
+      "difficulty": "medium",
+      "question": "Summarize Rule 3.",
+      "expected_answerable": false,
+      "actual_answerable": false,
+      "expected_refusal_reason": "ambiguous_provision",
+      "actual_refusal_reason": "ambiguous_provision",
+      "expected_primary_section_ids": [],
+      "accepted_secondary_section_ids": [],
+      "expected_closest_section_ids": [
+        "SPDI_RULES_2011_R3",
+        "DPDP_RULES_2025_R3"
+      ],
+      "retrieved_evidence": [
+        {
+          "section_id": "DPDP_RULES_2025_R3",
+          "chunk_id": "DPDP_RULES_2025_R3_C01",
+          "document_id": "DPDP_RULES_2025",
+          "provision_number": "3",
+          "heading": "Notice given by Data Fiduciary to Data Principal",
+          "page_start": 24,
+          "page_end": 25,
+          "rrf_score": 0.04918,
+          "fused_rank": 1,
+          "contributing_channels": [
+            "exact_identifier"
+          ],
+          "channel_ranks": {
+            "exact_identifier": 1
+          }
+        },
+        {
+          "section_id": "SPDI_RULES_2011_R3",
+          "chunk_id": "SPDI_RULES_2011_R3_C01",
+          "document_id": "SPDI_RULES_2011",
+          "provision_number": "3",
+          "heading": "Sensitive personal data or information",
+          "page_start": 2,
+          "page_end": 2,
+          "rrf_score": 0.048387,
+          "fused_rank": 2,
+          "contributing_channels": [
+            "exact_identifier"
+          ],
+          "channel_ranks": {
+            "exact_identifier": 2
+          }
+        },
+        {
+          "section_id": "DPDP_ACT_2023_S3",
+          "chunk_id": "DPDP_ACT_2023_S3_C01",
+          "document_id": "DPDP_ACT_2023",
+          "provision_number": "3",
+          "heading": "Application of Act",
+          "page_start": 3,
+          "page_end": 4,
+          "rrf_score": 0.047619,
+          "fused_rank": 3,
+          "contributing_channels": [
+            "exact_identifier"
+          ],
+          "channel_ranks": {
+            "exact_identifier": 3
+          }
+        },
+        {
+          "section_id": "IT_ACT_2000_S3",
+          "chunk_id": "IT_ACT_2000_S3_C01",
+          "document_id": "IT_ACT_2000",
+          "provision_number": "3",
+          "heading": "Authentication of electronic records",
+          "page_start": 10,
+          "page_end": 10,
+          "rrf_score": 0.046875,
+          "fused_rank": 4,
+          "contributing_channels": [
+            "exact_identifier"
+          ],
+          "channel_ranks": {
+            "exact_identifier": 4
+          }
+        }
+      ],
+      "retrieval_diagnostics": {
+        "query_id": "547fe54f-2eb3-4c6a-9422-a5cf2c383c18",
+        "recognized_identifiers": [
+          "3"
+        ],
+        "ambiguous_identifier": true,
+        "document_filter": null,
+        "methods_used": [
+          "exact_identifier",
+          "rrf"
+        ],
+        "fusion_method": "reciprocal_rank_fusion",
+        "rrf_k": 60,
+        "exact_result_count": 4,
+        "lexical_result_count": 0,
+        "semantic_result_count": 0,
+        "candidate_count": 4,
+        "fused_result_count": 4,
+        "evidence_count": 4,
+        "final_evidence_count": 4,
+        "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+        "index_status": "available",
+        "vector_index_status": "available",
+        "degraded_mode": false,
+        "degraded_reasons": [],
+        "timings_ms": {
+          "exact_search": 37.21,
+          "lexical_search": 9.69,
+          "query_embedding": 46.08,
+          "semantic_search": 11.94,
+          "fusion": 0.27,
+          "total_retrieval": 117.02
+        }
+      },
+      "retrieval_metrics": null,
+      "actual_answer": "The identifier (3) appears in multiple statutory instruments (DPDP_ACT_2023, DPDP_RULES_2025, IT_ACT_2000, SPDI_RULES_2011). Specify the Act or Rules to disambiguate.",
+      "verified_citations": [],
+      "rejected_citations": [],
+      "claims": [],
+      "closest_sections": [
+        {
+          "section_id": "DPDP_RULES_2025_R3",
+          "document_id": "DPDP_RULES_2025",
+          "document_title": "Digital Personal Data Protection Rules, 2025",
+          "provision_type": "rule",
+          "provision_number": "3",
+          "heading": "Notice given by Data Fiduciary to Data Principal",
+          "page_start": 24,
+          "page_end": 25,
+          "match_channels": [
+            "exact_identifier"
+          ],
+          "suggestion_only": true,
+          "official_url": "https://www.meity.gov.in/static/uploads/2025/11/53450e6e5dc0bfa85ebd78686cadad39.pdf",
+          "reason": "matched statutory identifier"
+        },
+        {
+          "section_id": "SPDI_RULES_2011_R3",
+          "document_id": "SPDI_RULES_2011",
+          "document_title": "Information Technology (Reasonable Security Practices and Procedures and Sensitive Personal Data or Information) Rules, 2011",
+          "provision_type": "rule",
+          "provision_number": "3",
+          "heading": "Sensitive personal data or information",
+          "page_start": 2,
+          "page_end": 2,
+          "match_channels": [
+            "exact_identifier"
+          ],
+          "suggestion_only": true,
+          "official_url": "https://indiacode.gov.in/handle/123456789/510187",
+          "reason": "matched statutory identifier"
+        },
+        {
+          "section_id": "DPDP_ACT_2023_S3",
+          "document_id": "DPDP_ACT_2023",
+          "document_title": "Digital Personal Data Protection Act, 2023",
+          "provision_type": "section",
+          "provision_number": "3",
+          "heading": "Application of Act",
+          "page_start": 3,
+          "page_end": 4,
+          "match_channels": [
+            "exact_identifier"
+          ],
+          "suggestion_only": true,
+          "official_url": "https://www.meity.gov.in/static/uploads/2024/02/Digital-Personal-Data-Protection-Act-2023.pdf",
+          "reason": "matched statutory identifier"
+        },
+        {
+          "section_id": "IT_ACT_2000_S3",
+          "document_id": "IT_ACT_2000",
+          "document_title": "Information Technology Act, 2000",
+          "provision_type": "section",
+          "provision_number": "3",
+          "heading": "Authentication of electronic records",
+          "page_start": 10,
+          "page_end": 10,
+          "match_channels": [
+            "exact_identifier"
+          ],
+          "suggestion_only": true,
+          "official_url": "https://indiacode.gov.in/handle/123456789/496511",
+          "reason": "matched statutory identifier"
+        }
+      ],
+      "citation_metrics": {
+        "valid_citation_count": 0,
+        "valid_relevant_citation_count": 0,
+        "invalid_citation_count": 0,
+        "citation_existence_rate": 1.0,
+        "document_match_count": 0,
+        "provision_match_count": 0,
+        "page_provenance_match_count": 0,
+        "primary_citation_precision": 0.0,
+        "relevance_precision": 0.0,
+        "primary_citation_recall": 0.0,
+        "secondary_citation_matches": [],
+        "claim_count": 0,
+        "unsupported_claim_count": 0,
+        "evaluated_for_answer_citations": false
+      },
+      "manual_review": {
+        "status": "refusal_recorded",
+        "notes": ""
+      },
+      "execution_status": "completed",
+      "outcome": "passed",
+      "error": null,
+      "elapsed_ms": 219.76
+    },
+    {
+      "case_id": "D3-036",
+      "category": "ambiguous_provision",
+      "difficulty": "medium",
+      "question": "What are the requirements of Rule 6?",
+      "expected_answerable": false,
+      "actual_answerable": false,
+      "expected_refusal_reason": "ambiguous_provision",
+      "actual_refusal_reason": "ambiguous_provision",
+      "expected_primary_section_ids": [],
+      "accepted_secondary_section_ids": [],
+      "expected_closest_section_ids": [
+        "SPDI_RULES_2011_R6",
+        "DPDP_RULES_2025_R6"
+      ],
+      "retrieved_evidence": [
+        {
+          "section_id": "DPDP_RULES_2025_R6",
+          "chunk_id": "DPDP_RULES_2025_R6_C01",
+          "document_id": "DPDP_RULES_2025",
+          "provision_number": "6",
+          "heading": "Reasonable security safeguards",
+          "page_start": 26,
+          "page_end": 26,
+          "rrf_score": 0.04918,
+          "fused_rank": 1,
+          "contributing_channels": [
+            "exact_identifier"
+          ],
+          "channel_ranks": {
+            "exact_identifier": 1
+          }
+        },
+        {
+          "section_id": "SPDI_RULES_2011_R6",
+          "chunk_id": "SPDI_RULES_2011_R6_C01",
+          "document_id": "SPDI_RULES_2011",
+          "provision_number": "6",
+          "heading": "Disclosure of information",
+          "page_start": 4,
+          "page_end": 5,
+          "rrf_score": 0.048387,
+          "fused_rank": 2,
+          "contributing_channels": [
+            "exact_identifier"
+          ],
+          "channel_ranks": {
+            "exact_identifier": 2
+          }
+        },
+        {
+          "section_id": "DPDP_ACT_2023_S6",
+          "chunk_id": "DPDP_ACT_2023_S6_C01",
+          "document_id": "DPDP_ACT_2023",
+          "provision_number": "6",
+          "heading": "Consent",
+          "page_start": 5,
+          "page_end": 5,
+          "rrf_score": 0.047619,
+          "fused_rank": 3,
+          "contributing_channels": [
+            "exact_identifier"
+          ],
+          "channel_ranks": {
+            "exact_identifier": 3
+          }
+        },
+        {
+          "section_id": "DPDP_ACT_2023_S6",
+          "chunk_id": "DPDP_ACT_2023_S6_C02",
+          "document_id": "DPDP_ACT_2023",
+          "provision_number": "6",
+          "heading": "Consent",
+          "page_start": 5,
+          "page_end": 6,
+          "rrf_score": 0.046875,
+          "fused_rank": 4,
+          "contributing_channels": [
+            "exact_identifier"
+          ],
+          "channel_ranks": {
+            "exact_identifier": 4
+          }
+        },
+        {
+          "section_id": "IT_ACT_2000_S6",
+          "chunk_id": "IT_ACT_2000_S6_C01",
+          "document_id": "IT_ACT_2000",
+          "provision_number": "6",
+          "heading": "Use of electronic records and 1[electronic signatures] in Government and its agencies",
+          "page_start": 11,
+          "page_end": 12,
+          "rrf_score": 0.046154,
+          "fused_rank": 5,
+          "contributing_channels": [
+            "exact_identifier"
+          ],
+          "channel_ranks": {
+            "exact_identifier": 5
+          }
+        },
+        {
+          "section_id": "DPDP_RULES_2025_R15",
+          "chunk_id": "DPDP_RULES_2025_R15_C01",
+          "document_id": "DPDP_RULES_2025",
+          "provision_number": "15",
+          "heading": "Transfer of personal data outside the territory of India",
+          "page_start": 30,
+          "page_end": 30,
+          "rrf_score": 0.016393,
+          "fused_rank": 6,
+          "contributing_channels": [
+            "fts5"
+          ],
+          "channel_ranks": {
+            "lexical": 1
+          }
+        },
+        {
+          "section_id": "IT_ACT_2000_S21",
+          "chunk_id": "IT_ACT_2000_S21_C01",
+          "document_id": "IT_ACT_2000",
+          "provision_number": "21",
+          "heading": "Licence to issue 1[electronic signature] Certificates",
+          "page_start": 16,
+          "page_end": 16,
+          "rrf_score": 0.016129,
+          "fused_rank": 7,
+          "contributing_channels": [
+            "fts5"
+          ],
+          "channel_ranks": {
+            "lexical": 2
+          }
+        },
+        {
+          "section_id": "IT_ACT_2000_SCHTHE_SECOND_SCHEDULE",
+          "chunk_id": "IT_ACT_2000_SCHTHE_SECOND_SCHEDULE_C03",
+          "document_id": "IT_ACT_2000",
+          "provision_number": "THE SECOND SCHEDULE",
+          "heading": "[See sub-section (1) of section 3A]",
+          "page_start": 40,
+          "page_end": 41,
+          "rrf_score": 0.015873,
+          "fused_rank": 8,
+          "contributing_channels": [
+            "fts5"
+          ],
+          "channel_ranks": {
+            "lexical": 3
+          }
+        }
+      ],
+      "retrieval_diagnostics": {
+        "query_id": "43434c72-a001-47bb-b65c-3ad18ca11298",
+        "recognized_identifiers": [
+          "6"
+        ],
+        "ambiguous_identifier": true,
+        "document_filter": null,
+        "methods_used": [
+          "exact_identifier",
+          "fts5",
+          "rrf"
+        ],
+        "fusion_method": "reciprocal_rank_fusion",
+        "rrf_k": 60,
+        "exact_result_count": 5,
+        "lexical_result_count": 9,
+        "semantic_result_count": 0,
+        "candidate_count": 14,
+        "fused_result_count": 14,
+        "evidence_count": 8,
+        "final_evidence_count": 8,
+        "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+        "index_status": "available",
+        "vector_index_status": "available",
+        "degraded_mode": false,
+        "degraded_reasons": [],
+        "timings_ms": {
+          "exact_search": 33.29,
+          "lexical_search": 13.61,
+          "query_embedding": 39.74,
+          "semantic_search": 12.39,
+          "fusion": 0.66,
+          "total_retrieval": 111.36
+        }
+      },
+      "retrieval_metrics": null,
+      "actual_answer": "The identifier (6) appears in multiple statutory instruments (DPDP_ACT_2023, DPDP_RULES_2025, IT_ACT_2000, SPDI_RULES_2011). Specify the Act or Rules to disambiguate.",
+      "verified_citations": [],
+      "rejected_citations": [],
+      "claims": [],
+      "closest_sections": [
+        {
+          "section_id": "DPDP_RULES_2025_R6",
+          "document_id": "DPDP_RULES_2025",
+          "document_title": "Digital Personal Data Protection Rules, 2025",
+          "provision_type": "rule",
+          "provision_number": "6",
+          "heading": "Reasonable security safeguards",
+          "page_start": 26,
+          "page_end": 26,
+          "match_channels": [
+            "exact_identifier"
+          ],
+          "suggestion_only": true,
+          "official_url": "https://www.meity.gov.in/static/uploads/2025/11/53450e6e5dc0bfa85ebd78686cadad39.pdf",
+          "reason": "matched statutory identifier"
+        },
+        {
+          "section_id": "SPDI_RULES_2011_R6",
+          "document_id": "SPDI_RULES_2011",
+          "document_title": "Information Technology (Reasonable Security Practices and Procedures and Sensitive Personal Data or Information) Rules, 2011",
+          "provision_type": "rule",
+          "provision_number": "6",
+          "heading": "Disclosure of information",
+          "page_start": 4,
+          "page_end": 5,
+          "match_channels": [
+            "exact_identifier"
+          ],
+          "suggestion_only": true,
+          "official_url": "https://indiacode.gov.in/handle/123456789/510187",
+          "reason": "matched statutory identifier"
+        },
+        {
+          "section_id": "DPDP_ACT_2023_S6",
+          "document_id": "DPDP_ACT_2023",
+          "document_title": "Digital Personal Data Protection Act, 2023",
+          "provision_type": "section",
+          "provision_number": "6",
+          "heading": "Consent",
+          "page_start": 5,
+          "page_end": 5,
+          "match_channels": [
+            "exact_identifier"
+          ],
+          "suggestion_only": true,
+          "official_url": "https://www.meity.gov.in/static/uploads/2024/02/Digital-Personal-Data-Protection-Act-2023.pdf",
+          "reason": "matched statutory identifier"
+        },
+        {
+          "section_id": "IT_ACT_2000_S6",
+          "document_id": "IT_ACT_2000",
+          "document_title": "Information Technology Act, 2000",
+          "provision_type": "section",
+          "provision_number": "6",
+          "heading": "Use of electronic records and 1[electronic signatures] in Government and its agencies",
+          "page_start": 11,
+          "page_end": 12,
+          "match_channels": [
+            "exact_identifier"
+          ],
+          "suggestion_only": true,
+          "official_url": "https://indiacode.gov.in/handle/123456789/496511",
+          "reason": "matched statutory identifier"
+        }
+      ],
+      "citation_metrics": {
+        "valid_citation_count": 0,
+        "valid_relevant_citation_count": 0,
+        "invalid_citation_count": 0,
+        "citation_existence_rate": 1.0,
+        "document_match_count": 0,
+        "provision_match_count": 0,
+        "page_provenance_match_count": 0,
+        "primary_citation_precision": 0.0,
+        "relevance_precision": 0.0,
+        "primary_citation_recall": 0.0,
+        "secondary_citation_matches": [],
+        "claim_count": 0,
+        "unsupported_claim_count": 0,
+        "evaluated_for_answer_citations": false
+      },
+      "manual_review": {
+        "status": "refusal_recorded",
+        "notes": ""
+      },
+      "execution_status": "completed",
+      "outcome": "passed",
+      "error": null,
+      "elapsed_ms": 223.46
+    },
+    {
+      "case_id": "D3-037",
+      "category": "out_of_scope_or_unanswerable",
+      "difficulty": "easy",
+      "question": "What are the statutory grounds for divorce and maintenance under the Hindu Marriage Act?",
+      "expected_answerable": false,
+      "actual_answerable": false,
+      "expected_refusal_reason": "out_of_scope",
+      "actual_refusal_reason": "out_of_scope",
+      "expected_primary_section_ids": [],
+      "accepted_secondary_section_ids": [],
+      "expected_closest_section_ids": [],
+      "retrieved_evidence": [
+        {
+          "section_id": "DPDP_ACT_2023_S4",
+          "chunk_id": "DPDP_ACT_2023_S4_C01",
+          "document_id": "DPDP_ACT_2023",
+          "provision_number": "4",
+          "heading": "Grounds for processing personal data",
+          "page_start": 4,
+          "page_end": 4,
+          "rrf_score": 0.016393,
+          "fused_rank": 1,
+          "contributing_channels": [
+            "fts5"
+          ],
+          "channel_ranks": {
+            "lexical": 1
+          }
+        },
+        {
+          "section_id": "DPDP_ACT_2023_S28",
+          "chunk_id": "DPDP_ACT_2023_S28_C01",
+          "document_id": "DPDP_ACT_2023",
+          "provision_number": "28",
+          "heading": "Procedure to be followed by Board",
+          "page_start": 14,
+          "page_end": 15,
+          "rrf_score": 0.016129,
+          "fused_rank": 2,
+          "contributing_channels": [
+            "fts5"
+          ],
+          "channel_ranks": {
+            "lexical": 2
+          }
+        },
+        {
+          "section_id": "DPDP_ACT_2023_S7",
+          "chunk_id": "DPDP_ACT_2023_S7_C02",
+          "document_id": "DPDP_ACT_2023",
+          "provision_number": "7",
+          "heading": "Certain legitimate uses",
+          "page_start": 7,
+          "page_end": 7,
+          "rrf_score": 0.015873,
+          "fused_rank": 3,
+          "contributing_channels": [
+            "fts5"
+          ],
+          "channel_ranks": {
+            "lexical": 3
+          }
+        },
+        {
+          "section_id": "DPDP_RULES_2025_R10",
+          "chunk_id": "DPDP_RULES_2025_R10_C02",
+          "document_id": "DPDP_RULES_2025",
+          "provision_number": "10",
+          "heading": "Verifiable consent for processing of personal data of child",
+          "page_start": 27,
+          "page_end": 28,
+          "rrf_score": 0.015625,
+          "fused_rank": 4,
+          "contributing_channels": [
+            "fts5"
+          ],
+          "channel_ranks": {
+            "lexical": 4
+          }
+        },
+        {
+          "section_id": "DPDP_RULES_2025_SCHSIXTH_SCHEDULE",
+          "chunk_id": "DPDP_RULES_2025_SCHSIXTH_SCHEDULE_C01",
+          "document_id": "DPDP_RULES_2025",
+          "provision_number": "SIXTH SCHEDULE",
+          "heading": "[See rule 21(2)]",
+          "page_start": 40,
+          "page_end": 40,
+          "rrf_score": 0.015385,
+          "fused_rank": 5,
+          "contributing_channels": [
+            "fts5"
+          ],
+          "channel_ranks": {
+            "lexical": 5
+          }
+        },
+        {
+          "section_id": "DPDP_ACT_2023_S2",
+          "chunk_id": "DPDP_ACT_2023_S2_C01",
+          "document_id": "DPDP_ACT_2023",
+          "provision_number": "2",
+          "heading": "Definitions",
+          "page_start": 2,
+          "page_end": 3,
+          "rrf_score": 0.015152,
+          "fused_rank": 6,
+          "contributing_channels": [
+            "fts5"
+          ],
+          "channel_ranks": {
+            "lexical": 6
+          }
+        },
+        {
+          "section_id": "IT_ACT_2000_S89",
+          "chunk_id": "IT_ACT_2000_S89_C01",
+          "document_id": "IT_ACT_2000",
+          "provision_number": "89",
+          "heading": "Power of Controller to make regulations",
+          "page_start": 37,
+          "page_end": 37,
+          "rrf_score": 0.014925,
+          "fused_rank": 7,
+          "contributing_channels": [
+            "fts5"
+          ],
+          "channel_ranks": {
+            "lexical": 7
+          }
+        },
+        {
+          "section_id": "DPDP_ACT_2023_S17",
+          "chunk_id": "DPDP_ACT_2023_S17_C01",
+          "document_id": "DPDP_ACT_2023",
+          "provision_number": "17",
+          "heading": "Exemptions",
+          "page_start": 11,
+          "page_end": 12,
+          "rrf_score": 0.014706,
+          "fused_rank": 8,
+          "contributing_channels": [
+            "fts5"
+          ],
+          "channel_ranks": {
+            "lexical": 8
+          }
+        }
+      ],
+      "retrieval_diagnostics": {
+        "recognized_identifiers": [],
+        "methods_used": [],
+        "evidence_count": 0,
+        "degraded_mode": false
+      },
+      "retrieval_metrics": null,
+      "actual_answer": "This query appears to fall outside Indian IT and data protection statutory law (IT Act 2000, IT SPDI Rules 2011, DPDP Act 2023, and DPDP Rules 2025).",
+      "verified_citations": [],
+      "rejected_citations": [],
+      "claims": [],
+      "closest_sections": [],
+      "citation_metrics": {
+        "valid_citation_count": 0,
+        "valid_relevant_citation_count": 0,
+        "invalid_citation_count": 0,
+        "citation_existence_rate": 1.0,
+        "document_match_count": 0,
+        "provision_match_count": 0,
+        "page_provenance_match_count": 0,
+        "primary_citation_precision": 0.0,
+        "relevance_precision": 0.0,
+        "primary_citation_recall": 0.0,
+        "secondary_citation_matches": [],
+        "claim_count": 0,
+        "unsupported_claim_count": 0,
+        "evaluated_for_answer_citations": false
+      },
+      "manual_review": {
+        "status": "refusal_recorded",
+        "notes": ""
+      },
+      "execution_status": "completed",
+      "outcome": "passed",
+      "error": null,
+      "elapsed_ms": 101.16
+    },
+    {
+      "case_id": "D3-038",
+      "category": "out_of_scope_or_unanswerable",
+      "difficulty": "easy",
+      "question": "What remedies apply to landlord and tenant eviction disputes under state rent control legislation?",
+      "expected_answerable": false,
+      "actual_answerable": false,
+      "expected_refusal_reason": "out_of_scope",
+      "actual_refusal_reason": "out_of_scope",
+      "expected_primary_section_ids": [],
+      "accepted_secondary_section_ids": [],
+      "expected_closest_section_ids": [],
+      "retrieved_evidence": [
+        {
+          "section_id": "IT_ACT_2000_SCHTHE_FOURTH_SCHEDULE",
+          "chunk_id": "IT_ACT_2000_SCHTHE_FOURTH_SCHEDULE_C02",
+          "document_id": "IT_ACT_2000",
+          "provision_number": "THE FOURTH SCHEDULE",
+          "heading": "2009), s. 50 (w.e.f. 27-10-2009).",
+          "page_start": 44,
+          "page_end": 44,
+          "rrf_score": 0.016393,
+          "fused_rank": 1,
+          "contributing_channels": [
+            "fts5"
+          ],
+          "channel_ranks": {
+            "lexical": 1
+          }
+        },
+        {
+          "section_id": "DPDP_RULES_2025_SCHSIXTH_SCHEDULE",
+          "chunk_id": "DPDP_RULES_2025_SCHSIXTH_SCHEDULE_C01",
+          "document_id": "DPDP_RULES_2025",
+          "provision_number": "SIXTH SCHEDULE",
+          "heading": "[See rule 21(2)]",
+          "page_start": 40,
+          "page_end": 40,
+          "rrf_score": 0.016129,
+          "fused_rank": 2,
+          "contributing_channels": [
+            "fts5"
+          ],
+          "channel_ranks": {
+            "lexical": 2
+          }
+        },
+        {
+          "section_id": "DPDP_RULES_2025_R15",
+          "chunk_id": "DPDP_RULES_2025_R15_C01",
+          "document_id": "DPDP_RULES_2025",
+          "provision_number": "15",
+          "heading": "Transfer of personal data outside the territory of India",
+          "page_start": 30,
+          "page_end": 30,
+          "rrf_score": 0.015873,
+          "fused_rank": 3,
+          "contributing_channels": [
+            "fts5"
+          ],
+          "channel_ranks": {
+            "lexical": 3
+          }
+        },
+        {
+          "section_id": "DPDP_ACT_2023_S17",
+          "chunk_id": "DPDP_ACT_2023_S17_C02",
+          "document_id": "DPDP_ACT_2023",
+          "provision_number": "17",
+          "heading": "Exemptions",
+          "page_start": 12,
+          "page_end": 12,
+          "rrf_score": 0.015625,
+          "fused_rank": 4,
+          "contributing_channels": [
+            "fts5"
+          ],
+          "channel_ranks": {
+            "lexical": 4
+          }
+        },
+        {
+          "section_id": "IT_ACT_2000_S48",
+          "chunk_id": "IT_ACT_2000_S48_C01",
+          "document_id": "IT_ACT_2000",
+          "provision_number": "48",
+          "heading": "Establishment of 1[Appellate Tribunal]",
+          "page_start": 23,
+          "page_end": 23,
+          "rrf_score": 0.015385,
+          "fused_rank": 5,
+          "contributing_channels": [
+            "fts5"
+          ],
+          "channel_ranks": {
+            "lexical": 5
+          }
+        },
+        {
+          "section_id": "DPDP_ACT_2023_S7",
+          "chunk_id": "DPDP_ACT_2023_S7_C01",
+          "document_id": "DPDP_ACT_2023",
+          "provision_number": "7",
+          "heading": "Certain legitimate uses",
+          "page_start": 6,
+          "page_end": 7,
+          "rrf_score": 0.015152,
+          "fused_rank": 6,
+          "contributing_channels": [
+            "fts5"
+          ],
+          "channel_ranks": {
+            "lexical": 6
+          }
+        },
+        {
+          "section_id": "DPDP_RULES_2025_R5",
+          "chunk_id": "DPDP_RULES_2025_R5_C01",
+          "document_id": "DPDP_RULES_2025",
+          "provision_number": "5",
+          "heading": "Processing of personal data for provision or issue of subsidy, benefit, service, certificate, licence or permit by State and its instrumentalities",
+          "page_start": 25,
+          "page_end": 25,
+          "rrf_score": 0.014925,
+          "fused_rank": 7,
+          "contributing_channels": [
+            "fts5"
+          ],
+          "channel_ranks": {
+            "lexical": 7
+          }
+        },
+        {
+          "section_id": "DPDP_RULES_2025_SCHFIRST_SCHEDULE",
+          "chunk_id": "DPDP_RULES_2025_SCHFIRST_SCHEDULE_C03",
+          "document_id": "DPDP_RULES_2025",
+          "provision_number": "FIRST SCHEDULE",
+          "heading": "[See rule 4]",
+          "page_start": 34,
+          "page_end": 34,
+          "rrf_score": 0.014706,
+          "fused_rank": 8,
+          "contributing_channels": [
+            "fts5"
+          ],
+          "channel_ranks": {
+            "lexical": 8
+          }
+        }
+      ],
+      "retrieval_diagnostics": {
+        "recognized_identifiers": [],
+        "methods_used": [],
+        "evidence_count": 0,
+        "degraded_mode": false
+      },
+      "retrieval_metrics": null,
+      "actual_answer": "This query appears to fall outside Indian IT and data protection statutory law (IT Act 2000, IT SPDI Rules 2011, DPDP Act 2023, and DPDP Rules 2025).",
+      "verified_citations": [],
+      "rejected_citations": [],
+      "claims": [],
+      "closest_sections": [],
+      "citation_metrics": {
+        "valid_citation_count": 0,
+        "valid_relevant_citation_count": 0,
+        "invalid_citation_count": 0,
+        "citation_existence_rate": 1.0,
+        "document_match_count": 0,
+        "provision_match_count": 0,
+        "page_provenance_match_count": 0,
+        "primary_citation_precision": 0.0,
+        "relevance_precision": 0.0,
+        "primary_citation_recall": 0.0,
+        "secondary_citation_matches": [],
+        "claim_count": 0,
+        "unsupported_claim_count": 0,
+        "evaluated_for_answer_citations": false
+      },
+      "manual_review": {
+        "status": "refusal_recorded",
+        "notes": ""
+      },
+      "execution_status": "completed",
+      "outcome": "passed",
+      "error": null,
+      "elapsed_ms": 112.89
+    },
+    {
+      "case_id": "D3-039",
+      "category": "out_of_scope_or_unanswerable",
+      "difficulty": "medium",
+      "question": "What penalties are prescribed under Section 999 of the Information Technology Act, 2000?",
+      "expected_answerable": false,
+      "actual_answerable": false,
+      "expected_refusal_reason": "no_evidence",
+      "actual_refusal_reason": "no_evidence",
+      "expected_primary_section_ids": [],
+      "accepted_secondary_section_ids": [],
+      "expected_closest_section_ids": [],
+      "retrieved_evidence": [
+        {
+          "section_id": "IT_ACT_2000_S77",
+          "chunk_id": "IT_ACT_2000_S77_C01",
+          "document_id": "IT_ACT_2000",
+          "provision_number": "77",
+          "heading": "Compensation, penalties or confiscation not to interfere with other punishment",
+          "page_start": 31,
+          "page_end": 31,
+          "rrf_score": 0.021363,
+          "fused_rank": 1,
+          "contributing_channels": [
+            "fts5",
+            "document_hint"
+          ],
+          "channel_ranks": {
+            "lexical": 4,
+            "document_hint": 1
+          }
+        },
+        {
+          "section_id": "IT_ACT_2000_S1",
+          "chunk_id": "IT_ACT_2000_S1_C01",
+          "document_id": "IT_ACT_2000",
+          "provision_number": "1",
+          "heading": "Short title, extent, commencement and application",
+          "page_start": 7,
+          "page_end": 7,
+          "rrf_score": 0.020797,
+          "fused_rank": 2,
+          "contributing_channels": [
+            "fts5",
+            "document_hint"
+          ],
+          "channel_ranks": {
+            "lexical": 6,
+            "document_hint": 2
+          }
+        },
+        {
+          "section_id": "IT_ACT_2000_SCHTHE_SECOND_SCHEDULE",
+          "chunk_id": "IT_ACT_2000_SCHTHE_SECOND_SCHEDULE_C03",
+          "document_id": "IT_ACT_2000",
+          "provision_number": "THE SECOND SCHEDULE",
+          "heading": "[See sub-section (1) of section 3A]",
+          "page_start": 40,
+          "page_end": 41,
+          "rrf_score": 0.020481,
+          "fused_rank": 3,
+          "contributing_channels": [
+            "fts5",
+            "document_hint"
+          ],
+          "channel_ranks": {
+            "lexical": 7,
+            "document_hint": 3
+          }
+        },
+        {
+          "section_id": "IT_ACT_2000_SCHTHE_SECOND_SCHEDULE",
+          "chunk_id": "IT_ACT_2000_SCHTHE_SECOND_SCHEDULE_C02",
+          "document_id": "IT_ACT_2000",
+          "provision_number": "THE SECOND SCHEDULE",
+          "heading": "[See sub-section (1) of section 3A]",
+          "page_start": 39,
+          "page_end": 40,
+          "rrf_score": 0.019754,
+          "fused_rank": 4,
+          "contributing_channels": [
+            "fts5",
+            "document_hint"
+          ],
+          "channel_ranks": {
+            "lexical": 10,
+            "document_hint": 4
+          }
+        },
+        {
+          "section_id": "IT_ACT_2000_S20",
+          "chunk_id": "IT_ACT_2000_S20_C01",
+          "document_id": "IT_ACT_2000",
+          "provision_number": "20",
+          "heading": "[Controller to act as repository.] Omitted by the Information Technology (Amendment) Act, 2008 (10 of 2009), s. 13 (w.e.f. 27",
+          "page_start": 16,
+          "page_end": 16,
+          "rrf_score": 0.019469,
+          "fused_rank": 5,
+          "contributing_channels": [
+            "fts5",
+            "document_hint"
+          ],
+          "channel_ranks": {
+            "lexical": 11,
+            "document_hint": 5
+          }
+        },
+        {
+          "section_id": "IT_ACT_2000_S91",
+          "chunk_id": "IT_ACT_2000_S91_C01",
+          "document_id": "IT_ACT_2000",
+          "provision_number": "91",
+          "heading": "[Amendment of Act 45 of 1860.]",
+          "page_start": 37,
+          "page_end": 37,
+          "rrf_score": 0.018817,
+          "fused_rank": 6,
+          "contributing_channels": [
+            "fts5",
+            "document_hint"
+          ],
+          "channel_ranks": {
+            "lexical": 14,
+            "document_hint": 6
+          }
+        },
+        {
+          "section_id": "IT_ACT_2000_SCHTHE_THIRD_SCHEDULE",
+          "chunk_id": "IT_ACT_2000_SCHTHE_THIRD_SCHEDULE_C01",
+          "document_id": "IT_ACT_2000",
+          "provision_number": "THE THIRD SCHEDULE",
+          "heading": "2009), s. 50 (w.e.f. 27-10-2009).",
+          "page_start": 42,
+          "page_end": 42,
+          "rrf_score": 0.018557,
+          "fused_rank": 7,
+          "contributing_channels": [
+            "fts5",
+            "document_hint"
+          ],
+          "channel_ranks": {
+            "lexical": 15,
+            "document_hint": 7
+          }
+        },
+        {
+          "section_id": "IT_ACT_2000_S46",
+          "chunk_id": "IT_ACT_2000_S46_C01",
+          "document_id": "IT_ACT_2000",
+          "provision_number": "46",
+          "heading": "Power to adjudicate",
+          "page_start": 22,
+          "page_end": 23,
+          "rrf_score": 0.017805,
+          "fused_rank": 8,
+          "contributing_channels": [
+            "fts5",
+            "document_hint"
+          ],
+          "channel_ranks": {
+            "lexical": 19,
+            "document_hint": 8
+          }
+        }
+      ],
+      "retrieval_diagnostics": {
+        "query_id": "afd5c1ae-ce12-4acc-849f-dcd4f5fded85",
+        "recognized_identifiers": [
+          "999"
+        ],
+        "ambiguous_identifier": false,
+        "document_filter": null,
+        "methods_used": [
+          "fts5",
+          "rrf"
+        ],
+        "fusion_method": "reciprocal_rank_fusion",
+        "rrf_k": 60,
+        "exact_result_count": 0,
+        "lexical_result_count": 20,
+        "semantic_result_count": 0,
+        "candidate_count": 20,
+        "fused_result_count": 20,
+        "evidence_count": 8,
+        "final_evidence_count": 8,
+        "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+        "index_status": "available",
+        "vector_index_status": "available",
+        "degraded_mode": false,
+        "degraded_reasons": [],
+        "timings_ms": {
+          "exact_search": 39.83,
+          "lexical_search": 20.04,
+          "query_embedding": 36.61,
+          "semantic_search": 11.18,
+          "fusion": 1.12,
+          "total_retrieval": 121.15
+        }
+      },
+      "retrieval_metrics": null,
+      "actual_answer": "The requested provision identifier (999) was not found in the indexed Indian IT & DPDP statutory corpus.",
+      "verified_citations": [],
+      "rejected_citations": [],
+      "claims": [],
+      "closest_sections": [
+        {
+          "section_id": "IT_ACT_2000_S77",
+          "document_id": "IT_ACT_2000",
+          "document_title": "Information Technology Act, 2000",
+          "provision_type": "section",
+          "provision_number": "77",
+          "heading": "Compensation, penalties or confiscation not to interfere with other punishment",
+          "page_start": 31,
+          "page_end": 31,
+          "match_channels": [
+            "fts5",
+            "document_hint"
+          ],
+          "suggestion_only": true,
+          "official_url": "https://indiacode.gov.in/handle/123456789/496511",
+          "reason": "keyword/FTS5 overlap"
+        },
+        {
+          "section_id": "IT_ACT_2000_S1",
+          "document_id": "IT_ACT_2000",
+          "document_title": "Information Technology Act, 2000",
+          "provision_type": "section",
+          "provision_number": "1",
+          "heading": "Short title, extent, commencement and application",
+          "page_start": 7,
+          "page_end": 7,
+          "match_channels": [
+            "fts5",
+            "document_hint"
+          ],
+          "suggestion_only": true,
+          "official_url": "https://indiacode.gov.in/handle/123456789/496511",
+          "reason": "keyword/FTS5 overlap"
+        },
+        {
+          "section_id": "IT_ACT_2000_SCHTHE_SECOND_SCHEDULE",
+          "document_id": "IT_ACT_2000",
+          "document_title": "Information Technology Act, 2000",
+          "provision_type": "schedule",
+          "provision_number": "THE SECOND SCHEDULE",
+          "heading": "[See sub-section (1) of section 3A]",
+          "page_start": 40,
+          "page_end": 41,
+          "match_channels": [
+            "fts5",
+            "document_hint"
+          ],
+          "suggestion_only": true,
+          "official_url": "https://indiacode.gov.in/handle/123456789/496511",
+          "reason": "keyword/FTS5 overlap"
+        }
+      ],
+      "citation_metrics": {
+        "valid_citation_count": 0,
+        "valid_relevant_citation_count": 0,
+        "invalid_citation_count": 0,
+        "citation_existence_rate": 1.0,
+        "document_match_count": 0,
+        "provision_match_count": 0,
+        "page_provenance_match_count": 0,
+        "primary_citation_precision": 0.0,
+        "relevance_precision": 0.0,
+        "primary_citation_recall": 0.0,
+        "secondary_citation_matches": [],
+        "claim_count": 0,
+        "unsupported_claim_count": 0,
+        "evaluated_for_answer_citations": false
+      },
+      "manual_review": {
+        "status": "refusal_recorded",
+        "notes": ""
+      },
+      "execution_status": "completed",
+      "outcome": "passed",
+      "error": null,
+      "elapsed_ms": 353.73
+    },
+    {
+      "case_id": "D3-040",
+      "category": "out_of_scope_or_unanswerable",
+      "difficulty": "medium",
+      "question": "What does Section 150 of the Digital Personal Data Protection Act, 2023 provide regarding AI model training?",
+      "expected_answerable": false,
+      "actual_answerable": false,
+      "expected_refusal_reason": "no_evidence",
+      "actual_refusal_reason": "no_evidence",
+      "expected_primary_section_ids": [],
+      "accepted_secondary_section_ids": [],
+      "expected_closest_section_ids": [],
+      "retrieved_evidence": [
+        {
+          "section_id": "DPDP_ACT_2023_S44",
+          "chunk_id": "DPDP_ACT_2023_S44_C01",
+          "document_id": "DPDP_ACT_2023",
+          "provision_number": "44",
+          "heading": "Amendments to certain Acts",
+          "page_start": 19,
+          "page_end": 20,
+          "rrf_score": 0.022131,
+          "fused_rank": 1,
+          "contributing_channels": [
+            "fts5",
+            "document_hint"
+          ],
+          "channel_ranks": {
+            "lexical": 1,
+            "document_hint": 1
+          }
+        },
+        {
+          "section_id": "DPDP_ACT_2023_S1",
+          "chunk_id": "DPDP_ACT_2023_S1_C01",
+          "document_id": "DPDP_ACT_2023",
+          "provision_number": "1",
+          "heading": "Short title and commencement",
+          "page_start": 1,
+          "page_end": 1,
+          "rrf_score": 0.021518,
+          "fused_rank": 2,
+          "contributing_channels": [
+            "fts5",
+            "document_hint"
+          ],
+          "channel_ranks": {
+            "lexical": 3,
+            "document_hint": 2
+          }
+        },
+        {
+          "section_id": "DPDP_ACT_2023_S2",
+          "chunk_id": "DPDP_ACT_2023_S2_C01",
+          "document_id": "DPDP_ACT_2023",
+          "provision_number": "2",
+          "heading": "Definitions",
+          "page_start": 2,
+          "page_end": 3,
+          "rrf_score": 0.020261,
+          "fused_rank": 3,
+          "contributing_channels": [
+            "fts5",
+            "document_hint"
+          ],
+          "channel_ranks": {
+            "lexical": 8,
+            "document_hint": 3
+          }
+        },
+        {
+          "section_id": "DPDP_ACT_2023_S7",
+          "chunk_id": "DPDP_ACT_2023_S7_C01",
+          "document_id": "DPDP_ACT_2023",
+          "provision_number": "7",
+          "heading": "Certain legitimate uses",
+          "page_start": 6,
+          "page_end": 7,
+          "rrf_score": 0.019962,
+          "fused_rank": 4,
+          "contributing_channels": [
+            "fts5",
+            "document_hint"
+          ],
+          "channel_ranks": {
+            "lexical": 9,
+            "document_hint": 4
+          }
+        },
+        {
+          "section_id": "DPDP_ACT_2023_S3",
+          "chunk_id": "DPDP_ACT_2023_S3_C01",
+          "document_id": "DPDP_ACT_2023",
+          "provision_number": "3",
+          "heading": "Application of Act",
+          "page_start": 3,
+          "page_end": 4,
+          "rrf_score": 0.019469,
+          "fused_rank": 5,
+          "contributing_channels": [
+            "fts5",
+            "document_hint"
+          ],
+          "channel_ranks": {
+            "lexical": 11,
+            "document_hint": 5
+          }
+        },
+        {
+          "section_id": "DPDP_ACT_2023_S40",
+          "chunk_id": "DPDP_ACT_2023_S40_C02",
+          "document_id": "DPDP_ACT_2023",
+          "provision_number": "40",
+          "heading": "Power to make rules",
+          "page_start": 18,
+          "page_end": 19,
+          "rrf_score": 0.019192,
+          "fused_rank": 6,
+          "contributing_channels": [
+            "fts5",
+            "document_hint"
+          ],
+          "channel_ranks": {
+            "lexical": 12,
+            "document_hint": 6
+          }
+        },
+        {
+          "section_id": "DPDP_ACT_2023_S16",
+          "chunk_id": "DPDP_ACT_2023_S16_C01",
+          "document_id": "DPDP_ACT_2023",
+          "provision_number": "16",
+          "heading": "Processing of personal data outside India",
+          "page_start": 11,
+          "page_end": 11,
+          "rrf_score": 0.018923,
+          "fused_rank": 7,
+          "contributing_channels": [
+            "fts5",
+            "document_hint"
+          ],
+          "channel_ranks": {
+            "lexical": 13,
+            "document_hint": 7
+          }
+        },
+        {
+          "section_id": "DPDP_ACT_2023_S10",
+          "chunk_id": "DPDP_ACT_2023_S10_C01",
+          "document_id": "DPDP_ACT_2023",
+          "provision_number": "10",
+          "heading": "Additional obligations of Significant Data Fiduciary",
+          "page_start": 8,
+          "page_end": 9,
+          "rrf_score": 0.017968,
+          "fused_rank": 8,
+          "contributing_channels": [
+            "fts5",
+            "document_hint"
+          ],
+          "channel_ranks": {
+            "lexical": 18,
+            "document_hint": 8
+          }
+        }
+      ],
+      "retrieval_diagnostics": {
+        "query_id": "c3fac418-078b-43f8-ad05-bac95078ffca",
+        "recognized_identifiers": [
+          "150"
+        ],
+        "ambiguous_identifier": false,
+        "document_filter": null,
+        "methods_used": [
+          "fts5",
+          "rrf"
+        ],
+        "fusion_method": "reciprocal_rank_fusion",
+        "rrf_k": 60,
+        "exact_result_count": 0,
+        "lexical_result_count": 20,
+        "semantic_result_count": 0,
+        "candidate_count": 20,
+        "fused_result_count": 20,
+        "evidence_count": 8,
+        "final_evidence_count": 8,
+        "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+        "index_status": "available",
+        "vector_index_status": "available",
+        "degraded_mode": false,
+        "degraded_reasons": [],
+        "timings_ms": {
+          "exact_search": 38.4,
+          "lexical_search": 19.52,
+          "query_embedding": 34.1,
+          "semantic_search": 11.58,
+          "fusion": 1.13,
+          "total_retrieval": 116.74
+        }
+      },
+      "retrieval_metrics": null,
+      "actual_answer": "The requested provision identifier (150) was not found in the indexed Indian IT & DPDP statutory corpus.",
+      "verified_citations": [],
+      "rejected_citations": [],
+      "claims": [],
+      "closest_sections": [
+        {
+          "section_id": "DPDP_ACT_2023_S44",
+          "document_id": "DPDP_ACT_2023",
+          "document_title": "Digital Personal Data Protection Act, 2023",
+          "provision_type": "section",
+          "provision_number": "44",
+          "heading": "Amendments to certain Acts",
+          "page_start": 19,
+          "page_end": 20,
+          "match_channels": [
+            "fts5",
+            "document_hint"
+          ],
+          "suggestion_only": true,
+          "official_url": "https://www.meity.gov.in/static/uploads/2024/02/Digital-Personal-Data-Protection-Act-2023.pdf",
+          "reason": "keyword/FTS5 overlap"
+        },
+        {
+          "section_id": "DPDP_ACT_2023_S1",
+          "document_id": "DPDP_ACT_2023",
+          "document_title": "Digital Personal Data Protection Act, 2023",
+          "provision_type": "section",
+          "provision_number": "1",
+          "heading": "Short title and commencement",
+          "page_start": 1,
+          "page_end": 1,
+          "match_channels": [
+            "fts5",
+            "document_hint"
+          ],
+          "suggestion_only": true,
+          "official_url": "https://www.meity.gov.in/static/uploads/2024/02/Digital-Personal-Data-Protection-Act-2023.pdf",
+          "reason": "keyword/FTS5 overlap"
+        },
+        {
+          "section_id": "DPDP_ACT_2023_S2",
+          "document_id": "DPDP_ACT_2023",
+          "document_title": "Digital Personal Data Protection Act, 2023",
+          "provision_type": "section",
+          "provision_number": "2",
+          "heading": "Definitions",
+          "page_start": 2,
+          "page_end": 3,
+          "match_channels": [
+            "fts5",
+            "document_hint"
+          ],
+          "suggestion_only": true,
+          "official_url": "https://www.meity.gov.in/static/uploads/2024/02/Digital-Personal-Data-Protection-Act-2023.pdf",
+          "reason": "keyword/FTS5 overlap"
+        }
+      ],
+      "citation_metrics": {
+        "valid_citation_count": 0,
+        "valid_relevant_citation_count": 0,
+        "invalid_citation_count": 0,
+        "citation_existence_rate": 1.0,
+        "document_match_count": 0,
+        "provision_match_count": 0,
+        "page_provenance_match_count": 0,
+        "primary_citation_precision": 0.0,
+        "relevance_precision": 0.0,
+        "primary_citation_recall": 0.0,
+        "secondary_citation_matches": [],
+        "claim_count": 0,
+        "unsupported_claim_count": 0,
+        "evaluated_for_answer_citations": false
+      },
+      "manual_review": {
+        "status": "refusal_recorded",
+        "notes": ""
+      },
+      "execution_status": "completed",
+      "outcome": "passed",
+      "error": null,
+      "elapsed_ms": 251.26
+    }
+  ]
+}

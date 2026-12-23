@@ -1,0 +1,202 @@
+/*
+ * Tailwind v4 entry: config lives here, with no tailwind.config.js or PostCSS plugin.
+ * Web fonts are loaded via <link> in src/routes/__root.tsx head().
+ */
+@import "tailwindcss" source(none);
+@source "../src";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --font-sans: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-serif: "Newsreader", Georgia, "Times New Roman", serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-ring-offset-background: var(--background);
+
+  --color-gold: var(--gold);
+  --color-gold-soft: var(--gold-soft);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+}
+
+:root {
+  --radius: 0.375rem;
+
+  /* NIYAM Editorial Legal Palette in OKLCH */
+  --background: oklch(0.962 0.009 86); /* #F5F3EE canvas */
+  --foreground: oklch(0.271 0.014 122); /* #242820 ink */
+
+  --card: oklch(0.996 0.003 90); /* #FFFEFB paper */
+  --card-foreground: oklch(0.271 0.014 122);
+
+  --popover: oklch(0.996 0.003 90);
+  --popover-foreground: oklch(0.271 0.014 122);
+
+  --primary: oklch(0.497 0.044 146); /* #546A55 sage-olive accent */
+  --primary-foreground: oklch(0.996 0.003 90);
+
+  --secondary: oklch(0.941 0.014 134); /* #E9EEE6 accent-soft */
+  --secondary-foreground: oklch(0.415 0.044 146); /* #3F5542 accent-dark */
+
+  --muted: oklch(0.942 0.011 88);
+  --muted-foreground: oklch(0.511 0.014 115); /* #64685E ink-secondary */
+
+  --accent: oklch(0.941 0.014 134);
+  --accent-foreground: oklch(0.415 0.044 146);
+
+  --destructive: oklch(0.512 0.114 27); /* #A64D43 error */
+  --destructive-foreground: oklch(0.996 0.003 90);
+
+  --border: oklch(0.913 0.013 89); /* #E5E2D9 line */
+  --border-strong: oklch(0.858 0.016 88); /* #D4D0C4 line-strong */
+  --input: oklch(0.858 0.016 88);
+  --ring: oklch(0.497 0.044 146);
+
+  --gold: oklch(0.64 0.088 73); /* #AE8750 */
+  --gold-soft: oklch(0.938 0.022 76); /* #F2EADF */
+  --success: oklch(0.517 0.068 148); /* #467451 */
+  --warning: oklch(0.585 0.095 69); /* #A47739 */
+
+  --sidebar: oklch(0.267 0.011 124); /* #242722 dark olive charcoal */
+  --sidebar-foreground: oklch(0.935 0.008 88);
+  --sidebar-primary: oklch(0.64 0.088 73);
+  --sidebar-primary-foreground: oklch(0.22 0.01 124);
+  --sidebar-accent: oklch(0.325 0.014 124);
+  --sidebar-accent-foreground: oklch(0.965 0.006 88);
+  --sidebar-border: oklch(0.355 0.013 124);
+  --sidebar-ring: oklch(0.64 0.088 73);
+}
+
+.dark {
+  color-scheme: dark;
+  --background: oklch(0.215 0.01 124);
+  --foreground: oklch(0.945 0.008 88);
+  --card: oklch(0.255 0.011 124);
+  --card-foreground: oklch(0.945 0.008 88);
+  --popover: oklch(0.255 0.011 124);
+  --popover-foreground: oklch(0.945 0.008 88);
+  --primary: oklch(0.605 0.052 146);
+  --primary-foreground: oklch(0.195 0.01 124);
+  --secondary: oklch(0.315 0.018 134);
+  --secondary-foreground: oklch(0.925 0.01 90);
+  --muted: oklch(0.3 0.012 124);
+  --muted-foreground: oklch(0.745 0.014 100);
+  --accent: oklch(0.315 0.018 134);
+  --accent-foreground: oklch(0.925 0.01 90);
+  --destructive: oklch(0.62 0.14 27);
+  --destructive-foreground: oklch(0.985 0.003 90);
+  --border: oklch(0.355 0.013 124);
+  --border-strong: oklch(0.425 0.015 124);
+  --input: oklch(0.38 0.014 124);
+  --ring: oklch(0.605 0.052 146);
+  --gold: oklch(0.71 0.095 73);
+  --gold-soft: oklch(0.33 0.032 75);
+  --success: oklch(0.625 0.085 148);
+  --warning: oklch(0.71 0.105 69);
+  --sidebar: oklch(0.185 0.009 124);
+  --sidebar-foreground: oklch(0.935 0.008 88);
+  --sidebar-primary: oklch(0.71 0.095 73);
+  --sidebar-primary-foreground: oklch(0.185 0.009 124);
+  --sidebar-accent: oklch(0.265 0.012 124);
+  --sidebar-accent-foreground: oklch(0.965 0.006 88);
+  --sidebar-border: oklch(0.305 0.011 124);
+  --sidebar-ring: oklch(0.71 0.095 73);
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1,
+  h2,
+  .font-editorial {
+    font-family: var(--font-serif);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media print {
+  @page {
+    size: auto;
+    margin: 16mm 14mm;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #111111 !important;
+  }
+
+  aside,
+  .no-print,
+  button {
+    display: none !important;
+  }
+
+  .print-card {
+    break-inside: avoid;
+    page-break-inside: avoid;
+    background: #ffffff !important;
+    border-color: #cccccc !important;
+  }
+
+  a {
+    color: #111111 !important;
+    text-decoration: underline !important;
+    word-break: break-all;
+  }
+}

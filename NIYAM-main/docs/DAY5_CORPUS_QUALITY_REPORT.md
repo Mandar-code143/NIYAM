@@ -1,0 +1,25 @@
+# NIYAM — Day 5 Corpus & Parser Quality Report
+
+**Verified Timestamp:** 2026-12-22T20:14:00+05:30  
+**Corpus Scope:** 4 Primary Official Indian Statutory PDFs (`IT_ACT_2000`, `DPDP_ACT_2023`, `SPDI_RULES_2011`, `DPDP_RULES_2025`)
+
+---
+
+## 1. Verified Official Source Inventory (SQLite vs Manifest)
+
+| Document ID       | Title                                                                                                    | Official Source / URL                                                                                   | PDF Pages | SHA-256 Checksum                                                   | Parsed Provisions | Chunks  | Ingestion Status  | Verified Warnings                                                          |
+| :---------------- | :------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------ | :-------- | :----------------------------------------------------------------- | :---------------- | :------ | :---------------- | :------------------------------------------------------------------------- |
+| `IT_ACT_2000`     | Information Technology Act, 2000                                                                         | India Code (`https://indiacode.gov.in/handle/123456789/496511`)                                         | 44        | `003b3218fe399b293c73f6aef9ca52e5c1d080388c43fb0523572c1dc5f3d529` | 126               | 137     | `completed`       | `["Skipped front-matter/empty pages: [1, 2, 3, 4, 5, 6]"]`                 |
+| `DPDP_ACT_2023`   | Digital Personal Data Protection Act, 2023                                                               | MeitY (`https://www.meity.gov.in/static/uploads/2024/02/Digital-Personal-Data-Protection-Act-2023.pdf`) | 21        | `4deb23981d3010c8225a2ff6149e7243dc2268455b299e283afebdd7b72a7d15` | 45                | 52      | `completed`       | `[]`                                                                       |
+| `SPDI_RULES_2011` | IT (Reasonable Security Practices and Procedures and Sensitive Personal Data or Information) Rules, 2011 | India Code (`https://indiacode.gov.in/handle/123456789/510187`)                                         | 5         | `de9a36eb53fef3146f73172bd6d0c791f158b20b35e4fbd6a3468d4595abe4a2` | 8                 | 9       | `completed`       | `[]`                                                                       |
+| `DPDP_RULES_2025` | Digital Personal Data Protection Rules, 2025                                                             | MeitY (`https://www.meity.gov.in/static/uploads/2025/11/53450e6e5dc0bfa85ebd78686cadad39.pdf`)          | 41        | `eabc7d05e013144615d78ddc0e8b9c9aac1920e814f4fad38ce6560951f5aa08` | 30                | 39      | `completed`       | `["Skipped 23 Hindi Gazette pages (1-23); parsed English statutory text"]` |
+| **Totals**        | **4 Official Instruments**                                                                               | **100% India Code / MeitY**                                                                             | **111**   | Verified in `data/manifests/source_manifest.json`                  | **209**           | **237** | **All completed** | No silent provision drops                                                  |
+
+---
+
+## 2. Parser Quality & Day 5 Improvement
+
+- **Structural Provenance:** Every stored `Section` retains `document_id`, `provision_type` (`section`, `rule`, `schedule`), `provision_number`, `heading`, `part_name`, `chapter_name`, `hierarchy_path`, `page_start`, `page_end`, `parse_status`, `parse_confidence`, `warnings_json`, and `text_hash`.
+- **No Fabricated Hierarchy or Unverified Commencement:** Custom uploads lacking numbered Indian statutory structure are grouped honestly as page blocks with `parse_status="needs_review"` (`custom_ingestion_service.py`), never disguised with invented section numbers. Furthermore, NIYAM preserves explicit scope discipline (`gemini_service.py SYSTEM_INSTRUCTIONS` + `LegalStatus` table): it does not claim a provision is currently effective without official commencement/notification metadata.
+- **Day 5 Full-Schedule Context Fix (`research_pipeline.py`):** During live `full_answer` testing (`D3-032`), `DPDP_RULES_2025_SCHTHIRD_SCHEDULE` (`3,317` chars) had been split into 3 chunks (`97` char header `C01`, `3,128` char body `C02`, `92` char tail `C03`), causing `C01`+`C03` to consume top-8 ranks without `C02`. `_fused_to_llm_passages` in `backend/app/services/research_pipeline.py` now deduplicates by `section_id` and supplies the complete `Section.full_text` (up to `6,000` chars) to the LLM when present in SQLite, ensuring schedule tables reach generation intact without altering chunk hashes.
+- **HTML & PDF Import Parity:** Sanitized HTML imports (`html_extractor.py`) and custom PDF uploads (`custom_ingestion_service.py`) enter the identical `Document` -> `PageExtraction` -> `Section` -> `Chunk` -> `FTS5` -> `ChromaDB` pipeline.

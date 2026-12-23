@@ -1,0 +1,361 @@
+{
+  "run_id": "eval_20261222T141133Z_f0f27e0e",
+  "dataset_id": "niyam_day3_legal_evaluation",
+  "dataset_version": "1.0",
+  "dataset_sha256": "a8ebab655ce3db2e098942a5b8df42a2030ccfdce23ff1c84beadd0e2658c2e6",
+  "corpus_hash": "00df706b2d09eec3a690faef036ba81ead48dc6ded4afbefca38e8894efa4998",
+  "app_commit_sha": "c43c9a0",
+  "started_at": "2026-12-22T14:11:33.797367+00:00",
+  "completed_at": "2026-12-22T14:11:56.748580+00:00",
+  "mode": "selected_cases",
+  "run_llm": true,
+  "status": "failed",
+  "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+  "provider": "gemini",
+  "model_name": "gemini-2.5-flash",
+  "gemini_model": "gemini-2.5-flash",
+  "triggered_by_user_id": null,
+  "retrieval_config": {
+    "rrf_k": 60,
+    "rrf_exact_weight": 3.0,
+    "rrf_lexical_weight": 1.0,
+    "rrf_semantic_weight": 1.0,
+    "max_retrieval_results": 8,
+    "min_semantic_similarity_threshold": 0.28,
+    "min_top_lexical_score": 0.3,
+    "enable_semantic": true
+  },
+  "total_cases": 1,
+  "passed_cases": 0,
+  "failed_cases": 0,
+  "skipped_cases": 0,
+  "error_cases": 1,
+  "aggregate_metrics": {
+    "metric_schema_version": "day4_v1",
+    "total_cases": 1,
+    "executed_cases": 0,
+    "error_cases": 1,
+    "skipped_cases": 0,
+    "expected_answerable_cases": 0,
+    "expected_refusal_cases": 0,
+    "primary_recall_at_5": 0.0,
+    "primary_recall_at_8": 0.0,
+    "primary_hit_rate_at_8": 0.0,
+    "full_primary_recall_rate_at_8": 0.0,
+    "mrr": 0.0,
+    "ndcg_at_5": 0.0,
+    "exact_identifier_success_rate": 0.0,
+    "answerability_accuracy": 0.0,
+    "correct_refusal_count": 0,
+    "false_refusal_count": 0,
+    "false_answer_count": 0,
+    "correct_refusal_rate": 0.0,
+    "false_refusal_rate": 0.0,
+    "false_answer_rate": 0.0,
+    "refusal_reason_accuracy": 0.0,
+    "closest_section_recall": null,
+    "citation_existence_rate": null,
+    "citation_relevance_precision": null,
+    "citation_primary_recall": null,
+    "overall_citation_accuracy": null,
+    "meets_cehpoint_80_target": null,
+    "valid_citation_count": 0,
+    "valid_relevant_citation_count": 0,
+    "invalid_citation_count": 0,
+    "total_claim_count": 0,
+    "unsupported_claim_count": 0,
+    "unsupported_claim_rate": null
+  },
+  "warnings": [
+    "1 case(s) encountered execution errors (e.g. LLM quota/unavailability) and are excluded from legal pass counts."
+  ],
+  "cases": [
+    {
+      "case_id": "D3-001",
+      "category": "exact_identifier",
+      "difficulty": "easy",
+      "question": "What compensation liability applies under Section 43A of the IT Act, 2000 when a body corporate fails to protect sensitive personal data?",
+      "expected_answerable": true,
+      "actual_answerable": null,
+      "expected_refusal_reason": null,
+      "actual_refusal_reason": "generation_error",
+      "expected_primary_section_ids": [
+        "IT_ACT_2000_S43A"
+      ],
+      "accepted_secondary_section_ids": [],
+      "expected_closest_section_ids": [],
+      "retrieved_evidence": [
+        {
+          "section_id": "IT_ACT_2000_S43A",
+          "chunk_id": "IT_ACT_2000_S43A_C01",
+          "document_id": "IT_ACT_2000",
+          "provision_number": "43A",
+          "heading": "Compensation for failure to protect data",
+          "page_start": 21,
+          "page_end": 22,
+          "rrf_score": 0.071311,
+          "fused_rank": 1,
+          "contributing_channels": [
+            "exact_identifier",
+            "fts5",
+            "document_hint"
+          ],
+          "channel_ranks": {
+            "exact_identifier": 1,
+            "lexical": 1,
+            "document_hint": 1
+          }
+        },
+        {
+          "section_id": "SPDI_RULES_2011_R2",
+          "chunk_id": "SPDI_RULES_2011_R2_C01",
+          "document_id": "SPDI_RULES_2011",
+          "provision_number": "2",
+          "heading": "Definitions",
+          "page_start": 1,
+          "page_end": 2,
+          "rrf_score": 0.021774,
+          "fused_rank": 2,
+          "contributing_channels": [
+            "fts5",
+            "document_hint"
+          ],
+          "channel_ranks": {
+            "lexical": 2,
+            "document_hint": 2
+          }
+        },
+        {
+          "section_id": "SPDI_RULES_2011_R5",
+          "chunk_id": "SPDI_RULES_2011_R5_C01",
+          "document_id": "SPDI_RULES_2011",
+          "provision_number": "5",
+          "heading": "Collection of information",
+          "page_start": 3,
+          "page_end": 4,
+          "rrf_score": 0.021429,
+          "fused_rank": 3,
+          "contributing_channels": [
+            "fts5",
+            "document_hint"
+          ],
+          "channel_ranks": {
+            "lexical": 3,
+            "document_hint": 3
+          }
+        },
+        {
+          "section_id": "SPDI_RULES_2011_R4",
+          "chunk_id": "SPDI_RULES_2011_R4_C01",
+          "document_id": "SPDI_RULES_2011",
+          "provision_number": "4",
+          "heading": "Body corporate to provide policy for privacy and disclosure of information",
+          "page_start": 2,
+          "page_end": 3,
+          "rrf_score": 0.021094,
+          "fused_rank": 4,
+          "contributing_channels": [
+            "fts5",
+            "document_hint"
+          ],
+          "channel_ranks": {
+            "lexical": 4,
+            "document_hint": 4
+          }
+        },
+        {
+          "section_id": "SPDI_RULES_2011_R6",
+          "chunk_id": "SPDI_RULES_2011_R6_C01",
+          "document_id": "SPDI_RULES_2011",
+          "provision_number": "6",
+          "heading": "Disclosure of information",
+          "page_start": 4,
+          "page_end": 5,
+          "rrf_score": 0.020769,
+          "fused_rank": 5,
+          "contributing_channels": [
+            "fts5",
+            "document_hint"
+          ],
+          "channel_ranks": {
+            "lexical": 5,
+            "document_hint": 5
+          }
+        },
+        {
+          "section_id": "SPDI_RULES_2011_R7",
+          "chunk_id": "SPDI_RULES_2011_R7_C01",
+          "document_id": "SPDI_RULES_2011",
+          "provision_number": "7",
+          "heading": "Transfer of information",
+          "page_start": 5,
+          "page_end": 5,
+          "rrf_score": 0.020455,
+          "fused_rank": 6,
+          "contributing_channels": [
+            "fts5",
+            "document_hint"
+          ],
+          "channel_ranks": {
+            "lexical": 6,
+            "document_hint": 6
+          }
+        },
+        {
+          "section_id": "SPDI_RULES_2011_R3",
+          "chunk_id": "SPDI_RULES_2011_R3_C01",
+          "document_id": "SPDI_RULES_2011",
+          "provision_number": "3",
+          "heading": "Sensitive personal data or information",
+          "page_start": 2,
+          "page_end": 2,
+          "rrf_score": 0.020149,
+          "fused_rank": 7,
+          "contributing_channels": [
+            "fts5",
+            "document_hint"
+          ],
+          "channel_ranks": {
+            "lexical": 7,
+            "document_hint": 7
+          }
+        },
+        {
+          "section_id": "IT_ACT_2000_S45",
+          "chunk_id": "IT_ACT_2000_S45_C01",
+          "document_id": "IT_ACT_2000",
+          "provision_number": "45",
+          "heading": "Residuary penalty",
+          "page_start": 22,
+          "page_end": 22,
+          "rrf_score": 0.019853,
+          "fused_rank": 8,
+          "contributing_channels": [
+            "fts5",
+            "document_hint"
+          ],
+          "channel_ranks": {
+            "lexical": 8,
+            "document_hint": 8
+          }
+        }
+      ],
+      "retrieval_diagnostics": {
+        "query_id": "445c8091-8892-42c1-99d4-1066950ab7e8",
+        "recognized_identifiers": [
+          "43A"
+        ],
+        "ambiguous_identifier": false,
+        "document_filter": null,
+        "methods_used": [
+          "exact_identifier",
+          "fts5",
+          "rrf"
+        ],
+        "fusion_method": "reciprocal_rank_fusion",
+        "rrf_k": 60,
+        "exact_result_count": 1,
+        "lexical_result_count": 20,
+        "semantic_result_count": 0,
+        "candidate_count": 20,
+        "fused_result_count": 20,
+        "evidence_count": 8,
+        "final_evidence_count": 8,
+        "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+        "index_status": "available",
+        "vector_index_status": "available",
+        "degraded_mode": false,
+        "degraded_reasons": [],
+        "timings_ms": {
+          "exact_search": 44.32,
+          "lexical_search": 15.81,
+          "query_embedding": 26.36,
+          "semantic_search": 13.02,
+          "fusion": 0.82,
+          "total_retrieval": 120.34
+        }
+      },
+      "retrieval_metrics": {
+        "primary_recall_at_5": 1.0,
+        "primary_recall_at_8": 1.0,
+        "primary_hit_at_5": true,
+        "primary_hit_at_8": true,
+        "all_primary_retrieved_at_8": true,
+        "mrr": 1.0,
+        "ndcg_at_5": 1.0,
+        "primary_provisions_retrieved": [
+          "IT_ACT_2000_S43A"
+        ],
+        "primary_provisions_missed": [],
+        "secondary_provisions_retrieved": []
+      },
+      "actual_answer": "LLM answer generation failed. Retrieved statutory evidence remains inspectable.",
+      "verified_citations": [],
+      "rejected_citations": [],
+      "claims": [],
+      "closest_sections": [
+        {
+          "section_id": "IT_ACT_2000_S43A",
+          "document_id": "IT_ACT_2000",
+          "document_title": "Information Technology Act, 2000",
+          "provision_type": "section",
+          "provision_number": "43A",
+          "heading": "Compensation for failure to protect data",
+          "page_start": 21,
+          "page_end": 22,
+          "match_channels": [
+            "exact_identifier",
+            "fts5",
+            "document_hint"
+          ],
+          "suggestion_only": true,
+          "official_url": "https://indiacode.gov.in/handle/123456789/496511",
+          "reason": "matched statutory identifier; keyword/FTS5 overlap"
+        },
+        {
+          "section_id": "SPDI_RULES_2011_R2",
+          "document_id": "SPDI_RULES_2011",
+          "document_title": "Information Technology (Reasonable Security Practices and Procedures and Sensitive Personal Data or Information) Rules, 2011",
+          "provision_type": "rule",
+          "provision_number": "2",
+          "heading": "Definitions",
+          "page_start": 1,
+          "page_end": 2,
+          "match_channels": [
+            "fts5",
+            "document_hint"
+          ],
+          "suggestion_only": true,
+          "official_url": "https://indiacode.gov.in/handle/123456789/510187",
+          "reason": "keyword/FTS5 overlap"
+        },
+        {
+          "section_id": "SPDI_RULES_2011_R5",
+          "document_id": "SPDI_RULES_2011",
+          "document_title": "Information Technology (Reasonable Security Practices and Procedures and Sensitive Personal Data or Information) Rules, 2011",
+          "provision_type": "rule",
+          "provision_number": "5",
+          "heading": "Collection of information",
+          "page_start": 3,
+          "page_end": 4,
+          "match_channels": [
+            "fts5",
+            "document_hint"
+          ],
+          "suggestion_only": true,
+          "official_url": "https://indiacode.gov.in/handle/123456789/510187",
+          "reason": "keyword/FTS5 overlap"
+        }
+      ],
+      "citation_metrics": null,
+      "manual_review": {
+        "status": "execution_error",
+        "notes": ""
+      },
+      "execution_status": "error",
+      "outcome": "error",
+      "error": "Unexpected Gemini SDK failure for model 'gemini-2.5-flash': [Errno 11001] getaddrinfo failed",
+      "elapsed_ms": 504.44
+    }
+  ]
+}
