@@ -1,4 +1,4 @@
-# NIYAM — Cited Legal Research Assistant for Indian IT & Data Protection Law (`v1.0.1`)
+# NIYAM — Cited Legal Research Assistant for Indian IT & Data Protection Law (`v1.0.2`)
 
 **NIYAM** is a local-first, role-isolated AI statutory legal research workstation for law-firm associates working on Indian Information Technology and Data Protection law. Every research response retrieves statutory provisions using hybrid search (exact statutory identifier detection + SQLite FTS5 + local ChromaDB dense vector search fused via Reciprocal Rank Fusion), generates evidence-grounded answers using a configurable LLM provider (Google Gemini default or OpenAI-compatible APIs), and verifies every cited section against SQLite before persistence or display.
 
@@ -21,7 +21,13 @@ The source-only ZIP does **not** bundle PDF files; `install.ps1` downloads and v
 | `SPDI_RULES_2011` | IT (Reasonable Security Practices and Procedures and Sensitive Personal Data or Information) Rules, 2011 | Rules | G.S.R. 313(E), dated 11 April 2011 (under S. 43A, IT Act, 2000) | `data/raw/SPDI_RULES_2011.pdf` |
 | `DPDP_RULES_2025` | Digital Personal Data Protection Rules, 2025 | Rules | G.S.R. 846(E), dated 13 November 2025 (English pages parsed; Hindi pages skipped with warning) | `data/raw/DPDP_RULES_2025.pdf` |
 
-> **Scope & Currency Note:** NIYAM does **not** guess commencement dates or claim full current legal validity. Placeholder metadata exists for DPDP Act commencement notifications and IT Act amending enactments (`metadata_only_unverified`). Additional instruments such as the **IT (Intermediary Guidelines and Digital Media Ethics Code) Rules, 2021** and post-June 2025 amendments/corrigenda are **not yet indexed** in the preloaded corpus. Reviewers can upload additional PDF/HTML documents privately via `/ingestion`.
+> **Scope & Currency Note:** NIYAM does **not** guess commencement dates or claim complete coverage of Indian law. `GET /api/sections/{section_id}` exposes stored verified `LegalStatus` rows when present, or `status: "unverified"` otherwise. Supporting official references tracked as `metadata_only_unverified` (not yet downloaded, SHA-256-verified, or indexed into the searchable corpus):
+> - **DPDP Act, 2023 Phased Commencement Notification** (`G.S.R. 843(E)`, 13 Nov 2025 — Phase 1: 13 Nov 2025; Phase 2: 13 Nov 2026; Phase 3: 13 May 2027)
+> - **Corrigendum to DPDP Rules, 2025** (`G.S.R. 892(E)`, Dec 2025)
+> - **IT (Intermediary Guidelines and Digital Media Ethics Code) Rules, 2021** (consolidated Feb 2026 update), **Amendment Rules `G.S.R. 120(E)`** (10 Feb 2026), and **Corrigendum `G.S.R. 148(E)`** (26 Feb 2026)
+> - **IT Act, 2000 post-June 2025 amendments/corrigenda** (registered compilation header states *As on the 27th June, 2025*)
+>
+> Reviewers can upload additional PDF/HTML documents privately via `/ingestion`.
 
 ---
 
@@ -35,18 +41,19 @@ The source-only ZIP does **not** bundle PDF files; `install.ps1` downloads and v
 
 ### Measured Installed Disk Usage (Development Reference)
 
-Measured directly on the tested Windows workstation (`1.63 GB` total — well below CEHPOINT's 6 GB review limit):
+Measured directly on the tested Windows workstation (**`1,664.66 MiB` = `1.626 GiB` binary / `1.746 GB` decimal** — over `4.25 GB` below CEHPOINT's 6 GB review limit):
 
-| Component | Measured Size | Notes |
-| :--- | ---: | :--- |
-| `.venv/` (Python packages incl. PyTorch, ChromaDB, sentence-transformers, FastAPI) | `1,290.98 MB` | Re-created by `install.ps1` |
-| `node_modules/` | `272.70 MB` | Installed via `npm ci` |
-| Hugging Face cache (`all-MiniLM-L6-v2`) | `87.38 MB` | Downloaded at runtime |
-| `storage/` (SQLite DB + ChromaDB index + logs) | `6.79 MB` | Created at runtime |
-| `data/raw/` (4 official statutory PDFs) | `3.51 MB` | Downloaded & validated at runtime |
-| `.output/` (production Vite/Nitro build, if built) | `3.25 MB` | Generated only by `npm run build` |
-| `storage/evaluation/` (40-question dataset) | `~0.03 MB` | `29,528` bytes downloaded & SHA-256 verified |
-| **Total measured footprint** | **`~1.66 GB`** | **Leaves >4.3 GB margin under 6 GB** |
+| Component | MiB (`1024² B`) | Decimal GB (`10⁹ B`) | Files |
+| :--- | ---: | ---: | ---: |
+| `.venv/` (PyTorch, ChromaDB, sentence-transformers, FastAPI, etc.) | `1,290.98 MiB` | `1.3537 GB` | `50,043` |
+| `node_modules/` (installed via `npm ci`) | `272.70 MiB` | `0.2860 GB` | `32,584` |
+| Hugging Face cache (`sentence-transformers/all-MiniLM-L6-v2`) | `87.38 MiB` | `0.0916 GB` | `21` |
+| `storage/` (SQLite DB + ChromaDB + runtime eval dataset + logs) | `6.83 MiB` | `0.0072 GB` | `13` |
+| `data/raw/` (4 official statutory PDFs) | `3.51 MiB` | `0.0037 GB` | `4` |
+| `.output/` (optional production Vite/Nitro build) | `3.25 MiB` | `0.0034 GB` | `130` |
+| **Total measured footprint** | **`1,664.66 MiB`** | **`1.746 GB`** | **`82,795`** |
+
+*(Binary equivalent: **`1.626 GiB`**, where 1 GiB = 1,024 MiB. Exact figures vary slightly across OS/wheel caches.)*
 
 ---
 
@@ -69,10 +76,10 @@ Measured directly on the tested Windows workstation (`1.63 GB` total — well be
 
    **What `install.ps1` does:**
    - Validates PowerShell 5.1+, Python 3.10+, Node `^20.19.0 || >=22.12.0`, npm, required project files, and free disk space.
-   - Creates/reuses `.venv` and installs `backend\requirements.txt` (exact tested versions recorded in `backend\constraints.tested-py310.txt`).
+   - Creates/reuses `.venv` and installs `backend\requirements.txt` constrained by `backend\constraints.tested-py310.txt` (`131` resolved packages) on Python `3.10`.
    - Runs `npm ci` from `package-lock.json` when `node_modules` is absent.
    - Creates `.env` from `.env.example` **only if missing** (never overwrites an existing `.env`).
-   - Runs `scripts\bootstrap_install.py` to:
+   - Runs `scripts\bootstrap_install.py` (strict mode: exits nonzero if any mandatory resource fails or is degraded; missing optional `GEMINI_API_KEY` emits a warning only) to:
      - Download and validate the 4 official PDFs into `data\raw\` (HTTPS/official-host allowlist, PDF signature, SHA-256).
      - Apply forward-only SQLite migrations (`0001`..`0008`) to `storage\niyam.db`.
      - Parse & ingest the 4 statutory documents and synchronize SQLite FTS5 (`sections_fts`, `chunks_fts`).
@@ -105,10 +112,10 @@ Measured directly on the tested Windows workstation (`1.63 GB` total — well be
 5. Start both services:
 
    ```powershell
-   .\start.ps1
+   powershell -NoProfile -ExecutionPolicy Bypass -File .\start.ps1
    ```
 
-   `start.ps1` checks for port conflicts (`8000` / `3000`), starts FastAPI (`127.0.0.1:8000`) and TanStack Start (`localhost:3000`), polls both for readiness, and writes logs to `storage\backend.*.log` and `storage\frontend.*.log`.
+   `start.ps1` verifies `.venv`, `node_modules`, and port availability (`8000` / `3000`), starts FastAPI (`127.0.0.1:8000`) and TanStack Start (`localhost:3000`), polls both for readiness (exiting nonzero and cleaning up only its own child processes if either fails), and writes logs to `storage\backend.*.log` and `storage\frontend.*.log`.
 
 6. Open **`http://localhost:3000`** in your browser. *(Always use `http://localhost:3000` — not `127.0.0.1:3000` or a LAN IP — so HTTP-only cookies and loopback CORS match.)*
 
@@ -117,7 +124,7 @@ Measured directly on the tested Windows workstation (`1.63 GB` total — well be
 8. Stop both services cleanly when finished:
 
    ```powershell
-   .\stop.ps1
+   powershell -NoProfile -ExecutionPolicy Bypass -File .\stop.ps1
    ```
 
 ### Alternative Manual Launch (Two Terminals)
@@ -236,6 +243,9 @@ The validated 40-question evaluation dataset (`day3_legal_evaluation_40.json`, 6
 
 - **`retrieval_only`** measures `Primary Recall@5`, `Primary Recall@8`, `MRR`, `nDCG@5`, and refusal accuracy. Citation existence/accuracy is reported as **`null` / `N/A`** because no LLM answer was generated.
 - **`full_answer`** invokes the configured LLM on non-refused cases, verifies every citation against SQLite and retrieved evidence, evaluates relevance against expected primary/secondary provisions, and computes `overall_citation_accuracy` against the **`>= 80%`** target.
+- **Recorded evaluation benchmarks:**
+  - **Current `retrieval_only` run (`eval_20261224T160936Z_67b4afae`, commit `f52aa37`, SHA-256 `5dee35f1a66e`):** `40/40` passed, `Primary Recall@5 = 0.9531`, `Primary Recall@8 = 1.0`, `MRR = 0.8604`, `nDCG@5 = 0.8626`, `Correct Refusal Rate = 1.0` (`8/8`), `Citation Accuracy = null / N/A`.
+  - **Historical `full_answer` run (`eval_20261222T144719Z_a54c3cd9`, `gemini-2.5-flash`):** `40/40` passed (`0` errors), `Citation Existence = 1.0` (`47/47`), `Overall Citation Accuracy = 89.36%` (exceeds `>= 80%` target). *(Historical reference only; run a fresh `full_answer` evaluation with your own API key to reproduce.)*
 - If the runtime dataset is missing or corrupted, `GET /api/evaluation/dataset` returns `404` / `422` with the exact recovery command, and `/evaluation` displays an unavailable banner instead of pretending 40 cases are loaded.
 
 ---

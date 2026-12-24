@@ -42,6 +42,17 @@ DATASET_RECOVERY_HINT = (
 )
 
 
+def resolve_eval_fixture_path(
+    fixture_path: Path | None = None,
+    settings: Settings | None = None,
+) -> Path:
+    """Single central resolver for the evaluation dataset path across API, runner, and CLI."""
+    if fixture_path is not None:
+        return Path(fixture_path)
+    cfg = settings or get_settings()
+    return Path(cfg.eval_fixture_path)
+
+
 def _get_git_commit_sha() -> str | None:
     try:
         out = subprocess.check_output(
@@ -56,8 +67,12 @@ def _get_git_commit_sha() -> str | None:
         return None
 
 
-def load_evaluation_fixture(fixture_path: Path | None = None) -> tuple[dict[str, Any], str]:
-    target = Path(fixture_path) if fixture_path is not None else get_settings().eval_fixture_path
+def load_evaluation_fixture(
+    fixture_path: Path | None = None,
+    *,
+    settings: Settings | None = None,
+) -> tuple[dict[str, Any], str]:
+    target = resolve_eval_fixture_path(fixture_path, settings=settings)
     if not target.is_file():
         raise FileNotFoundError(
             f"Evaluation dataset not found at '{target}'. {DATASET_RECOVERY_HINT}"
@@ -381,8 +396,8 @@ def run_evaluation_suite(
         raise ValueError(f"Unsupported evaluation mode '{mode}'. Choose from {sorted(VALID_EVALUATION_MODES)}.")
 
     cfg = settings or get_settings()
-    resolved_fixture = fixture_path if fixture_path is not None else cfg.eval_fixture_path
-    payload, dataset_sha = load_evaluation_fixture(resolved_fixture)
+    resolved_fixture = resolve_eval_fixture_path(fixture_path, settings=cfg)
+    payload, dataset_sha = load_evaluation_fixture(resolved_fixture, settings=cfg)
     all_cases: list[dict[str, Any]] = list(payload["cases"])
     case_by_id = {str(c["id"]): c for c in all_cases}
 

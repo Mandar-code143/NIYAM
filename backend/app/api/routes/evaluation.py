@@ -16,9 +16,12 @@ from app.database.schemas import (
 from app.services.evaluation.evaluation_runner import evaluation_coordinator
 from app.services.evaluation.evaluation_store import EvaluationStore, compare_evaluation_runs
 from app.services.evaluation.evaluator import (
-    DEFAULT_EVAL_FIXTURE,
     load_evaluation_fixture,
+    resolve_eval_fixture_path,
 )
+
+# Optional monkeypatch hook for isolated tests; production resolves get_settings().eval_fixture_path.
+DEFAULT_EVAL_FIXTURE = None
 
 router = APIRouter(prefix="/evaluation", tags=["evaluation"])
 
@@ -26,7 +29,8 @@ router = APIRouter(prefix="/evaluation", tags=["evaluation"])
 @router.get("/dataset")
 def get_evaluation_dataset(_user: User = Depends(get_current_user)) -> dict[str, object]:
     try:
-        payload, dataset_sha = load_evaluation_fixture(DEFAULT_EVAL_FIXTURE)
+        resolved_path = resolve_eval_fixture_path(DEFAULT_EVAL_FIXTURE)
+        payload, dataset_sha = load_evaluation_fixture(resolved_path)
     except FileNotFoundError as exc:
         raise HTTPException(
             status_code=404,
@@ -83,6 +87,7 @@ def start_evaluation_run(
             case_ids=req.case_ids,
             include_llm=req.include_llm,
             enable_semantic=req.enable_semantic,
+            fixture_path=resolve_eval_fixture_path(DEFAULT_EVAL_FIXTURE),
             triggered_by_user_id=current_user.id,
         )
     except RuntimeError as exc:

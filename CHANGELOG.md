@@ -2,6 +2,32 @@
 
 All notable changes to **NIYAM — Cited Statutory Legal Research Assistant** are documented in this file.
 
+## [1.0.2] — 2026-12-24
+
+### Added
+
+- **Full Resolved Python 3.10 Dependency Constraints (`backend/constraints.tested-py310.txt`):**
+  - Captured all `131` resolved direct and transitive Python package versions from the tested Python `3.10.11` virtual environment (`pip freeze --local`), and enforced `-c backend\constraints.tested-py310.txt` automatically inside `install.ps1` on Python 3.10.
+- **Official Supporting Legal-Source Metadata (`source_registry.py`) & `LegalStatus` API Exposure:**
+  - Updated `SUPPORTING_SOURCES` with verified MeitY references discovered on 2026-12-24: `DPDP_COMMENCEMENT_GSR_843E` (13 Nov 2025 phased commencement), `DPDP_RULES_CORRIGENDUM_GSR_892E` (Dec 2025), `IT_INTERMEDIARY_RULES_2021_CONSOLIDATED_2026`, `IT_INTERMEDIARY_AMENDMENT_GSR_120E_2026` (10 Feb 2026), `IT_INTERMEDIARY_CORRIGENDUM_GSR_148E_2026` (26 Feb 2026), and `IT_ACT_AMENDMENTS_PENDING_VERIFICATION` — all honestly tagged `metadata_only_unverified` until PDF bytes/SHA-256 are downloaded and parser-verified.
+  - Wired the existing `LegalStatus` SQLite model into `GET /api/sections/{section_id}` (`SectionDetail.legal_status`), returning stored verified status (`in_force`, `not_yet_in_force`, etc.) or honest `status: "unverified"` when absent.
+- **Final Audit Regression Tests (`backend/tests/test_release_audit_regressions.py`):**
+  - Covers unified `EVAL_FIXTURE_PATH` resolution (including paths with spaces), `LegalStatus` API states, honest supporting-source metadata flags, strict bootstrap CLI exit codes, lockfile enforcement, `start.ps1`/`stop.ps1` hardening, and README consistency.
+
+### Changed & Fixed
+
+- **Central Evaluation Fixture Resolver (`evaluator.py`, `api/routes/evaluation.py`):**
+  - Added `resolve_eval_fixture_path()` so `GET /api/evaluation/dataset` and `POST /api/evaluation/run` both resolve the exact same configured `EVAL_FIXTURE_PATH` (eliminating drift when customized).
+- **Strict Bootstrap Exit Codes (`scripts/bootstrap_install.py`, `install.ps1`):**
+  - Default bootstrap runs now exit **`1`** whenever status is `degraded` or `failed` (missing mandatory PDFs, DB, FTS5, embedding/ChromaDB, or 40-question evaluation dataset). Only explicit `--allow-degraded` exits `0` for diagnostics. Missing optional `GEMINI_API_KEY` remains a warning without blocking install.
+- **Hardened Startup & Shutdown (`start.ps1`, `stop.ps1`):**
+  - `start.ps1` validates project root, `.venv`, `node_modules`, port conflicts, early child exits, and both backend/frontend readiness, cleaning up only its own child processes and exiting `1` on failure.
+  - `stop.ps1` handles malformed PID files safely and checks process names before terminating so recycled PIDs cannot kill unrelated applications.
+- **Version, Disk-Unit & Documentation Consistency:**
+  - Aligned version to **`1.0.2`** across `config.py`, `schemas.py`, `AuthContext.tsx`, `package_cehpoint_source.py`, `README.md`, and `CHANGELOG.md`.
+  - Fixed README disk-usage units to show exact measured **MiB**, **GiB** (`1,024 MiB`), and decimal **GB** (`1,000,000,000 B`) totals (`1,664.66 MiB` = **`1.63 GiB`** / **`1.75 GB`** decimal).
+  - Required `backend/constraints.tested-py310.txt` and `backend/tests/test_release_audit_regressions.py` in `scripts/package_cehpoint_source.py`.
+
 ## [1.0.1] — 2026-12-24
 
 ### Added

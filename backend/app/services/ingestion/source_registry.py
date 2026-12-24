@@ -109,21 +109,61 @@ SOURCE_BY_ID = {source.document_id: source for source in SOURCES}
 
 SUPPORTING_SOURCES: tuple[SupportingSourceSpec, ...] = (
     SupportingSourceSpec(
-        supporting_id="DPDP_COMMENCEMENT_PENDING_VERIFICATION",
+        supporting_id="DPDP_COMMENCEMENT_GSR_843E",
         related_document_id="DPDP_ACT_2023",
-        title="DPDP Act, 2023 Commencement Notifications",
+        title="DPDP Act, 2023 Phased Commencement Notification (G.S.R. 843(E), 13 Nov 2025)",
         category="commencement_notification",
         official_url="https://www.meity.gov.in/",
         verification_status="metadata_only_unverified",
-        notes="Placeholder for verified Gazette commencement notifications; effective dates are not claimed until verified.",
+        notes=(
+            "Gazette notification listing phased commencement (13 Nov 2025: Board/definitions; "
+            "13 Nov 2026: Consent Managers; 13 May 2027: core obligations). "
+            "PDF bytes and SHA-256 are not yet downloaded or parsed locally; do not treat as indexed corpus text."
+        ),
+    ),
+    SupportingSourceSpec(
+        supporting_id="DPDP_RULES_CORRIGENDUM_GSR_892E",
+        related_document_id="DPDP_RULES_2025",
+        title="Corrigendum to DPDP Rules, 2025 (G.S.R. 892(E), Dec 2025)",
+        category="corrigendum",
+        official_url="https://www.meity.gov.in/content/digital-personal-data-protection-rules-2025",
+        verification_status="metadata_only_unverified",
+        notes="Official MeitY corrigendum indexed ~16 Dec 2025. PDF bytes and SHA-256 not yet downloaded/parsed locally.",
+    ),
+    SupportingSourceSpec(
+        supporting_id="IT_INTERMEDIARY_RULES_2021_CONSOLIDATED_2026",
+        related_document_id="IT_ACT_2000",
+        title="IT (Intermediary Guidelines and Digital Media Ethics Code) Rules, 2021 (updated Feb 2026)",
+        category="related_rules",
+        official_url="https://www.meity.gov.in/static/uploads/2026/02/550681ab908f8afb135b0ad42816a1c9.pdf",
+        verification_status="metadata_only_unverified",
+        notes="Official MeitY consolidated PDF discovered 2026-12-24; not yet downloaded, hashed, or parser-verified locally.",
+    ),
+    SupportingSourceSpec(
+        supporting_id="IT_INTERMEDIARY_AMENDMENT_GSR_120E_2026",
+        related_document_id="IT_ACT_2000",
+        title="IT (Intermediary Guidelines) Amendment Rules, 2026 (G.S.R. 120(E), 10 Feb 2026)",
+        category="amendment",
+        official_url="https://www.meity.gov.in/static/uploads/2026/02/f55fe52418b03f58b0669f6a8bc03b6d.pdf",
+        verification_status="metadata_only_unverified",
+        notes="Official MeitY SGI amendment notification PDF; not yet downloaded, hashed, or parser-verified locally.",
+    ),
+    SupportingSourceSpec(
+        supporting_id="IT_INTERMEDIARY_CORRIGENDUM_GSR_148E_2026",
+        related_document_id="IT_ACT_2000",
+        title="Corrigendum to IT (Intermediary Guidelines) Amendment Rules, 2026 (G.S.R. 148(E), 26 Feb 2026)",
+        category="corrigendum",
+        official_url="https://www.meity.gov.in/",
+        verification_status="metadata_only_unverified",
+        notes="References BNS 2023 / BNSS 2023 textual corrections; PDF bytes and SHA-256 not yet verified locally.",
     ),
     SupportingSourceSpec(
         supporting_id="IT_ACT_AMENDMENTS_PENDING_VERIFICATION",
         related_document_id="IT_ACT_2000",
-        title="IT Act, 2000 Amending Acts and Corrigenda",
+        title="IT Act, 2000 Post-June 2025 Amendments and Corrigenda",
         category="amendment",
         official_url="https://indiacode.gov.in/handle/123456789/496511",
         verification_status="metadata_only_unverified",
-        notes="Placeholder for tracking amending enactments (e.g., 2008 Amendment) and corrigenda.",
+        notes="Registered IT Act PDF compilation header states 'As on the 27th June, 2025'; post-June 2025 status unverified.",
     ),
 )

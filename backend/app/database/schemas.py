@@ -15,7 +15,7 @@ class HealthResponse(BaseModel):
     llm_configured: bool = False
     llm_provider: str = "gemini"
     auth_initialized: bool = False
-    app_version: str = "1.0.1"
+    app_version: str = "1.0.2"
 
 
 class DocumentResponse(BaseModel):
@@ -86,6 +86,14 @@ class LibrarySearchResponse(BaseModel):
     items: list[LibrarySearchItem] = Field(default_factory=list)
 
 
+class LegalStatusSummary(BaseModel):
+    status: str = "unverified"
+    effective_from: str | None = None
+    effective_to: str | None = None
+    notification_source_id: str | None = None
+    verified_at: datetime | None = None
+
+
 class SectionDetail(SectionSummary):
     full_text: str
     warnings: list[str] = Field(default_factory=list)
@@ -94,6 +102,7 @@ class SectionDetail(SectionSummary):
     source_sha256: str | None
     source_version: str | None
     canonical_citation: str | None = None
+    legal_status: LegalStatusSummary | None = None
 
 
 class SectionListResponse(BaseModel):
@@ -392,7 +401,7 @@ class ErrorResponse(BaseModel):
 class AuthStatusResponse(BaseModel):
     setup_required: bool
     demo_mode: bool = False
-    app_version: str = "1.0.1"
+    app_version: str = "1.0.2"
 
 
 class AdminSetupRequest(BaseModel):

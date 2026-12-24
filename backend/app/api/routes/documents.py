@@ -10,9 +10,10 @@ from sqlalchemy.orm import Session, joinedload
 
 from app.api.deps import get_current_user
 from app.database.database import get_db
-from app.database.models import Document, PageExtraction, Section, User
+from app.database.models import Document, LegalStatus, PageExtraction, Section, User
 from app.database.schemas import (
     DocumentResponse,
+    LegalStatusSummary,
     LibrarySearchItem,
     LibrarySearchResponse,
     SectionDetail,
@@ -245,6 +246,23 @@ def get_section_detail(
     except ValueError:
         canonical = None
 
+    ls_row = db.scalar(
+        select(LegalStatus)
+        .where(LegalStatus.provision_id == section.id)
+        .order_by(LegalStatus.verified_at.desc())
+    )
+    legal_status_payload = (
+        LegalStatusSummary(
+            status=ls_row.status,
+            effective_from=ls_row.effective_from.isoformat() if ls_row.effective_from else None,
+            effective_to=ls_row.effective_to.isoformat() if ls_row.effective_to else None,
+            notification_source_id=ls_row.notification_source_id,
+            verified_at=ls_row.verified_at,
+        )
+        if ls_row is not None
+        else LegalStatusSummary(status="unverified")
+    )
+
     return SectionDetail(
         id=section.id,
         document_id=section.document_id,
@@ -266,6 +284,7 @@ def get_section_detail(
         source_sha256=doc.source_sha256,
         source_version=doc.source_version,
         canonical_citation=canonical,
+        legal_status=legal_status_payload,
     )
 
 

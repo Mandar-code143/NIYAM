@@ -410,8 +410,9 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="NIYAM non-destructive corpus, migration, and index bootstrapper.")
     parser.add_argument("--project-root", type=Path, default=DEFAULT_PROJECT_ROOT)
     parser.add_argument("--skip-download", action="store_true", help="Do not attempt network downloads if PDFs are missing.")
-    parser.add_argument("--skip-vector-index", action="store_true", help="Skip ChromaDB/Sentence-Transformers sync.")
-    parser.add_argument("--skip-eval-dataset", action="store_true", help="Skip runtime evaluation dataset download/check.")
+    parser.add_argument("--skip-vector-index", action="store_true", help="Skip ChromaDB/Sentence-Transformers sync (diagnostic only).")
+    parser.add_argument("--skip-eval-dataset", action="store_true", help="Skip runtime evaluation dataset download/check (diagnostic only).")
+    parser.add_argument("--allow-degraded", action="store_true", help="Allow exit code 0 on degraded diagnostic runs.")
     parser.add_argument("--check-only", action="store_true", help="Verify prerequisites and files without writing DB/indexes.")
     parser.add_argument("--json", action="store_true", help="Print JSON summary.")
     args = parser.parse_args()
@@ -428,7 +429,11 @@ def main() -> int:
     else:
         _print_human_summary(report)
 
-    return 1 if report.status == "failed" else 0
+    if report.status == "completed":
+        return 0
+    if report.status == "degraded" and args.allow_degraded:
+        return 0
+    return 1
 
 
 if __name__ == "__main__":

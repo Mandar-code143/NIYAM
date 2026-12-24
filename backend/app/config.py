@@ -14,7 +14,7 @@ DEFAULT_DB_PATH = PROJECT_ROOT / "storage" / "niyam.db"
 DEFAULT_CHROMA_DIR = PROJECT_ROOT / "storage" / "chroma"
 DEFAULT_UPLOAD_DIR = PROJECT_ROOT / "data" / "uploads"
 DEFAULT_EVAL_FIXTURE_PATH = PROJECT_ROOT / "storage" / "evaluation" / "day3_legal_evaluation_40.json"
-APP_VERSION = "1.0.1"
+APP_VERSION = "1.0.2"
 DEFAULT_CORS_ORIGINS = (
     "http://localhost:3000,"
     "http://127.0.0.1:3000,"

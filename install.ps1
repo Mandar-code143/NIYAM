@@ -34,6 +34,7 @@ if ($env:OS -ne "Windows_NT") {
 
 $RequiredFiles = @(
     "backend\requirements.txt",
+    "backend\constraints.tested-py310.txt",
     "package.json",
     "package-lock.json",
     ".env.example",
@@ -68,6 +69,9 @@ if ([int]$PyParts[0] -lt 3 -or ([int]$PyParts[0] -eq 3 -and [int]$PyParts[1] -lt
     throw "Python $PyVerRaw detected; NIYAM requires Python 3.10 or newer."
 }
 Write-Host "[OK] Python $PyVerRaw"
+if (-not ($PyParts[0] -eq "3" -and $PyParts[1] -eq "10")) {
+    Write-Warning "Verified lockfile backend\constraints.tested-py310.txt targets Python 3.10.11; Python $PyVerRaw will install bounded ranges from backend\requirements.txt."
+}
 
 $NodeCmd = Get-Command node -ErrorAction SilentlyContinue
 $NpmCmd = Get-Command npm -ErrorAction SilentlyContinue
@@ -147,7 +151,12 @@ if (-not $CheckOnly) {
     if (-not $hasDeps -or $ForceInstallPython) {
         Write-Host "[SETUP] Installing Python dependencies from backend\requirements.txt..."
         Invoke-NativeChecked { & $TargetPython -m pip install --upgrade pip } "pip upgrade failed."
-        Invoke-NativeChecked { & $TargetPython -m pip install -r backend\requirements.txt } "pip install -r backend\requirements.txt failed."
+        if ($PyParts[0] -eq "3" -and $PyParts[1] -eq "10" -and (Test-Path "backend\constraints.tested-py310.txt")) {
+            Write-Host "[SETUP] Applying verified Python 3.10 constraints (backend\constraints.tested-py310.txt)..."
+            Invoke-NativeChecked { & $TargetPython -m pip install -r backend\requirements.txt -c backend\constraints.tested-py310.txt } "pip install with constraints failed."
+        } else {
+            Invoke-NativeChecked { & $TargetPython -m pip install -r backend\requirements.txt } "pip install -r backend\requirements.txt failed."
+        }
         if (-not (Test-PythonPackages $TargetPython)) {
             throw "Python package verification failed after pip install."
         }
@@ -171,7 +180,7 @@ if (-not $CheckOnly -and -not $SkipNpmCi) {
     }
 }
 
-# Stages D-I: Python bootstrapper (.env preservation, PDF check, DB migration, corpus ingest, FTS5/Chroma sync)
+# Stages D-I: Python bootstrapper (.env preservation, PDF check, DB migration, corpus ingest, FTS5/Chroma sync, eval dataset)
 $PyArgs = @("scripts\bootstrap_install.py")
 if ($CheckOnly) { $PyArgs += "--check-only" }
 if ($SkipDownload) { $PyArgs += "--skip-download" }
@@ -183,7 +192,8 @@ $ErrorActionPreference = "Continue"
 $BootstrapExit = $LASTEXITCODE
 $ErrorActionPreference = $prevErr
 if ($BootstrapExit -ne 0) {
-    throw "NIYAM bootstrap failed with exit code $BootstrapExit. Check the errors printed above."
+    Write-Error "NIYAM bootstrap failed or is incomplete (exit code $BootstrapExit). Check errors/warnings above."
+    exit $BootstrapExit
 }
 
 Write-Host "`nRecommended Launch Commands:" -ForegroundColor Cyan

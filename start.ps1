@@ -1,6 +1,7 @@
 <#
 .SYNOPSIS
     Starts NIYAM FastAPI backend (127.0.0.1:8000) and TanStack Start frontend (localhost:3000).
+    Verifies both services become ready; cleans up only its own child processes and exits nonzero on failure.
 #>
 [CmdletBinding()]
 param(
@@ -13,10 +14,17 @@ $ErrorActionPreference = "Stop"
 $ProjectRoot = Split-Path -Parent $MyInvocation.MyCommand.Path
 Set-Location $ProjectRoot
 
+if (-not (Test-Path (Join-Path $ProjectRoot "backend\app\main.py")) -or -not (Test-Path (Join-Path $ProjectRoot "package.json"))) {
+    throw "Run start.ps1 from the NIYAM repository root."
+}
+
 $VenvPython = Join-Path $ProjectRoot ".venv\Scripts\python.exe"
 $PythonExe = if (Test-Path $VenvPython) { $VenvPython } else { (Get-Command python -ErrorAction Stop).Source }
 $NpmCmd = (Get-Command npm.cmd -ErrorAction SilentlyContinue)
 if (-not $NpmCmd) { $NpmCmd = Get-Command npm -ErrorAction Stop }
+if (-not (Test-Path (Join-Path $ProjectRoot "node_modules"))) {
+    throw "node_modules is missing. Run install.ps1 before starting NIYAM."
+}
 
 if (-not (Test-Path "storage")) {
     New-Item -ItemType Directory -Path "storage" -Force | Out-Null
@@ -27,8 +35,6 @@ $BackendErrLog = Join-Path $ProjectRoot "storage\backend.stderr.log"
 $FrontendOutLog = Join-Path $ProjectRoot "storage\frontend.stdout.log"
 $FrontendErrLog = Join-Path $ProjectRoot "storage\frontend.stderr.log"
 
-Write-Host "`nStarting NIYAM Local Workstation..." -ForegroundColor Cyan
-
 function Test-PortInUse([int]$Port) {
     try {
         $conn = Get-NetTCPConnection -LocalPort $Port -State Listen -ErrorAction SilentlyContinue
@@ -38,6 +44,20 @@ function Test-PortInUse([int]$Port) {
     }
 }
 
+function Stop-OwnedProcess($Proc) {
+    if ($null -ne $Proc) {
+        try {
+            if (-not $Proc.HasExited) {
+                & taskkill /PID $Proc.Id /T /F 2>$null | Out-Null
+            }
+        } catch {
+            # Ignore already-exited race
+        }
+    }
+}
+
+Write-Host "`nStarting NIYAM Local Workstation..." -ForegroundColor Cyan
+
 if (Test-Path $PidFile) {
     Write-Warning "Existing PID record found at $PidFile. Run .\stop.ps1 first if NIYAM is already running."
 }
@@ -45,78 +65,90 @@ if ((Test-PortInUse $BackendPort) -or (Test-PortInUse $FrontendPort)) {
     throw "Port $BackendPort or $FrontendPort is already in use. Stop the existing process or run .\stop.ps1 before launching NIYAM."
 }
 
-$BackendProc = Start-Process -FilePath $PythonExe `
-    -ArgumentList "-m", "uvicorn", "app.main:app", "--app-dir", "backend", "--host", "127.0.0.1", "--port", "$BackendPort" `
-    -WorkingDirectory $ProjectRoot `
-    -RedirectStandardOutput $BackendOutLog `
-    -RedirectStandardError $BackendErrLog `
-    -PassThru
+$BackendProc = $null
+$FrontendProc = $null
 
 try {
+    $BackendProc = Start-Process -FilePath $PythonExe `
+        -ArgumentList "-m", "uvicorn", "app.main:app", "--app-dir", "backend", "--host", "127.0.0.1", "--port", "$BackendPort" `
+        -WorkingDirectory $ProjectRoot `
+        -RedirectStandardOutput $BackendOutLog `
+        -RedirectStandardError $BackendErrLog `
+        -PassThru
+
     $FrontendProc = Start-Process -FilePath $NpmCmd.Source `
         -ArgumentList "run", "dev", "--", "--port", "$FrontendPort" `
         -WorkingDirectory $ProjectRoot `
         -RedirectStandardOutput $FrontendOutLog `
         -RedirectStandardError $FrontendErrLog `
         -PassThru
+
+    $PidPayload = @{
+        started_at    = (Get-Date).ToUniversalTime().ToString("o")
+        backend_pid   = $BackendProc.Id
+        frontend_pid  = $FrontendProc.Id
+        backend_port  = $BackendPort
+        frontend_port = $FrontendPort
+    } | ConvertTo-Json
+    Set-Content -Path $PidFile -Value $PidPayload -Encoding UTF8
+
+    # Wait for backend health readiness (max 30s)
+    $HealthUrl = "http://127.0.0.1:$BackendPort/api/health"
+    $BackendReady = $false
+    for ($i = 0; $i -lt 30; $i++) {
+        if ($BackendProc.HasExited) {
+            throw "Backend exited prematurely (exit code $($BackendProc.ExitCode)). Check $BackendErrLog."
+        }
+        try {
+            $resp = Invoke-RestMethod -Uri $HealthUrl -TimeoutSec 2
+            if ($resp.status -eq "ok") {
+                $BackendReady = $true
+                break
+            }
+        } catch {
+            Start-Sleep -Seconds 1
+        }
+    }
+    if (-not $BackendReady) {
+        throw "Backend did not respond healthy on $HealthUrl within 30s. Check $BackendErrLog."
+    }
+
+    # Wait for frontend readiness (max 30s)
+    $AppUrl = "http://localhost:$FrontendPort"
+    $FrontendReady = $false
+    for ($i = 0; $i -lt 30; $i++) {
+        if ($FrontendProc.HasExited) {
+            throw "Frontend exited prematurely (exit code $($FrontendProc.ExitCode)). Check $FrontendErrLog."
+        }
+        try {
+            $feResp = Invoke-WebRequest -Uri $AppUrl -UseBasicParsing -TimeoutSec 2
+            if ($feResp.StatusCode -ge 200 -and $feResp.StatusCode -lt 500) {
+                $FrontendReady = $true
+                break
+            }
+        } catch {
+            Start-Sleep -Seconds 1
+        }
+    }
+    if (-not $FrontendReady) {
+        throw "Frontend did not respond on $AppUrl within 30s. Check $FrontendErrLog."
+    }
 } catch {
-    if ($BackendProc -and -not $BackendProc.HasExited) {
-        & taskkill /PID $BackendProc.Id /T /F | Out-Null
-    }
-    throw
+    Write-Error $_
+    Stop-OwnedProcess $FrontendProc
+    Stop-OwnedProcess $BackendProc
+    Remove-Item -Path $PidFile -Force -ErrorAction SilentlyContinue
+    Write-Host "[INFO] Logs: $BackendErrLog | $FrontendErrLog" -ForegroundColor Yellow
+    exit 1
 }
 
-$PidPayload = @{
-    started_at    = (Get-Date).ToUniversalTime().ToString("o")
-    backend_pid   = $BackendProc.Id
-    frontend_pid  = $FrontendProc.Id
-    backend_port  = $BackendPort
-    frontend_port = $FrontendPort
-} | ConvertTo-Json
-Set-Content -Path $PidFile -Value $PidPayload -Encoding UTF8
-
-# Wait for backend health readiness (max 25s)
-$HealthUrl = "http://127.0.0.1:$BackendPort/api/health"
-$Ready = $false
-for ($i = 0; $i -lt 25; $i++) {
-    try {
-        $resp = Invoke-RestMethod -Uri $HealthUrl -TimeoutSec 2
-        if ($resp.status -eq "ok") {
-            $Ready = $true
-            break
-        }
-    } catch {
-        Start-Sleep -Seconds 1
-    }
-}
-
-if (-not $Ready) {
-    Write-Warning "Backend did not respond on $HealthUrl within 25s. Check $BackendErrLog."
-} else {
-    Write-Host "[OK] Backend healthy at http://127.0.0.1:$BackendPort (PID $($BackendProc.Id))" -ForegroundColor Green
-}
-
-$AppUrl = "http://localhost:$FrontendPort"
-$FrontendReady = $false
-for ($i = 0; $i -lt 25; $i++) {
-    try {
-        $feResp = Invoke-WebRequest -Uri $AppUrl -UseBasicParsing -TimeoutSec 2
-        if ($feResp.StatusCode -ge 200 -and $feResp.StatusCode -lt 500) {
-            $FrontendReady = $true
-            break
-        }
-    } catch {
-        Start-Sleep -Seconds 1
-    }
-}
-if (-not $FrontendReady) {
-    Write-Warning "Frontend did not respond on $AppUrl within 25s. Check $FrontendErrLog."
-} else {
-    Write-Host "[OK] Frontend ready at $AppUrl (PID $($FrontendProc.Id))" -ForegroundColor Green
-}
+Write-Host "[OK] Backend healthy at http://127.0.0.1:$BackendPort (PID $($BackendProc.Id))" -ForegroundColor Green
+Write-Host "[OK] Frontend ready at $AppUrl (PID $($FrontendProc.Id))" -ForegroundColor Green
 Write-Host "[INFO] Always open $AppUrl (not 127.0.0.1:$FrontendPort or LAN IP) so session cookies and CORS match."
+Write-Host "[INFO] Logs: $BackendErrLog | $FrontendErrLog"
 Write-Host "[INFO] Run .\stop.ps1 to stop both services cleanly."
 
 if ($OpenBrowser) {
     Start-Process $AppUrl
 }
+exit 0
