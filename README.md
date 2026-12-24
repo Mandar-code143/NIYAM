@@ -1,4 +1,4 @@
-# NIYAM — Cited Legal Research Assistant for Indian IT & Data Protection Law (`v1.0.3`)
+# NIYAM — Cited Legal Research Assistant for Indian IT & Data Protection Law (`v1.0.4`)
 
 **NIYAM** is a local-first, role-isolated AI statutory legal research workstation for law-firm associates working on Indian Information Technology and Data Protection law. Every research response retrieves statutory provisions using hybrid search (exact statutory identifier detection + SQLite FTS5 + local ChromaDB dense vector search fused via Reciprocal Rank Fusion), generates evidence-grounded answers using a configurable LLM provider (Google Gemini default or OpenAI-compatible APIs), and verifies every cited section against SQLite before persistence or display.
 
@@ -12,23 +12,28 @@ Law-firm associates researching Indian IT and data-protection obligations need e
 
 ### Registered Official Statutory Corpus
 
-The source-only ZIP does **not** bundle PDF files; `install.ps1` downloads and validates them from official `.gov.in` / `.nic.in` sources into `data/raw/`.
+The source-only ZIP does **not** bundle PDF files; `install.ps1` downloads and validates all registered official sources from `.gov.in` / `.nic.in` into `data/raw/`.
 
-| Document ID | Official Title | Type | Source Version (as declared by PDF) | Local Runtime File |
-| :--- | :--- | :--- | :--- | :--- |
-| `IT_ACT_2000` | Information Technology Act, 2000 | Act | India Code official compilation (header: *As on the 27th June, 2025*) | `data/raw/IT_ACT_2000.pdf` |
-| `DPDP_ACT_2023` | Digital Personal Data Protection Act, 2023 | Act | Gazette of India Extraordinary, Part II Sec. 1, No. 25 (11 Aug 2023); commencement tracked separately | `data/raw/DPDP_ACT_2023.pdf` |
-| `SPDI_RULES_2011` | IT (Reasonable Security Practices and Procedures and Sensitive Personal Data or Information) Rules, 2011 | Rules | G.S.R. 313(E), dated 11 April 2011 (under S. 43A, IT Act, 2000) | `data/raw/SPDI_RULES_2011.pdf` |
-| `DPDP_RULES_2025` | Digital Personal Data Protection Rules, 2025 | Rules | G.S.R. 846(E), dated 13 November 2025 (English pages parsed; Hindi pages skipped with warning) | `data/raw/DPDP_RULES_2025.pdf` |
-| `IT_INTERMEDIARY_RULES_2021` | IT (Intermediary Guidelines and Digital Media Ethics Code) Rules, 2021 | Rules | MeitY consolidated rules `[updated as on 10.02.2026]` (23 rules parsed) | `data/raw/IT_INTERMEDIARY_RULES_2021.pdf` |
-| `IT_INTERMEDIARY_AMENDMENT_2026` | IT (Intermediary Guidelines) Amendment Rules, 2026 (`G.S.R. 120(E)`) | Amendment Rules | G.S.R. 120(E), 10 Feb 2026 (English pp. 8–12, searchable `needs_review` text) | `data/raw/IT_INTERMEDIARY_AMENDMENT_2026.pdf` |
-| `DPDP_COMMENCEMENT_2025` | DPDP Act, 2023 Commencement Notification (`G.S.R. 843(E)`) | Notification | Gazette No. 757, 13 Nov 2025 (signed 14 Nov 2025; English p. 2, searchable `needs_review` text) | `data/raw/DPDP_COMMENCEMENT_2025.pdf` |
+- **Registered official sources:** `8` | **Downloaded & SHA-256-verified:** `8` | **Parsed & searchable:** `8` (`5` structured Acts/Rules + `3` unsegmented Gazette notifications/amendment marked `needs_review`) | **Unverified metadata only (`NOT indexed`):** `2`.
 
-> **Scope & Currency Note:** NIYAM does **not** guess commencement dates or claim complete coverage of Indian law. Verified phased commencement rows from **`G.S.R. 843(E)`** are populated into `legal_status` and exposed on `GET /api/sections/{section_id}` (`in_force`, `partially_in_force`, `not_yet_in_force`, or `unverified` where no notification row exists).
+| Document ID | Official Title | Type | Parse Status | Source Version & Verified SHA-256 | Local Runtime File |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `IT_ACT_2000` | Information Technology Act, 2000 | Act | `parsed` | India Code (*As on 27 June 2025*); `003b3218…d529` | `data/raw/IT_ACT_2000.pdf` |
+| `DPDP_ACT_2023` | Digital Personal Data Protection Act, 2023 | Act | `parsed` | Gazette No. 25 (11 Aug 2023); `4deb2398…7d15`; phased status tracked via `G.S.R. 843(E)` | `data/raw/DPDP_ACT_2023.pdf` |
+| `SPDI_RULES_2011` | IT (Reasonable Security Practices and Procedures and Sensitive Personal Data or Information) Rules, 2011 | Rules | `parsed` | G.S.R. 313(E) (11 Apr 2011); `de9a36eb…be4a2` | `data/raw/SPDI_RULES_2011.pdf` |
+| `DPDP_RULES_2025` | Digital Personal Data Protection Rules, 2025 | Rules | `parsed` | G.S.R. 846(E) (13 Nov 2025, English pp. parsed); `eabc7d05…aa08` | `data/raw/DPDP_RULES_2025.pdf` |
+| `IT_INTERMEDIARY_RULES_2021` | IT (Intermediary Guidelines and Digital Media Ethics Code) Rules, 2021 | Rules | `parsed` (`23` rules) | MeitY consolidated `[updated as on 10.02.2026]` with corrigenda dated `26.02.2026` (`G.S.R. 148(E)`); `a4c1a468…2c9d` | `data/raw/IT_INTERMEDIARY_RULES_2021.pdf` |
+| `IT_INTERMEDIARY_AMENDMENT_2026` | IT (Intermediary Guidelines) Amendment Rules, 2026 (`G.S.R. 120(E)`) | Amendment Rules | `needs_review` | G.S.R. 120(E) (10 Feb 2026, English pp. 8–12); `68505940…18e3` | `data/raw/IT_INTERMEDIARY_AMENDMENT_2026.pdf` |
+| `IT_INTERMEDIARY_CORRIGENDUM_2026` | Corrigendum to IT (Intermediary Guidelines) Amendment Rules, 2026 (`G.S.R. 148(E)`) | Notification | `needs_review` | G.S.R. 148(E), Issue No. 142 (26 Feb 2026, English p. 2); `f487995c…fdf0` | `data/raw/IT_INTERMEDIARY_CORRIGENDUM_2026.pdf` |
+| `DPDP_COMMENCEMENT_2025` | DPDP Act, 2023 Commencement Notification (`G.S.R. 843(E)`) | Notification | `needs_review` | Gazette No. 757 (13 Nov 2025, English p. 2); `6df25cd8…98e5` | `data/raw/DPDP_COMMENCEMENT_2025.pdf` |
+
+> **Scope & Currency Note:** NIYAM does **not** claim complete coverage of all Indian IT or data-protection law, nor does it guess commencement dates. Aggregate section-level phased commencement rows from **`G.S.R. 843(E)`** are populated into `legal_status` and exposed on `GET /api/sections/{section_id}`:
+> - **Phase 1 (`2025-11-13`):** `S.2`, `S.18–26`, `S.35`, `S.38–43` (`in_force`); `S.1(2)` (`S.1` stays `partially_in_force` — never auto-promoted); `S.44(1),(3)` (`S.44` partial until `2027-05-13`).
+> - **Phase 2 (`2026-11-13`):** `S.6(9)` and `S.27(1)(d)` (`S.6` and `S.27` transition `not_yet_in_force` → `partially_in_force`).
+> - **Phase 3 (`2027-05-13`):** `S.3–5`, `S.6(1)–(8),(10)`, `S.7–17`, `S.27` (remaining), `S.28–34`, `S.36–37`, `S.44(2)` (`S.6`, `S.27`, and `S.44` transition to aggregate `in_force` on `2027-05-13`).
 >
 > **Unverified supporting metadata (`metadata_only_unverified` — NOT indexed as searchable corpus text):**
 > - **Corrigendum to DPDP Rules, 2025 (`G.S.R. 892(E)`, Dec 2025)** — direct PDF URL not exposed on static HTML.
-> - **Corrigendum to IT (Intermediary Guidelines) Amendment Rules, 2026 (`G.S.R. 148(E)`, 26 Feb 2026)** — direct PDF URL not exposed on static HTML.
 > - **IT Act, 2000 post-June 2025 amendments/corrigenda** (registered compilation header states *As on the 27th June, 2025*).
 >
 > Reviewers can upload additional PDF/HTML documents privately via `/ingestion`.
@@ -40,24 +45,24 @@ The source-only ZIP does **not** bundle PDF files; `install.ps1` downloads and v
 - **OS:** Windows 10 / 11 with PowerShell 5.1+ (provided `install.ps1`, `start.ps1`, `stop.ps1` target Windows).
 - **Python:** **`3.10.11`** verified with full resolved `backend\constraints.tested-py310.txt` (`131` packages). Other 3.10+ versions install bounded ranges from `backend\requirements.txt` (unpinned/unverified outside 3.10.11).
 - **Node.js & npm:** **`^20.19.0 || >=22.12.0`** (required by Vite `8.1.7` in `package-lock.json`; Node 18, 19, 20.18, 21, and 22.11 are rejected by `install.ps1`). Tested with **Node `v24.17.0`**.
-- **Network (initial setup):** Internet access required to install Python/npm packages, download the 7 official statutory PDFs from `.gov.in` / `.nic.in`, download the pinned 40-question evaluation dataset from `raw.githubusercontent.com`, and fetch the local embedding model (`sentence-transformers/all-MiniLM-L6-v2`) on first index/use.
+- **Network (initial setup):** Internet access required to install Python/npm packages, download the registered official statutory PDFs from `.gov.in` / `.nic.in`, download the pinned 40-question evaluation dataset from `raw.githubusercontent.com`, and fetch the local embedding model (`sentence-transformers/all-MiniLM-L6-v2`) on first index/use.
 - **LLM API Key (optional for browsing/retrieval/retrieval-only evaluation; required for live AI answers & full-answer evaluation):** Google Gemini (`GEMINI_API_KEY`) or an OpenAI-compatible / local OpenAI endpoint.
 
 ### Measured Installed Disk Usage (Development Reference)
 
-Measured directly on the tested Windows workstation for the full 7-document corpus (**`1,671.34 MiB` = `1.632 GiB` binary / `1.753 GB` decimal** — over `4.24 GB` below CEHPOINT's 6 GB review limit):
+Measured directly on the tested Windows workstation for the full 8-instrument corpus (**`1,672.96 MiB` = `1.634 GiB` binary / `1.754 GB` decimal** — over `4.24 GB` below CEHPOINT's 6 GB review limit):
 
 | Component | MiB (`1024² B`) | Decimal GB (`10⁹ B`) | Binary GiB (`1024³ B`) |
 | :--- | ---: | ---: | ---: |
 | `.venv/` (PyTorch, ChromaDB, sentence-transformers, FastAPI, etc.) | `1,290.98 MiB` | `1.354 GB` | `1.261 GiB` |
 | `node_modules/` (installed via `npm ci`) | `272.70 MiB` | `0.286 GB` | `0.266 GiB` |
 | Hugging Face cache (`sentence-transformers/all-MiniLM-L6-v2`) | `87.34 MiB` | `0.092 GB` | `0.085 GiB` |
-| `storage/` (SQLite DB + ChromaDB + runtime eval dataset + logs) | `10.45 MiB` | `0.011 GB` | `0.010 GiB` |
-| `data/raw/` (7 official statutory PDFs) | `6.62 MiB` | `0.007 GB` | `0.006 GiB` |
+| `storage/` (SQLite DB + ChromaDB + runtime eval dataset + logs) | `11.49 MiB` | `0.012 GB` | `0.011 GiB` |
+| `data/raw/` (8 registered official PDFs) | `7.20 MiB` | `0.008 GB` | `0.007 GiB` |
 | `.output/` (optional production Vite/Nitro build) | `3.25 MiB` | `0.003 GB` | `0.003 GiB` |
-| **Total measured footprint** | **`1,671.34 MiB`** | **`1.753 GB`** | **`1.632 GiB`** |
+| **Total measured footprint** | **`1,672.96 MiB`** | **`1.754 GB`** | **`1.634 GiB`** |
 
-*(Total exact bytes: `1,752,527,588`. Exact figures vary slightly across OS/wheel caches.)*
+*(Total exact bytes: `1,754,229,696`. Exact figures vary slightly across OS/wheel caches.)*
 
 ---
 
@@ -84,9 +89,9 @@ Measured directly on the tested Windows workstation for the full 7-document corp
    - Runs `npm ci` from `package-lock.json` when `node_modules` is absent.
    - Creates `.env` from `.env.example` **only if missing** (never overwrites an existing `.env`).
    - Runs `scripts\bootstrap_install.py` (strict mode: exits nonzero if any mandatory resource fails or is degraded; missing optional `GEMINI_API_KEY` emits a warning only) to:
-     - Download and validate the 7 official PDFs into `data\raw\` (HTTPS/official-host allowlist, PDF signature, SHA-256).
+     - Download and validate all registered official PDFs into `data\raw\` (HTTPS/official-host allowlist, PDF signature, SHA-256).
      - Apply forward-only SQLite migrations (`0001`..`0008`) to `storage\niyam.db`.
-     - Parse & ingest the 7 statutory/notification documents, populate verified DPDP phased commencement `legal_status` rows from `G.S.R. 843(E)`, and synchronize SQLite FTS5 (`sections_fts`, `chunks_fts`).
+     - Parse & ingest the registered statutory/notification documents, populate verified DPDP phased commencement `legal_status` rows from `G.S.R. 843(E)`, and synchronize SQLite FTS5 (`sections_fts`, `chunks_fts`).
      - Download `sentence-transformers/all-MiniLM-L6-v2` (if needed) and synchronize ChromaDB (`storage\chroma\`).
      - Download and SHA-256-verify the runtime 40-question evaluation dataset into `storage\evaluation\day3_legal_evaluation_40.json`.
 
@@ -198,7 +203,7 @@ Use this sequence to review every feature (and as a concise **5–8 minute demon
      > *"What are the penalties under Section 999 of the Indian Penal Code?"*
    - Observe the honest refusal explaining why evidence is unavailable and closest candidate provisions clearly labeled as suggestions (not answers).
 2. **Statutory Library (`/sources`)**
-   - Browse the 7 official instruments downloaded during installation across Parts, Chapters, Sections, Rules, Schedules, and Gazette notifications.
+   - Browse the registered official legal instruments downloaded during installation across Parts, Chapters, Sections, Rules, Schedules, and Gazette notifications.
    - Search by section/rule identifier or keyword and inspect full statutory text with page provenance and official URL.
 3. **Ingestion (`/ingestion`)**
    - Upload a sample `.pdf` or `.html` document (max 25 MB) or import from an official `.gov.in` / `.nic.in` HTTPS URL (SSRF private-IP DNS blocking + HTML script/event sanitization).
@@ -248,8 +253,8 @@ The validated 40-question evaluation dataset (`day3_legal_evaluation_40.json`, 6
 - **`retrieval_only`** measures `Primary Recall@5`, `Primary Recall@8`, `MRR`, `nDCG@5`, and refusal accuracy. Citation existence/accuracy is reported as **`null` / `N/A`** because no LLM answer was generated.
 - **`full_answer`** invokes the configured LLM on non-refused cases, verifies every citation against SQLite and retrieved evidence, evaluates relevance against expected primary/secondary provisions, and computes `overall_citation_accuracy` against the **`>= 80%`** target.
 - **Recorded evaluation benchmarks:**
-  - **Current `retrieval_only` run (`eval_20261224T165849Z_bc9e163d`, `v1.0.3`, 7-doc corpus `24c6e673b5fc`, SHA-256 `5dee35f1a66e`):** `40/40` passed, `Primary Recall@5 = 0.9531`, `Primary Recall@8 = 1.0`, `MRR = 0.876`, `nDCG@5 = 0.8644`, `exact_id = 1.0`, `Correct Refusal Rate = 1.0`, `Citation Accuracy = null / N/A`.
-  - **Historical `full_answer` run (`eval_20261222T144719Z_a54c3cd9`, `gemini-2.5-flash`):** `40/40` passed (`0` errors), `Citation Existence = 1.0` (`47/47`), `Overall Citation Accuracy = 89.36%` (exceeds `>= 80%` target). *(Historical reference only; run a fresh `full_answer` evaluation with your own API key to reproduce.)*
+  - **Current `retrieval_only` run (`eval_20261224T200314Z_c641a334`, `v1.0.4`, 8-instrument corpus `f12758c91980`, SHA-256 `5dee35f1a66e`):** `40/40` passed, `Primary Recall@5 = 0.9531`, `Primary Recall@8 = 1.0`, `MRR = 0.876`, `nDCG@5 = 0.8659`, `exact_id = 1.0`, `Correct Refusal Rate = 1.0`, `Citation Accuracy = null / N/A`.
+  - **Historical `full_answer` run (`eval_20261222T144719Z_a54c3cd9`, `gemini-2.5-flash`):** `40/40` passed (`0` errors), `Citation Existence = 1.0` (`47/47`), `Overall Citation Accuracy = 89.36%` (exceeds `>= 80%` target). *(Historical pre-`v1.0.4` 4-document reference only; `.env` has no `GEMINI_API_KEY`, so `full_answer` was not re-run in `v1.0.4`.)*
 - If the runtime dataset is missing or corrupted, `GET /api/evaluation/dataset` returns `404` / `422` with the exact recovery command, and `/evaluation` displays an unavailable banner instead of pretending 40 cases are loaded.
 
 ---
@@ -312,6 +317,6 @@ npm run build
 - Windows 10/11 is required for the provided PowerShell lifecycle scripts (`install.ps1`, `start.ps1`, `stop.ps1`, `uninstall.ps1`).
 - Internet access is required during first-time setup to install dependencies, download official PDFs, download the evaluation dataset, and fetch `sentence-transformers/all-MiniLM-L6-v2`.
 - Live AI answer generation requires a valid `GEMINI_API_KEY` (or configured OpenAI-compatible endpoint).
-- The preloaded corpus covers 7 official instruments (`IT_ACT_2000`, `DPDP_ACT_2023`, `SPDI_RULES_2011`, `DPDP_RULES_2025`, `IT_INTERMEDIARY_RULES_2021`, `IT_INTERMEDIARY_AMENDMENT_2026`, `DPDP_COMMENCEMENT_2025`); corrigenda `G.S.R. 892(E)`, `G.S.R. 148(E)`, and post-June 2025 IT Act amendments remain `metadata_only_unverified`.
+- The registered corpus covers `8` official instruments (all `8` downloaded, SHA-256-verified, parsed, and searchable; `3` unsegmented Gazette notifications/amendment carry `needs_review`). Supporting items `G.S.R. 892(E)` (DPDP Rules corrigendum) and post-June 2025 IT Act amendments remain `metadata_only_unverified` and are not indexed.
 - `verify_claims_support()` verifies citation-to-retrieved-evidence linkage, not independent semantic legal entailment; human legal review remains required.
 - NIYAM is a statutory research aid, **not legal advice**.

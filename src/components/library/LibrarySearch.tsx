@@ -67,7 +67,7 @@ export function LibrarySearch({ documents, onSelectResult }: LibrarySearchProps)
             value={rawQuery}
             maxLength={200}
             onChange={(e) => setRawQuery(e.target.value)}
-            placeholder="Search across all 4 statutes by section/rule number (e.g. 43A), heading, or statutory text…"
+            placeholder="Search across indexed legal instruments by section/rule number, heading, or statutory text…"
             aria-label="Search statutory provisions across all documents"
             className="h-10 w-full rounded-sm border border-border-strong bg-background pr-9 pl-10 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none"
           />
@@ -97,7 +97,7 @@ export function LibrarySearch({ documents, onSelectResult }: LibrarySearchProps)
             }}
             className="h-10 rounded-sm border border-border-strong bg-background px-3 text-xs text-foreground focus:border-primary focus:outline-none"
           >
-            <option value="">All 4 instruments</option>
+            <option value="">All instruments</option>
             {documents.map((doc) => (
               <option key={doc.id} value={doc.id}>
                 {doc.short_title}

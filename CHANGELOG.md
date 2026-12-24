@@ -2,6 +2,24 @@
 
 All notable changes to **NIYAM — Cited Statutory Legal Research Assistant** are documented in this file.
 
+## [1.0.4] — 2026-12-25
+
+### Changed & Fixed
+
+- **Corrected Official Intermediary Rules Corpus (7 → 8 Searchable Instruments):**
+  - Replaced `IT_INTERMEDIARY_RULES_2021` with the official March 2026 MeitY consolidated PDF (`[updated as on 10.02.2026]` incorporating corrigenda dated `26.02.2026`, `https://www.meity.gov.in/static/uploads/2026/03/0b576f2071694b52e4cd6bb1b6dfab1e.pdf`, `33` pages, `437,556` B, SHA-256 `a4c1a468dab5ffa29280a8d37a10a2a0d4d2644394ce5254db5b9eb714422c9d`), containing the corrected *Bharatiya Nyaya Sanhita, 2023 (45 of 2023) read with the Bharatiya Nagarik Suraksha Sanhita, 2023 (46 of 2023)* wording.
+  - Promoted `IT_INTERMEDIARY_CORRIGENDUM_2026` (**`G.S.R. 148(E)`**, Gazette Issue No. 142 dated 26 Feb 2026, `https://www.meity.gov.in/static/uploads/2026/03/20c30107195f68865104dd4e16176f4d.pdf`, `2` pages, `612,711` B, SHA-256 `f487995c6657534763a59f0795af9ec0b6e69a997110067cb2096dbd171dfdf0`) into `SOURCES` and parsed English page 2 cleanly as a `needs_review` searchable notification (original `G.S.R. 120(E)` remains separately preserved).
+  - Removed `IT_INTERMEDIARY_CORRIGENDUM_GSR_148E_2026` from `SUPPORTING_SOURCES`; kept `G.S.R. 892(E)` and post-June 2025 IT Act updates honestly marked `metadata_only_unverified`.
+- **Fixed DPDP Act Aggregate Phased Commencement Transitions (`backend/app/services/ingestion/dpdp_legal_status.py`):**
+  - Replaced static `_PARTIAL_SECTIONS` with chronological `_MULTI_PHASE_SECTIONS` under `G.S.R. 843(E)`: Sections `6` and `27` transition `not_yet_in_force` → `partially_in_force` (`2026-11-13`) → `in_force` (`2027-05-13`); Section `44` transitions `not_yet_in_force` → `partially_in_force` (`2025-11-13`) → `in_force` (`2027-05-13`). Section `1` remains `partially_in_force` (only `1(2)` is notified in `G.S.R. 843(E)` — never auto-promoted).
+  - Verified idempotent in-place DB transitions across all 7 deterministic boundary dates (`2025-11-12`..`2027-06-01`).
+- **Removed Stale Hardcoded Source Counts & Aligned Version (`1.0.4`):**
+  - Replaced `"all 4 statutes"` / `"All 4 instruments"` in `src/components/library/LibrarySearch.tsx`, `"the four official PDFs"` in `install.ps1`, and outdated count wording in `README.md`.
+  - Updated `APP_VERSION` to **`1.0.4`** across `config.py`, `schemas.py`, `AuthContext.tsx`, `package_cehpoint_source.py`, `README.md`, and `CHANGELOG.md`.
+- **Tests & Evaluation:**
+  - Updated `test_new_legal_sources.py`, `test_installer_and_migrations.py`, `test_release_audit_regressions.py`, and `test_research_and_api.py` for the 8-instrument corpus, `G.S.R. 148(E)` SHA-256/English-only parsing, consolidated BNS/BNSS wording, and DPDP date-boundary transitions.
+  - Re-ran 40-question `retrieval_only` evaluation on the 8-instrument corpus (`eval_20261224T200314Z_c641a334`, `corpus_hash=f12758c91980`): `40/40` passed, `R@5=0.9531`, `R@8=1.0`, `MRR=0.876`, `nDCG@5=0.8659`, `exact_id=1.0`, `correct_refusal=1.0`. (`full_answer` not re-run: no `GEMINI_API_KEY` in `.env`.)
+
 ## [1.0.3] — 2026-12-24
 
 ### Added

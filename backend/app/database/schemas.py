@@ -15,7 +15,7 @@ class HealthResponse(BaseModel):
     llm_configured: bool = False
     llm_provider: str = "gemini"
     auth_initialized: bool = False
-    app_version: str = "1.0.3"
+    app_version: str = "1.0.4"
 
 
 class DocumentResponse(BaseModel):
@@ -401,7 +401,7 @@ class ErrorResponse(BaseModel):
 class AuthStatusResponse(BaseModel):
     setup_required: bool
     demo_mode: bool = False
-    app_version: str = "1.0.3"
+    app_version: str = "1.0.4"
 
 
 class AdminSetupRequest(BaseModel):

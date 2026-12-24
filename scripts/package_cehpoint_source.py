@@ -13,7 +13,7 @@ import zipfile
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 ARCHIVE_BASENAME = "NIYAM-CEHPOINT-SOURCE"
 ARCHIVE_ROOT = "NIYAM-CEHPOINT-SOURCE"
-APP_VERSION = "1.0.3"
+APP_VERSION = "1.0.4"
 
 _INCLUDED_TOP_FILES = (
     "AGENTS.md",

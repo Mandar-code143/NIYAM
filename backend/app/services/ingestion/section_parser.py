@@ -55,6 +55,13 @@ PARSER_PROFILES: dict[str, dict[str, object]] = {
         "supports_marginal_headings": False,
         "skip_bilingual_hindi": True,
     },
+    "IT_INTERMEDIARY_CORRIGENDUM_2026": {
+        "provision_type": "section",
+        "structure": "notification",
+        "skip_front_matter_until": r"MINISTRY\s+OF\s+ELECTRONICS\s+AND\s+INFORMATION\s+TECHNOLOGY",
+        "supports_marginal_headings": False,
+        "skip_bilingual_hindi": True,
+    },
     "DPDP_COMMENCEMENT_2025": {
         "provision_type": "section",
         "structure": "act",

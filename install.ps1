@@ -4,7 +4,7 @@
 .DESCRIPTION
     Validates prerequisites, sets up a dedicated Python .venv (unless an active venv or -UseGlobalPython is selected),
     installs pinned backend and frontend dependencies, preserves existing .env and SQLite records,
-    verifies the four official PDFs, runs versioned DB migrations, synchronizes FTS5 and ChromaDB,
+    verifies the registered official legal-source PDFs, runs versioned DB migrations, synchronizes FTS5 and ChromaDB,
     and prints verified startup instructions.
 #>
 [CmdletBinding()]

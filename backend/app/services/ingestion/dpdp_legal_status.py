@@ -10,9 +10,18 @@ from app.database.models import LegalStatus, Section
 DPDP_COMMENCEMENT_SOURCE_ID = "DPDP_COMMENCEMENT_2025"
 DPDP_COMMENCEMENT_VERIFIED_AT = datetime(2026, 12, 24, tzinfo=timezone.utc)
 
-# Exact phased commencement schedule transcribed verbatim from Gazette of India
-# G.S.R. 843(E), No. 757, dated 13 November 2025 (CG-DL-E-14112025-267647,
-# digitally signed 2025-11-14; SHA-256 6df25cd8c76ac8eb18cae81835d51d51128ffbf2ed13262843395efddf0998e5).
+# Aggregate section-level phased commencement schedule transcribed verbatim from
+# Gazette of India G.S.R. 843(E), No. 757, dated 13 November 2025
+# (CG-DL-E-14112025-267647, digitally signed 2025-11-14;
+# SHA-256 6df25cd8c76ac8eb18cae81835d51d51128ffbf2ed13262843395efddf0998e5).
+#
+# Note: The LegalStatus table stores one aggregate row per Section, not per
+# subsection. Each section is evaluated chronologically against all phases
+# that apply to it:
+#   - Phase 1 (2025-11-13): S.1(2), S.2, S.18-26, S.35, S.38-43, S.44(1), S.44(3)
+#   - Phase 2 (2026-11-13): S.6(9), S.27(1)(d)
+#   - Phase 3 (2027-05-13): S.3-5, S.6(1)-(8)&(10), S.7-17, S.27 (rest),
+#                           S.28-34, S.36-37, S.44(2)
 _PHASE_1_DATE = date(2025, 11, 13)  # Clause (a): immediate on publication
 _PHASE_2_DATE = date(2026, 11, 13)  # Clause (b): one year from publication
 _PHASE_3_DATE = date(2027, 5, 13)   # Clause (c): eighteen months from publication
@@ -22,18 +31,19 @@ _PHASE_1_FULL_SECTIONS = (
     | {str(n) for n in range(18, 27)}
     | {"35", "38", "39", "40", "41", "42", "43"}
 )
-_PARTIAL_SECTIONS: dict[str, tuple[date, str]] = {
-    "1": (_PHASE_1_DATE, "partially_in_force"),   # S.1(2) in force 13 Nov 2025
-    "6": (_PHASE_2_DATE, "partially_in_force"),   # S.6(9) in force 13 Nov 2026; rest 13 May 2027
-    "27": (_PHASE_2_DATE, "partially_in_force"),  # S.27(1)(d) in force 13 Nov 2026; rest 13 May 2027
-    "44": (_PHASE_1_DATE, "partially_in_force"),  # S.44(1),(3) in force 13 Nov 2025; S.44(2) 13 May 2027
-}
 _PHASE_3_FULL_SECTIONS = (
     {str(n) for n in range(3, 6)}
     | {str(n) for n in range(7, 18)}
     | {str(n) for n in range(28, 35)}
     | {"36", "37"}
 )
+# Sections whose commencement spans two phases and becomes fully "in_force"
+# once the final phase date arrives: section -> (partial_date, full_date).
+_MULTI_PHASE_SECTIONS: dict[str, tuple[date, date]] = {
+    "6": (_PHASE_2_DATE, _PHASE_3_DATE),   # S.6(9) 13 Nov 2026; rest 13 May 2027
+    "27": (_PHASE_2_DATE, _PHASE_3_DATE),  # S.27(1)(d) 13 Nov 2026; rest 13 May 2027
+    "44": (_PHASE_1_DATE, _PHASE_3_DATE),  # S.44(1),(3) 13 Nov 2025; S.44(2) 13 May 2027
+}
 
 
 def classify_dpdp_section_status(
@@ -41,12 +51,21 @@ def classify_dpdp_section_status(
     *,
     as_of: date | None = None,
 ) -> tuple[date, str] | None:
-    """Return (effective_from, status) for a DPDP Act 2023 section under G.S.R. 843(E)."""
+    """Return aggregate (effective_from, status) for a DPDP Act 2023 section under G.S.R. 843(E)."""
     today = as_of or date.today()
     num = provision_number.strip().upper()
-    if num in _PARTIAL_SECTIONS:
-        eff, status = _PARTIAL_SECTIONS[num]
-        return eff, (status if today >= eff else "not_yet_in_force")
+    if num == "1":
+        # G.S.R. 843(E) explicitly notifies only sub-section 1(2) on 13 Nov 2025;
+        # it does not provide a commencement date for the entire Section 1, so
+        # aggregate status remains "partially_in_force" (never auto-promoted).
+        return _PHASE_1_DATE, ("partially_in_force" if today >= _PHASE_1_DATE else "not_yet_in_force")
+    if num in _MULTI_PHASE_SECTIONS:
+        partial_date, full_date = _MULTI_PHASE_SECTIONS[num]
+        if today >= full_date:
+            return full_date, "in_force"
+        if today >= partial_date:
+            return partial_date, "partially_in_force"
+        return partial_date, "not_yet_in_force"
     if num in _PHASE_1_FULL_SECTIONS:
         return _PHASE_1_DATE, ("in_force" if today >= _PHASE_1_DATE else "not_yet_in_force")
     if num in _PHASE_3_FULL_SECTIONS:

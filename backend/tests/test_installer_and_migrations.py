@@ -57,6 +57,7 @@ def _create_temp_project(tmp_path: Path, *, with_env: bool = False, corrupt_spdi
         "DPDP_RULES_2025.pdf": "6. Reasonable security safeguards.\nA Data Fiduciary shall protect personal data by encryption.",
         "IT_INTERMEDIARY_RULES_2021.pdf": "PART I\n3. (1) Due diligence by an intermediary: An intermediary shall observe due diligence.",
         "IT_INTERMEDIARY_AMENDMENT_2026.pdf": "MINISTRY OF ELECTRONICS AND INFORMATION TECHNOLOGY\nG.S.R. 120(E) synthetically generated information amendment.",
+        "IT_INTERMEDIARY_CORRIGENDUM_2026.pdf": "MINISTRY OF ELECTRONICS AND INFORMATION TECHNOLOGY\nCORRIGENDA\nG.S.R. 148(E) dated 26th February, 2026.",
         "DPDP_COMMENCEMENT_2025.pdf": "MINISTRY OF ELECTRONICS AND INFORMATION TECHNOLOGY\nG.S.R. 843(E) phased commencement notification.",
     }
     for fname, content in samples.items():
@@ -113,8 +114,8 @@ def test_bootstrap_fresh_preserve_env_and_rerun_idempotency(tmp_path: Path) -> N
     assert report1.status == "degraded"
     assert report1.env_status == "created_from_example"
     assert report1.gemini_configured is False
-    assert report1.sources_verified == 7
-    assert report1.document_count == 7
+    assert report1.sources_verified == 8
+    assert report1.document_count == 8
     assert report1.migration_revision == MIGRATIONS[-1].revision
     assert any("GEMINI_API_KEY is unset" in w for w in report1.warnings)
 
@@ -129,7 +130,7 @@ def test_bootstrap_fresh_preserve_env_and_rerun_idempotency(tmp_path: Path) -> N
     assert report2.gemini_configured is True
     assert "my-secret-value" in env_file.read_text(encoding="utf-8")
     assert report2.newly_applied_migrations == []
-    assert report2.document_count == 7
+    assert report2.document_count == 8
 
 
 def test_bootstrap_reports_missing_corrupt_pdfs_and_chroma_degraded_honestly(tmp_path: Path, monkeypatch) -> None:
