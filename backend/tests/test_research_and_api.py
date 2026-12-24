@@ -153,7 +153,7 @@ def test_fastapi_routes_end_to_end(tmp_path: Path, monkeypatch) -> None:
 
         docs = client.get("/api/documents")
         assert docs.status_code == 200
-        assert len(docs.json()) == 4
+        assert len(docs.json()) == 7
 
         secs = client.get("/api/documents/IT_ACT_2000/sections?search=43A")
         assert secs.status_code == 200

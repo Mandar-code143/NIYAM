@@ -303,6 +303,11 @@ def run_bootstrap(
             if report.status == "failed":
                 return report
 
+            # Populate verified DPDP Act phased commencement LegalStatus rows from G.S.R. 843(E)
+            from app.services.ingestion.dpdp_legal_status import sync_dpdp_legal_status
+
+            sync_dpdp_legal_status(session)
+
             # Stage H: Retrieval index synchronization (FTS5 + ChromaDB)
             sync_fts_indexes(session)
             fts_status = get_fts_status(session)

@@ -13,7 +13,7 @@ import zipfile
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 ARCHIVE_BASENAME = "NIYAM-CEHPOINT-SOURCE"
 ARCHIVE_ROOT = "NIYAM-CEHPOINT-SOURCE"
-APP_VERSION = "1.0.2"
+APP_VERSION = "1.0.3"
 
 _INCLUDED_TOP_FILES = (
     "AGENTS.md",
@@ -131,6 +131,7 @@ _REQUIRED_ARCHIVE_FILES = (
     "backend/tests/test_demo_mode.py",
     "backend/tests/test_bootstrap_evaluation_data.py",
     "backend/tests/test_release_audit_regressions.py",
+    "backend/tests/test_new_legal_sources.py",
     "src/routes/login.tsx",
     "src/routes/setup.tsx",
     "src/routes/evaluation.tsx",

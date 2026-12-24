@@ -231,9 +231,9 @@ def test_legal_status_endpoint_returns_unverified_in_force_and_not_yet_in_force(
 
 def test_supporting_sources_are_honestly_marked_unverified() -> None:
     ids = {s.supporting_id for s in SUPPORTING_SOURCES}
-    assert "DPDP_COMMENCEMENT_GSR_843E" in ids
     assert "DPDP_RULES_CORRIGENDUM_GSR_892E" in ids
-    assert "IT_INTERMEDIARY_RULES_2021_CONSOLIDATED_2026" in ids
+    assert "IT_INTERMEDIARY_CORRIGENDUM_GSR_148E_2026" in ids
+    assert "IT_ACT_AMENDMENTS_PENDING_VERIFICATION" in ids
     for src in SUPPORTING_SOURCES:
         assert src.verification_status == "metadata_only_unverified"
 

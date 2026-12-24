@@ -2,6 +2,29 @@
 
 All notable changes to **NIYAM — Cited Statutory Legal Research Assistant** are documented in this file.
 
+## [1.0.3] — 2026-12-24
+
+### Added
+
+- **Expanded Official Legal Corpus (4 → 7 Searchable Instruments):**
+  - Downloaded, SHA-256-verified, parsed, and promoted into `SOURCES`:
+    1. `IT_INTERMEDIARY_RULES_2021` — Official MeitY consolidated *IT (Intermediary Guidelines and Digital Media Ethics Code) Rules, 2021* `[updated as on 10.02.2026]` (33 pages, **23 rules parsed** cleanly: Rules 1–19, 3A, 4A, 4B, 4C; SHA-256 `7881536e07458e616f6c91b841814cc95b7084edc7ded8a0897a4beaec701351`).
+    2. `IT_INTERMEDIARY_AMENDMENT_2026` — Official MeitY Gazette Notification **G.S.R. 120(E)** (10 Feb 2026, SGI amendment; English pp. 8–12 including Clauses 1–5, commencement 20 Feb 2026, `'synthetically generated information'` definition, and Bharatiya Nyaya Sanhita reference, stored as honest `needs_review` searchable full-text notification; SHA-256 `68505940414618f09a9ca078a1af2f33aaa17b6303070ebb5fbbf06a506a18e3`).
+    3. `DPDP_COMMENCEMENT_2025` — Official e-Gazette Notification **G.S.R. 843(E)** (Gazette No. 757, 13 Nov 2025, digitally signed 14 Nov 2025; English p. 2 stored as honest `needs_review` searchable full-text notification; SHA-256 `6df25cd8c76ac8eb18cae81835d51d51128ffbf2ed13262843395efddf0998e5`).
+  - Remaining corrigenda (`G.S.R. 892(E)`, `G.S.R. 148(E)`) and post-June 2025 IT Act updates remain honestly listed in `SUPPORTING_SOURCES` as `metadata_only_unverified` because direct PDF URLs were not exposed on static HTML.
+- **Populated DPDP Phased Commencement `LegalStatus` Rows (`backend/app/services/ingestion/dpdp_legal_status.py`):**
+  - Idempotently populates SQLite `legal_status` rows for indexed `DPDP_ACT_2023` sections strictly from `G.S.R. 843(E)`: Phase 1 (`2025-11-13` `in_force`), partial sections (`S.1`, `S.6`, `S.27`, `S.44` as `partially_in_force`), and Phase 3 (`2027-05-13` `not_yet_in_force`). Integrated into `scripts/bootstrap_install.py`.
+- **New Tests (`backend/tests/test_new_legal_sources.py`):**
+  - Verifies the 7-document source registry, DPDP phased commencement date transitions and idempotent DB sync, all 23 Intermediary Rules (including hyphenated headings and Rule 3 pp. 5–12), and `needs_review` Gazette notifications.
+
+### Fixed
+
+- **Rules Parser Accuracy (`backend/app/services/ingestion/section_parser.py`):**
+  - Made `_RULE_KEYWORD_START_RE` case-sensitive so lowercase wrapped cross-references like `"rule 18:"` inside Rule 5 no longer skip Rules 6–17.
+  - Added support for `3. (1) Heading:` inline sub-rule markers, preserved hyphenated headings (`Non-observance`, `Self-Regulating`, `Inter-Departmental`), and added a dedicated bilingual Gazette handler for `notification` / `amendment_rules` PDFs that keeps English lines even when the English text begins mid-way on a Hindi-majority page (G.S.R. 120(E) p. 8) and emits an honest `needs_review` full-text searchable unit.
+- **Updated Tests & Version Alignment:**
+  - Updated `test_installer_and_migrations.py` and `test_research_and_api.py` for all 7 registered sources; aligned version to **`1.0.3`** across config, schemas, UI fallback, packager, README, and CHANGELOG.
+
 ## [1.0.2] — 2026-12-24
 
 ### Added

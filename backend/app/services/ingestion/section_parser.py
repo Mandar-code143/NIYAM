@@ -41,6 +41,27 @@ PARSER_PROFILES: dict[str, dict[str, object]] = {
         "supports_marginal_headings": False,
         "skip_bilingual_hindi": True,
     },
+    "IT_INTERMEDIARY_RULES_2021": {
+        "provision_type": "rule",
+        "structure": "rules",
+        "skip_front_matter_until": r"PART\s+I\b",
+        "supports_marginal_headings": False,
+        "skip_bilingual_hindi": False,
+    },
+    "IT_INTERMEDIARY_AMENDMENT_2026": {
+        "provision_type": "rule",
+        "structure": "rules",
+        "skip_front_matter_until": None,
+        "supports_marginal_headings": False,
+        "skip_bilingual_hindi": True,
+    },
+    "DPDP_COMMENCEMENT_2025": {
+        "provision_type": "section",
+        "structure": "act",
+        "skip_front_matter_until": r"MINISTRY\s+OF\s+ELECTRONICS\s+AND\s+INFORMATION\s+TECHNOLOGY",
+        "supports_marginal_headings": False,
+        "skip_bilingual_hindi": True,
+    },
 }
 
 
@@ -119,7 +140,7 @@ _INDIACODE_FOOTNOTE_START_RE = re.compile(
 
 # Provision marker patterns
 _ACT_INLINE_START_RE = re.compile(
-    r"^(?:\d+\[)?(\d+[A-Z]{0,2})\.\s*([A-Za-z\[].+?)\s*(?:\.[—–-]{1,2}|[—–-]{1,2})\s*(.*)$"
+    r"^(?:\d+\[)?(\d+[A-Z]{0,2})\.\s*([A-Za-z\[].+?)\s*(?:\.[—–-]{1,2}|[—–]{1,2}|\s-\s)\s*(.*)$"
 )
 _ACT_OMITTED_START_RE = re.compile(
     r"^(?:\d+\[)?(\d+[A-Z]{0,2})\.\s*(\[?(?:Omitted|Repealed)\.?\]?\.?.*)$",
@@ -127,8 +148,10 @@ _ACT_OMITTED_START_RE = re.compile(
 )
 _ACT_MARGINAL_START_RE = re.compile(r"^(\d+[A-Z]{0,2})\.\s*(?:\(\d+\)|[A-Z“\"\[])(.*)$")
 _RULE_KEYWORD_START_RE = re.compile(
-    r"^(?:Rule|Section)\s+(\d+[A-Z]{0,2})\s*(?:[:.\-—–]+\s*(.*))?$",
-    re.IGNORECASE,
+    r"^(?:Rule|Section|RULE|SECTION)\s+(\d+[A-Z]{0,2})\s*(?:[:.\-—–]+\s*(.*))?$",
+)
+_RULE_SUBRULE_COLON_START_RE = re.compile(
+    r"^(?:\d+\[)?(\d+[A-Z]{0,2})\.\s*\(1\)\s+([A-Z][^:]{2,120}):\s*"
 )
 _RULE_INLINE_START_RE = re.compile(
     r"^(\d+[A-Z]{0,2})\.\s*([A-Za-z\[].+?)\s*(?:\.[—–-]{1,2}|[—–-]{1,2})\s*(.*)$"
@@ -402,6 +425,103 @@ def parse_document_provisions(
     hindi_skipped_pages: list[int] = []
     processed_pages = 0
 
+    if document_type in {"notification", "amendment_rules"}:
+        english_blocks: list[tuple[int, str]] = []
+        en_start_re = re.compile(
+            str(skip_until_pattern or r"MINISTRY\s+OF\s+ELECTRONICS\s+AND\s+INFORMATION\s+TECHNOLOGY"),
+            re.IGNORECASE,
+        )
+        started_en = False
+        for page in extraction.pages:
+            if page.extraction_status in {"failed", "needs_review"}:
+                pages_requiring_review.append(page.page_number)
+            if page.extraction_status == "failed" or page.character_count == 0:
+                skipped_pages.append(page.page_number)
+                continue
+
+            page_lines = page.normalized_text.splitlines()
+            if skip_bilingual:
+                if not started_en:
+                    start_idx: int | None = None
+                    for idx, ln in enumerate(page_lines):
+                        if en_start_re.search(ln):
+                            start_idx = idx
+                            break
+                    if start_idx is not None:
+                        started_en = True
+                        page_lines = page_lines[start_idx:]
+                    else:
+                        body_sample = "\n".join(page_lines[3:])
+                        if _devanagari_ratio(body_sample) > 0.30:
+                            hindi_skipped_pages.append(page.page_number)
+                            skipped_pages.append(page.page_number)
+                            continue
+                        started_en = True
+                kept_lines = [
+                    ln for ln in page_lines
+                    if _devanagari_ratio(ln) <= 0.30 and not _GAZETTE_NOISE_RE.match(ln.strip())
+                ]
+            else:
+                kept_lines = [ln for ln in page_lines if not _GAZETTE_NOISE_RE.match(ln.strip())]
+
+            cleaned_page = "\n".join(kept_lines).strip()
+            if not cleaned_page:
+                skipped_pages.append(page.page_number)
+                continue
+            processed_pages += 1
+            english_blocks.append((page.page_number, cleaned_page))
+
+        if english_blocks:
+            joined_text = "\n\n".join(f"[PDF Page {pnum}]\n{txt}" for pnum, txt in english_blocks)
+            p_start = english_blocks[0][0]
+            p_end = english_blocks[-1][0]
+            label = "Full Notification Text" if document_type == "notification" else "Full Amendment Notification Text"
+            provisions.append(
+                ParsedProvision(
+                    id=f"{document_id}_FULL_TEXT",
+                    document_id=document_id,
+                    provision_type=default_prov_type,
+                    provision_number="FULL_TEXT",
+                    heading=f"{label} (unsegmented Gazette instrument)",
+                    part_name=None,
+                    chapter_name=None,
+                    hierarchy_path=f"{document_type.upper()} / FULL_TEXT",
+                    full_text=joined_text,
+                    page_start=p_start,
+                    page_end=p_end,
+                    parse_confidence=0.60,
+                    parse_status="needs_review",
+                    warnings=[
+                        "Stored as a single searchable English Gazette text unit (no standalone Act/Rule numbering)."
+                    ],
+                    text_hash=hashlib.sha256(joined_text.encode("utf-8")).hexdigest(),
+                )
+            )
+            if hindi_skipped_pages:
+                doc_warnings.append(
+                    f"Skipped {len(hindi_skipped_pages)} Hindi-only Gazette pages "
+                    f"({hindi_skipped_pages[0]}-{hindi_skipped_pages[-1]}); parsed English statutory text "
+                    f"from page {p_start}-{p_end}"
+                )
+        else:
+            doc_warnings.append("Zero statutory provisions extracted; manual parser review required")
+
+        diagnostics = ParserDiagnostics(
+            document_id=document_id,
+            total_pages=extraction.total_pages,
+            processed_pages=processed_pages,
+            failed_pages=extraction.failed_pages,
+            skipped_pages=skipped_pages,
+            extracted_count=len(provisions),
+            duplicate_ids=duplicate_ids,
+            missing_headings=missing_headings,
+            suspiciously_long=suspiciously_long,
+            low_confidence=low_confidence,
+            pages_requiring_review=sorted(set(pages_requiring_review)),
+            warnings=doc_warnings,
+        )
+        return ParseResult(provisions=provisions, diagnostics=diagnostics)
+
     for page in extraction.pages:
         if page.extraction_status in {"failed", "needs_review"}:
             pages_requiring_review.append(page.page_number)
@@ -522,10 +642,15 @@ def parse_document_provisions(
             else:
                 # 1. Explicit "Section X:" or "Rule X:" format (e.g., unit tests or explicit headings)
                 m_kw = _RULE_KEYWORD_START_RE.match(line)
+                m_sub1 = _RULE_SUBRULE_COLON_START_RE.match(line)
                 if m_kw and _is_monotonic_candidate(m_kw.group(1), last_top_num):
                     matched_num = m_kw.group(1)
                     matched_heading = (m_kw.group(2) or "").strip() or None
                     matched_conf = 0.92
+                elif m_sub1 and _is_monotonic_candidate(m_sub1.group(1), last_top_num):
+                    matched_num = m_sub1.group(1)
+                    matched_heading = m_sub1.group(2).strip().rstrip(".")
+                    matched_conf = 0.93
                 else:
                     # 2. Inline Gazette / IndiaCode format: `43A. Heading.–Body` or `66A. [Omitted.]`
                     m_om = _ACT_OMITTED_START_RE.match(line)
@@ -598,7 +723,43 @@ def parse_document_provisions(
         )
     if skipped_pages and not hindi_skipped_pages:
         doc_warnings.append(f"Skipped front-matter/empty pages: {skipped_pages}")
-    if not provisions:
+    if not provisions and document_type in {"notification", "amendment_rules"}:
+        english_pages = [
+            page for page in extraction.pages
+            if page.page_number not in skipped_pages and page.character_count > 0
+        ]
+        if english_pages:
+            joined_text = "\n\n".join(
+                f"[PDF Page {p.page_number}]\n{p.normalized_text.strip()}"
+                for p in english_pages
+                if p.normalized_text.strip()
+            )
+            if joined_text:
+                p_start = min(p.page_number for p in english_pages)
+                p_end = max(p.page_number for p in english_pages)
+                label = "Full Notification Text" if document_type == "notification" else "Full Amendment Notification Text"
+                provisions.append(
+                    ParsedProvision(
+                        id=f"{document_id}_FULL_TEXT",
+                        document_id=document_id,
+                        provision_type=default_prov_type,
+                        provision_number="FULL_TEXT",
+                        heading=f"{label} (unsegmented Gazette instrument)",
+                        part_name=None,
+                        chapter_name=None,
+                        hierarchy_path=f"{document_type.upper()} / FULL_TEXT",
+                        full_text=joined_text,
+                        page_start=p_start,
+                        page_end=p_end,
+                        parse_confidence=0.60,
+                        parse_status="needs_review",
+                        warnings=[
+                            "Stored as a single searchable English Gazette text unit (no standalone Act/Rule numbering)."
+                        ],
+                        text_hash=hashlib.sha256(joined_text.encode("utf-8")).hexdigest(),
+                    )
+                )
+    elif not provisions:
         doc_warnings.append("Zero statutory provisions extracted; manual parser review required")
 
     diagnostics = ParserDiagnostics(
