@@ -94,10 +94,18 @@ function EvaluationPage() {
 
         <EvaluationRunControls
           dataset={datasetQuery.data}
+          datasetError={
+            datasetQuery.isError && datasetQuery.error instanceof Error
+              ? datasetQuery.error.message
+              : null
+          }
           isRunning={runMutation.isPending}
           isOffline={isOffline}
           onStartRun={(payload) => runMutation.mutate(payload)}
-          onRefreshRuns={() => void runsQuery.refetch()}
+          onRefreshRuns={() => {
+            void datasetQuery.refetch();
+            void runsQuery.refetch();
+          }}
         />
 
         {runMutation.isError && (

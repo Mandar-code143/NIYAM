@@ -36,7 +36,7 @@ class EvaluationCoordinator:
         case_ids: list[str] | None = None,
         include_llm: bool = False,
         enable_semantic: bool = True,
-        fixture_path: Path = DEFAULT_EVAL_FIXTURE,
+        fixture_path: Path | None = None,
         reports_dir: Path = DEFAULT_EVALUATIONS_DIR,
         embedding_service: EmbeddingService | None = None,
         vector_store: VectorStore | None = None,

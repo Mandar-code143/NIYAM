@@ -29,6 +29,22 @@ $FrontendErrLog = Join-Path $ProjectRoot "storage\frontend.stderr.log"
 
 Write-Host "`nStarting NIYAM Local Workstation..." -ForegroundColor Cyan
 
+function Test-PortInUse([int]$Port) {
+    try {
+        $conn = Get-NetTCPConnection -LocalPort $Port -State Listen -ErrorAction SilentlyContinue
+        return ($null -ne $conn)
+    } catch {
+        return $false
+    }
+}
+
+if (Test-Path $PidFile) {
+    Write-Warning "Existing PID record found at $PidFile. Run .\stop.ps1 first if NIYAM is already running."
+}
+if ((Test-PortInUse $BackendPort) -or (Test-PortInUse $FrontendPort)) {
+    throw "Port $BackendPort or $FrontendPort is already in use. Stop the existing process or run .\stop.ps1 before launching NIYAM."
+}
+
 $BackendProc = Start-Process -FilePath $PythonExe `
     -ArgumentList "-m", "uvicorn", "app.main:app", "--app-dir", "backend", "--host", "127.0.0.1", "--port", "$BackendPort" `
     -WorkingDirectory $ProjectRoot `
@@ -36,12 +52,19 @@ $BackendProc = Start-Process -FilePath $PythonExe `
     -RedirectStandardError $BackendErrLog `
     -PassThru
 
-$FrontendProc = Start-Process -FilePath $NpmCmd.Source `
-    -ArgumentList "run", "dev", "--", "--port", "$FrontendPort" `
-    -WorkingDirectory $ProjectRoot `
-    -RedirectStandardOutput $FrontendOutLog `
-    -RedirectStandardError $FrontendErrLog `
-    -PassThru
+try {
+    $FrontendProc = Start-Process -FilePath $NpmCmd.Source `
+        -ArgumentList "run", "dev", "--", "--port", "$FrontendPort" `
+        -WorkingDirectory $ProjectRoot `
+        -RedirectStandardOutput $FrontendOutLog `
+        -RedirectStandardError $FrontendErrLog `
+        -PassThru
+} catch {
+    if ($BackendProc -and -not $BackendProc.HasExited) {
+        & taskkill /PID $BackendProc.Id /T /F | Out-Null
+    }
+    throw
+}
 
 $PidPayload = @{
     started_at    = (Get-Date).ToUniversalTime().ToString("o")
@@ -74,7 +97,23 @@ if (-not $Ready) {
 }
 
 $AppUrl = "http://localhost:$FrontendPort"
-Write-Host "[OK] Frontend starting at $AppUrl (PID $($FrontendProc.Id))" -ForegroundColor Green
+$FrontendReady = $false
+for ($i = 0; $i -lt 25; $i++) {
+    try {
+        $feResp = Invoke-WebRequest -Uri $AppUrl -UseBasicParsing -TimeoutSec 2
+        if ($feResp.StatusCode -ge 200 -and $feResp.StatusCode -lt 500) {
+            $FrontendReady = $true
+            break
+        }
+    } catch {
+        Start-Sleep -Seconds 1
+    }
+}
+if (-not $FrontendReady) {
+    Write-Warning "Frontend did not respond on $AppUrl within 25s. Check $FrontendErrLog."
+} else {
+    Write-Host "[OK] Frontend ready at $AppUrl (PID $($FrontendProc.Id))" -ForegroundColor Green
+}
 Write-Host "[INFO] Always open $AppUrl (not 127.0.0.1:$FrontendPort or LAN IP) so session cookies and CORS match."
 Write-Host "[INFO] Run .\stop.ps1 to stop both services cleanly."
 

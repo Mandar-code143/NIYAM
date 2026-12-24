@@ -345,7 +345,11 @@ def verify_claims_support(
     claims: list[tuple[str, list[str]]],
     valid_section_ids: set[str],
 ) -> list[ClaimVerificationResult]:
-    """Validate every substantive claim has at least one verified citation in the corpus."""
+    """Verify each claim links to >=1 verified retrieved source reference.
+
+    Note: This validates citation existence and retrieval-context linkage only, not independent
+    semantic legal entailment. Human legal verification remains required.
+    """
     verified: list[ClaimVerificationResult] = []
     for claim_text, raw_ids in claims:
         kept = [cid for cid in dict.fromkeys(raw_ids) if cid in valid_section_ids]

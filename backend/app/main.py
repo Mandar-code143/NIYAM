@@ -63,7 +63,7 @@ def create_app() -> FastAPI:
     application = FastAPI(
         title="NIYAM Statutory Legal Research API",
         description="Cited legal research assistant for Indian IT and Data Protection Law.",
-        version="0.1.0",
+        version=settings.app_version,
         lifespan=lifespan,
     )
 

@@ -1,346 +1,260 @@
-# NIYAM — Cited Legal Research Assistant for Indian IT & Data Protection Law (`v1.0.0`)
+# NIYAM — Cited Legal Research Assistant for Indian IT & Data Protection Law (`v1.0.1`)
 
-**NIYAM** is a local-first, role-isolated AI statutory legal research workstation designed for Indian Information Technology and Data Protection law. Every research response retrieves exact statutory provisions through hybrid search (exact statutory identifier lookup + SQLite FTS5 + ChromaDB semantic search fused via Reciprocal Rank Fusion), generates structured answers with a configurable LLM provider (Google Gemini or OpenAI-compatible APIs), and verifies every cited section against SQLite before persistence or display.
+**NIYAM** is a local-first, role-isolated AI statutory legal research workstation for law-firm associates working on Indian Information Technology and Data Protection law. Every research response retrieves statutory provisions using hybrid search (exact statutory identifier detection + SQLite FTS5 + local ChromaDB dense vector search fused via Reciprocal Rank Fusion), generates evidence-grounded answers using a configurable LLM provider (Google Gemini default or OpenAI-compatible APIs), and verifies every cited section against SQLite before persistence or display.
 
-> **Legal Scope Notice:** NIYAM is a statutory text research tool, not legal counsel. Automated citation verification checks that cited provision IDs exist in SQLite and appear in retrieved evidence; human legal verification remains essential.
+> **Legal Scope Notice:** NIYAM is a statutory text research aid, **not legal counsel**. Automated verification checks that cited provision IDs exist in SQLite and appeared in retrieved evidence; human legal verification remains essential.
 
 ---
 
-# CEHPOINT Reviewer Quick Start
+## 1. Problem Statement & Supported Legal Scope
 
-This source-only package (`NIYAM-CEHPOINT-SOURCE.zip`) contains application source code, dependency manifests, installation scripts, and documentation only — **no installed packages, no statutory PDF datasets, no evaluation fixtures/reports, and no downloaded model weights.**
+Law-firm associates researching Indian IT and data-protection obligations need exact statutory provisions, PDF page provenance, and honest refusals when evidence is missing — not unsupported paraphrases.
 
-### Installation Steps
+### Registered Official Statutory Corpus
 
-1. Extract `NIYAM-CEHPOINT-SOURCE.zip` to a local folder (Windows 10/11).
-2. Open **PowerShell** in the extracted project root (`NIYAM-CEHPOINT-SOURCE/`).
-3. Verify Python 3.10+ (`python --version`).
-4. Verify Node.js matches Vite `8.1.7` requirements (`^20.19.0 || >=22.12.0`): `node -v` and `npm -v`.
-5. Run the non-destructive installer (creates `.venv`, installs Python and npm dependencies, downloads & validates the 4 official Indian statutory PDFs from approved `.gov.in` / `.nic.in` sources, runs DB migrations, and builds FTS5 + ChromaDB indexes):
+The source-only ZIP does **not** bundle PDF files; `install.ps1` downloads and validates them from official `.gov.in` / `.nic.in` sources into `data/raw/`.
+
+| Document ID | Official Title | Type | Source Version (as declared by PDF) | Local Runtime File |
+| :--- | :--- | :--- | :--- | :--- |
+| `IT_ACT_2000` | Information Technology Act, 2000 | Act | India Code official compilation (header: *As on the 27th June, 2025*) | `data/raw/IT_ACT_2000.pdf` |
+| `DPDP_ACT_2023` | Digital Personal Data Protection Act, 2023 | Act | Gazette of India Extraordinary, Part II Sec. 1, No. 25 (11 Aug 2023); commencement tracked separately | `data/raw/DPDP_ACT_2023.pdf` |
+| `SPDI_RULES_2011` | IT (Reasonable Security Practices and Procedures and Sensitive Personal Data or Information) Rules, 2011 | Rules | G.S.R. 313(E), dated 11 April 2011 (under S. 43A, IT Act, 2000) | `data/raw/SPDI_RULES_2011.pdf` |
+| `DPDP_RULES_2025` | Digital Personal Data Protection Rules, 2025 | Rules | G.S.R. 846(E), dated 13 November 2025 (English pages parsed; Hindi pages skipped with warning) | `data/raw/DPDP_RULES_2025.pdf` |
+
+> **Scope & Currency Note:** NIYAM does **not** guess commencement dates or claim full current legal validity. Placeholder metadata exists for DPDP Act commencement notifications and IT Act amending enactments (`metadata_only_unverified`). Additional instruments such as the **IT (Intermediary Guidelines and Digital Media Ethics Code) Rules, 2021** and post-June 2025 amendments/corrigenda are **not yet indexed** in the preloaded corpus. Reviewers can upload additional PDF/HTML documents privately via `/ingestion`.
+
+---
+
+## 2. System Requirements & Measured Disk Footprint
+
+- **OS:** Windows 10 / 11 with PowerShell 5.1+ (provided `install.ps1`, `start.ps1`, `stop.ps1` target Windows).
+- **Python:** 3.10+ (`python --version`). Tested with **Python `3.10.11`**.
+- **Node.js & npm:** **`^20.19.0 || >=22.12.0`** (required by Vite `8.1.7` in `package-lock.json`; Node 18, 19, 20.18, 21, and 22.11 are rejected by `install.ps1`). Tested with **Node `v24.17.0`**.
+- **Network (initial setup):** Internet access required to install Python/npm packages, download the 4 official statutory PDFs from `.gov.in` / `.nic.in`, download the pinned 40-question evaluation dataset from `raw.githubusercontent.com`, and fetch the local embedding model (`sentence-transformers/all-MiniLM-L6-v2`) on first index/use.
+- **LLM API Key (optional for browsing/retrieval/retrieval-only evaluation; required for live AI answers & full-answer evaluation):** Google Gemini (`GEMINI_API_KEY`) or an OpenAI-compatible / local OpenAI endpoint.
+
+### Measured Installed Disk Usage (Development Reference)
+
+Measured directly on the tested Windows workstation (`1.63 GB` total — well below CEHPOINT's 6 GB review limit):
+
+| Component | Measured Size | Notes |
+| :--- | ---: | :--- |
+| `.venv/` (Python packages incl. PyTorch, ChromaDB, sentence-transformers, FastAPI) | `1,290.98 MB` | Re-created by `install.ps1` |
+| `node_modules/` | `272.70 MB` | Installed via `npm ci` |
+| Hugging Face cache (`all-MiniLM-L6-v2`) | `87.38 MB` | Downloaded at runtime |
+| `storage/` (SQLite DB + ChromaDB index + logs) | `6.79 MB` | Created at runtime |
+| `data/raw/` (4 official statutory PDFs) | `3.51 MB` | Downloaded & validated at runtime |
+| `.output/` (production Vite/Nitro build, if built) | `3.25 MB` | Generated only by `npm run build` |
+| `storage/evaluation/` (40-question dataset) | `~0.03 MB` | `29,528` bytes downloaded & SHA-256 verified |
+| **Total measured footprint** | **`~1.66 GB`** | **Leaves >4.3 GB margin under 6 GB** |
+
+---
+
+## 3. Quick Start — Clean Installation from Source-Only ZIP
+
+1. Extract `NIYAM-CEHPOINT-SOURCE.zip` and open **PowerShell** inside `NIYAM-CEHPOINT-SOURCE/`.
+2. Check prerequisites:
+
+   ```powershell
+   python --version
+   node -v
+   npm -v
+   ```
+
+3. Run the non-destructive installer:
 
    ```powershell
    powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1
    ```
 
-6. Open `.env`:
+   **What `install.ps1` does:**
+   - Validates PowerShell 5.1+, Python 3.10+, Node `^20.19.0 || >=22.12.0`, npm, required project files, and free disk space.
+   - Creates/reuses `.venv` and installs `backend\requirements.txt` (exact tested versions recorded in `backend\constraints.tested-py310.txt`).
+   - Runs `npm ci` from `package-lock.json` when `node_modules` is absent.
+   - Creates `.env` from `.env.example` **only if missing** (never overwrites an existing `.env`).
+   - Runs `scripts\bootstrap_install.py` to:
+     - Download and validate the 4 official PDFs into `data\raw\` (HTTPS/official-host allowlist, PDF signature, SHA-256).
+     - Apply forward-only SQLite migrations (`0001`..`0008`) to `storage\niyam.db`.
+     - Parse & ingest the 4 statutory documents and synchronize SQLite FTS5 (`sections_fts`, `chunks_fts`).
+     - Download `sentence-transformers/all-MiniLM-L6-v2` (if needed) and synchronize ChromaDB (`storage\chroma\`).
+     - Download and SHA-256-verify the runtime 40-question evaluation dataset into `storage\evaluation\day3_legal_evaluation_40.json`.
+
+   Verify installation health without reinstalling packages:
+
+   ```powershell
+   powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1 -CheckOnly
+   ```
+
+4. Configure `.env`:
 
    ```powershell
    notepad .env
    ```
 
-7. Add your own Google Gemini API key:
+   Set your Gemini key and enable reviewer demo access:
 
    ```env
+   LLM_PROVIDER=gemini
    GEMINI_API_KEY=YOUR_API_KEY
-   ```
-
-8. Enable restricted reviewer demo access (disabled by default):
-
-   ```env
+   GEMINI_MODEL=gemini-2.5-flash
    NIYAM_DEMO_MODE=true
    ```
 
-9. Save and close `.env`.
-10. Start the backend and frontend processes:
+   Save and close Notepad. (Leave `COOKIE_SECURE=false` and `ENABLE_LAN_CORS=false` for local `http://localhost:3000` testing.)
 
-    ```powershell
-    .\start.ps1
-    ```
+5. Start both services:
 
-11. Open **`http://localhost:3000`** in your browser (use `localhost`, not `127.0.0.1` or a LAN IP, so HTTP-only session cookies and CORS match).
-12. Click **"Continue as Reviewer"** on the **Reviewer Demo Access** panel.
+   ```powershell
+   .\start.ps1
+   ```
 
-> **No password required in demo mode.** When `NIYAM_DEMO_MODE=true`, clicking **Continue as Reviewer** calls `POST /api/auth/demo-login`, which creates/retrieves a single least-privilege `associate` account (`reviewer_demo`) using an unguessable discarded random hash and issues a standard HTTP-only session cookie + CSRF token. Live AI answer generation requires a valid `GEMINI_API_KEY`; statutory library browsing, document inspection, and local retrieval can be explored independently where supported.
+   `start.ps1` checks for port conflicts (`8000` / `3000`), starts FastAPI (`127.0.0.1:8000`) and TanStack Start (`localhost:3000`), polls both for readiness, and writes logs to `storage\backend.*.log` and `storage\frontend.*.log`.
 
----
+6. Open **`http://localhost:3000`** in your browser. *(Always use `http://localhost:3000` — not `127.0.0.1:3000` or a LAN IP — so HTTP-only cookies and loopback CORS match.)*
 
-### Page-by-Page Reviewer Walkthrough
+7. Click **"Continue as Reviewer"** on the **Reviewer Demo Access** panel.
 
-**1. Research — `/`**
-- Main cited legal research interface.
-- Ask statutory questions and inspect structured answers, retrieved evidence passages, verified canonical citations (with PDF page spans), and the full **Retrieval Trace** (`exact_identifier`, `fts5`, `semantic`, and `rrf` fusion).
-- Demonstrates honest refusal handling and closest candidate provisions when evidence is insufficient or out of scope.
-- **Sample answerable question:**
-  > *"What compensation liability applies under Section 43A of the Information Technology Act, 2000 when a body corporate fails to protect sensitive personal data?"*
-- **Sample refusal question:**
-  > *"What are the penalties under Section 999 of the Indian Penal Code?"*
-- Expected observations: the answerable question retrieves statutory evidence (including Section 43A of the IT Act, 2000) and, when `GEMINI_API_KEY` is configured, returns a structured answer with verified citations; the refusal question falls outside the indexed statutory corpus and should refuse honestly instead of inventing a penalty.
+8. Stop both services cleanly when finished:
 
-**2. Statutory Library — `/sources`**
-- Browse the four official statutory instruments (`IT_ACT_2000`, `DPDP_ACT_2023`, `SPDI_RULES_2011`, `DPDP_RULES_2025`) downloaded during installation.
-- Navigate Parts, Chapters, Sections, and Rules.
-- Search by provision number or topic and inspect original statutory text with PDF page provenance.
+   ```powershell
+   .\stop.ps1
+   ```
 
-**3. Ingestion — `/ingestion`**
-- Upload a sample `.pdf` or `.html` document (max 25 MB) or inspect official corpus ingestion status and warnings.
-- Custom uploads are strictly isolated to the uploading user (`private` visibility by default).
-- **Do not upload confidential legal documents** in the shared reviewer demo environment.
-
-**4. Matters — `/matters`**
-- Create a research matter to organize client/project legal research.
-- Review workspace structure and matter membership according to your role permissions.
-
-**5. Threads — `/threads`**
-- Revisit saved research conversations.
-- Inspect pinned statutory provisions and answers.
-- Open printable research note views directly from any thread.
-
-**6. Print Views — `/threads/$threadId/print` & `/matters/$matterId/print`**
-- Print-ready views for exporting clean **Thread Research Notes** and **Matter Research Notes** (via browser Print / Save as PDF).
-
-**7. LLM Settings & Usage — `/settings`**
-- Inspect active provider (`gemini` default), model (`gemini-2.5-flash`), timeout, and masked API key (actual key values are never exposed).
-- Review persisted real usage and latency metrics (`llm_usage_logs`).
-
-**8. Evaluation — `/evaluation`**
-- Displays evaluation modes (`retrieval_only`, `selected_cases`, `full_answer`) and explains how `overall_citation_accuracy` and the CEHPOINT >= 80% target are measured.
-- **Honest package note:** Evaluation fixture datasets (`backend/tests/fixtures/`) and previously generated reports (`reports/`) are intentionally excluded from the CEHPOINT source-only ZIP. Re-running benchmark/evaluation suites requires supplying those fixture datasets separately.
-
-**9. Authentication & Roles — `/login`, `/setup`, `/admin/users`**
-- In reviewer demo mode (`NIYAM_DEMO_MODE=true`), the demo reviewer account has strictly **`associate`** privileges.
-- Administrator-only routes (`/admin/users`) and Administrator-only APIs (`/api/auth/users`, `/api/ingestion/run`, `/api/retrieval/reindex`) remain restricted (`403 Forbidden`).
-- First-run Administrator setup (`/setup`, `POST /api/auth/setup`) is disabled while `NIYAM_DEMO_MODE=true` so no one can claim Administrator access on a demo instance, and remains unchanged when `NIYAM_DEMO_MODE=false`.
-- After signing in as the reviewer, a persistent warning banner displays: *"Reviewer Demo Account — Shared assessment environment. Please do not upload confidential documents."*
-
----
-
-### Technical Architecture Overview
-
-- **Frontend:** React 19, TypeScript, TanStack Start / Router, TanStack Query, Vite `8.1.7`, Tailwind CSS v4, Radix UI.
-- **Backend:** Python 3.10+, FastAPI, Pydantic v2, SQLAlchemy 2 (`uvicorn`).
-- **Structured Storage:** SQLite (`storage/niyam.db`) with WAL-friendly pragmas, foreign keys, and tracked forward-only migrations (`0001`..`0008`).
-- **Lexical Retrieval:** SQLite FTS5 (`sections_fts` + `chunks_fts`) plus exact section/rule identifier lookup.
-- **Semantic Retrieval:** ChromaDB (`storage/chroma/`) with local `sentence-transformers/all-MiniLM-L6-v2` embeddings.
-- **Fusion:** Reciprocal Rank Fusion (RRF) combining exact, lexical, and semantic rankings.
-- **Generation:** Configurable LLM provider via `google-genai` (Gemini default) or OpenAI-compatible APIs (`openai`).
-- **Verification & Safety:** `verify_citations()` checks existence and retrieval provenance; `verify_claims_support()` tracks per-claim citation linkage; refusal logic rejects out-of-scope or unsupported queries.
-- **Security & Auth:** Argon2id password hashing, HTTP-only `SameSite=Lax` session cookies, `X-CSRF-Token` validation, `Origin`/`Referer` checks, IP-based rate limiting, HTML sanitization, and SSRF protections.
-
----
-
-### Limitations
-
-- Windows 10/11 is required for the provided PowerShell installer (`install.ps1`), launcher (`start.ps1`), and stop script (`stop.ps1`).
-- Internet connectivity is required during initial setup to install Python/npm packages, download the 4 official statutory PDFs from `.gov.in` / `.nic.in`, and fetch the embedding model weights (`sentence-transformers/all-MiniLM-L6-v2`) when first needed.
-- A valid `GEMINI_API_KEY` (or configured OpenAI-compatible provider) is required for live AI answer generation.
-- The 4 official statutory PDFs are **not bundled** in `NIYAM-CEHPOINT-SOURCE.zip`; they are downloaded and validated during installation.
-- Embedding model weights are **not bundled** in `NIYAM-CEHPOINT-SOURCE.zip`; they are downloaded on first index/use.
-- Evaluation datasets (`backend/tests/fixtures/`), historical reports (`reports/`), and audit documents are **not bundled** in `NIYAM-CEHPOINT-SOURCE.zip`.
-- NIYAM is a statutory text research aid, **not legal advice**.
-
----
-
-### Creating the CEHPOINT Source-Only ZIP
-
-```powershell
-.\.venv\Scripts\python.exe scripts\package_cehpoint_source.py
-```
-
-Outputs `dist/NIYAM-CEHPOINT-SOURCE.zip`, `dist/NIYAM-CEHPOINT-SOURCE.sha256`, and `dist/NIYAM-CEHPOINT-SOURCE-MANIFEST.json` with secret scanning and archive verification.
-
----
-
-## 1. Key Capabilities (`v1.0.0`)
-
-- **Authenticated Multi-User & Role Isolation:** Argon2id password hashing, HTTP-only session cookies, `X-CSRF-Token` + `Origin` checks, sliding-window login rate limiting, closed self-registration, one-time first-run Administrator initialization (`/setup`), and Administrator user management (`/admin/users`).
-- **Four Primary Official Indian Statutory Instruments:** Pre-verified Government PDFs (`IT_ACT_2000`, `DPDP_ACT_2023`, `SPDI_RULES_2011`, `DPDP_RULES_2025`) parsed into `209` provisions and `237` section-aware chunks with PDF page provenance.
-- **Custom PDF / HTML Ingestion & Official HTTPS URL Import:** Authorized upload (`POST /api/documents/upload`) and official `.gov.in` / `.nic.in` HTTPS import (`POST /api/documents/import-url`) with HTML script/attribute sanitization, SSRF private-IP DNS blocking, automatic FTS5 + ChromaDB indexing, and private upload isolation.
-- **Hybrid Legal Retrieval & RRF Fusion:** Combines exact section/rule identifier detection, SQLite FTS5 (`sections_fts` + `chunks_fts`), and local ChromaDB dense vector search (`sentence-transformers/all-MiniLM-L6-v2`) with Reciprocal Rank Fusion.
-- **Citation Verification & Honest Refusal:** Rejects unverified or unretrieved citations (`verify_citations()`), computes per-claim support (`verify_claims_support()`), and returns closest relevant candidate provisions instead of hallucinating when evidence is inadequate or out of scope.
-- **Matter Workspaces, Threads, Pinning & Printable Notes:** Organize private research threads inside legal matters (`/matters`), pin answers and statutory provisions (`/threads`), and export clean printable research briefs (`/threads/$threadId/print`, `/matters/$matterId/print`).
-- **Configurable LLM Providers & Telemetry:** Supports `gemini`, `openai_compatible`, and `local_openai` via `.env`, masks secrets on `/settings`, and persists real usage metrics (`llm_usage_logs`) without fabricating zero token counts.
-- **Reproducible 40-Question Evaluation Suite:** Supports `retrieval_only`, `selected_cases`, and `full_answer` (computing `overall_citation_accuracy` and checking the CEHPOINT >= 80% target without polluting user threads), plus JSON/CSV exports on `/evaluation`.
-
----
-
-## 2. System Architecture
-
-| Layer                  | Technologies                                                                                 | Address / Path                        |
-| :--------------------- | :------------------------------------------------------------------------------------------- | :------------------------------------ |
-| **Frontend UI**        | React 19, TypeScript, TanStack Start/Router, TanStack Query, Vite, Tailwind CSS v4, Radix UI | `http://localhost:3000` (`src/`)      |
-| **Backend API**        | Python 3.10+, FastAPI, Pydantic v2, SQLAlchemy 2, SQLite (WAL + `PRAGMA foreign_keys=ON`)    | `http://127.0.0.1:8000` (`backend/`)  |
-| **Document Parsing**   | PyMuPDF (`pymupdf`), BeautifulSoup4 (`bs4` + `lxml`)                                         | `backend/app/services/ingestion/`     |
-| **Hybrid Search**      | SQLite FTS5, `sentence-transformers/all-MiniLM-L6-v2`, ChromaDB, RRF                         | `backend/app/services/retrieval/`     |
-| **LLM Providers**      | Google Gen AI SDK (`google-genai`), OpenAI Python SDK (`openai`)                             | `backend/app/services/generation/`    |
-| **Database & Indexes** | Tracked migrations `0001`..`0008` in SQLite; local Chroma collection                         | `storage/niyam.db`, `storage/chroma/` |
-
-Frontend and backend run as separate local processes. Browser code communicates with the backend via `VITE_API_BASE_URL` (`http://127.0.0.1:8000/api`) with `credentials: "include"` and never receives API keys.
-
----
-
-## 3. Statutory Corpus
-
-| ID                | Title                                                                                                    | Document Type | Preloaded Pages / Provisions                                                    |
-| :---------------- | :------------------------------------------------------------------------------------------------------- | :------------ | :------------------------------------------------------------------------------ |
-| `IT_ACT_2000`     | Information Technology Act, 2000                                                                         | Act           | 44 PDF pages                                                                    |
-| `DPDP_ACT_2023`   | Digital Personal Data Protection Act, 2023                                                               | Act           | 21 PDF pages                                                                    |
-| `SPDI_RULES_2011` | IT (Reasonable Security Practices and Procedures and Sensitive Personal Data or Information) Rules, 2011 | Rules         | 5 PDF pages                                                                     |
-| `DPDP_RULES_2025` | Digital Personal Data Protection Rules, 2025                                                             | Rules         | 41 PDF pages (English statutory pages parsed; Hindi pages skipped with warning) |
-
-All custom user-uploaded PDFs/HTMLs are stored separately under `data/uploads/<DOC_ID>/` with UUID document identifiers and private visibility by default.
-
----
-
-## 4. Prerequisites (Windows)
-
-- **OS:** Windows 10 / 11 with PowerShell 5.1+
-- **Python:** 3.10 or 3.11+ (`python --version`)
-- **Node.js & npm:** Node `^20.19.0 || >=22.12.0` (required by Vite `8.1.7` in `package-lock.json`; verify with `node -v`, `npm -v`)
-- **Disk Space:** At least 2 GB free for `.venv`, `node_modules`, and the local embedding model
-- **LLM API Key (Optional for offline browsing/retrieval; required for live answer generation):** Google Gemini key (`GEMINI_API_KEY`) or an OpenAI-compatible key (`LLM_API_KEY` + `LLM_BASE_URL`)
-
----
-
-## 5. One-Command Automated Installation
-
-From the repository root:
-
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1
-```
-
-Or double-click / run `install.bat`.
-
-What `install.ps1` does (non-destructively):
-
-1. Validates PowerShell, Python `>=3.10`, Node.js, npm, required project files, and free disk space.
-2. Creates/reuses a dedicated `.venv` (unless an active `$env:VIRTUAL_ENV` exists or `-UseGlobalPython` is explicitly passed) and installs `backend\requirements.txt`.
-3. Runs `npm ci` when `node_modules` is absent.
-4. Creates `.env` from `.env.example` **only if `.env` does not exist** (never overwrites existing API keys).
-5. Verifies the 4 official PDFs in `data/raw/`, applies forward-only DB migrations (`0001`..`0008`), bootstraps/verifies the SQLite corpus, and synchronizes FTS5 + ChromaDB.
-
-Verify health without reinstalling packages:
-
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1 -CheckOnly
-```
-
----
-
-## 6. Configuration (`.env`)
-
-Copy `.env.example` to `.env` if needed and set your LLM key on the server side only:
-
-```env
-# Backward-compatible Gemini configuration (default)
-LLM_PROVIDER=gemini
-GEMINI_API_KEY=your_gemini_api_key_here
-GEMINI_MODEL=gemini-2.5-flash
-
-# Optional generic override / OpenAI-compatible / Local OpenAI server
-# LLM_PROVIDER=openai_compatible
-# LLM_BASE_URL=https://api.openai.com/v1
-# LLM_API_KEY=
-# LLM_MODEL=gpt-4o-mini
-# LLM_TIMEOUT_SECONDS=60
-
-# Local database, uploads, vector store & security
-DATABASE_URL=sqlite:///./storage/niyam.db
-CHROMA_PERSIST_DIR=storage/chroma
-UPLOAD_DIR=data/uploads
-ENABLE_LAN_CORS=false
-VITE_API_BASE_URL=http://127.0.0.1:8000/api
-```
-
----
-
-## 7. Launching & Stopping NIYAM
-
-### Recommended (One-Command Launch)
-
-```powershell
-.\start.ps1
-```
-
-Then open **`http://localhost:3000`** in your browser. To stop both processes cleanly:
-
-```powershell
-.\stop.ps1
-```
-
-### Manual Launch (Two Terminals)
+### Alternative Manual Launch (Two Terminals)
 
 Terminal 1 (Backend):
-
 ```powershell
 .\.venv\Scripts\python.exe -m uvicorn app.main:app --app-dir backend --host 127.0.0.1 --port 8000
 ```
 
 Terminal 2 (Frontend):
-
 ```powershell
 npm run dev -- --port 3000
 ```
 
-> **Important Browser Origin Note:** Always access the UI via **`http://localhost:3000`** (not `http://192.168.x.x:3000`), so HTTP-only cookies and loopback CORS (`ENABLE_LAN_CORS=false`) match cleanly.
+---
+
+## 4. Configuration Reference (`.env`)
+
+All keys remain strictly server-side; browser code never receives API keys and communicates only via `VITE_API_BASE_URL` with `credentials: "include"`.
+
+| Variable | Default | Purpose |
+| :--- | :--- | :--- |
+| `LLM_PROVIDER` | `gemini` | `gemini`, `openai_compatible`, or `local_openai` |
+| `GEMINI_API_KEY` | *(empty)* | Google Gemini API key (required for live Gemini answers) |
+| `GEMINI_MODEL` | `gemini-2.5-flash` | Gemini model name |
+| `LLM_BASE_URL` | *(empty)* | Base URL for `openai_compatible` or `local_openai` (e.g. `https://api.openai.com/v1`) |
+| `LLM_API_KEY` | *(empty)* | Generic API key override (optional for `local_openai`) |
+| `LLM_MODEL` | `gemini-2.5-flash` | Generic model override |
+| `LLM_TIMEOUT_SECONDS` | `45` | Request timeout (1–300 seconds) |
+| `NIYAM_DEMO_MODE` | `false` | Opt-in restricted `associate` reviewer demo access (`true` for assessment review) |
+| `DATABASE_URL` | `sqlite:///./storage/niyam.db` | SQLite database path |
+| `CHROMA_PERSIST_DIR` | `storage/chroma` | Local ChromaDB vector store path |
+| `UPLOAD_DIR` | `data/uploads` | Isolated user-uploaded PDF/HTML storage |
+| `EVAL_FIXTURE_PATH` | `storage/evaluation/day3_legal_evaluation_40.json` | Runtime 40-question evaluation dataset path |
+| `EMBEDDING_MODEL` | `sentence-transformers/all-MiniLM-L6-v2` | Local CPU embedding model |
+| `ENABLE_LAN_CORS` | `false` | Set `true` only to allow private LAN origins |
+| `COOKIE_SECURE` | `false` | Keep `false` on local HTTP; set `true` behind HTTPS reverse proxy |
+| `VITE_API_BASE_URL` | `http://localhost:8000/api` | Browser API base URL |
 
 ---
 
-## 8. First-Run Setup, Authentication & User Isolation
+## 5. Authentication & Roles (Demo Mode vs. Normal Mode)
 
-1. On a fresh database, visiting `http://localhost:3000` redirects automatically to `/setup`.
-2. Create the initial **Administrator** account (minimum 10-character password). Any legacy pre-auth threads or answers in migrated databases are assigned to this first administrator — never exposed publicly.
-3. Once created, `/api/auth/setup` permanently locks (`409 setup_already_completed`).
-4. Sign in at `/login`, change passwords from the top-right user menu, or visit `/admin/users` (Administrators only) to create/disable Associate accounts.
-5. Associates only see their own private threads, private uploads, assigned matters, and personal LLM usage logs.
-
----
-
-## 9. Using NIYAM's Core Workspaces
-
-- **Research (`/`):** Filter by Matter and Thread, run statutory queries, inspect Retrieval Trace (`exact_identifier`, `fts5`, `semantic`, `rrf`), inspect verified canonical citations and PDF page spans, view Closest Candidate Provisions when NIYAM refuses, and pin answers or sections.
-- **Matters (`/matters`):** Create client/project legal matters, add team members, jump to matter-filtered threads, and generate printable Matter Research Notes (`/matters/<id>/print`).
-- **Threads (`/threads`):** Revisit saved research sessions, manage pinned answers/provisions, and export printable Thread Notes (`/threads/<id>/print`).
-- **Statutory Library (`/sources`):** Browse hierarchical Parts, Chapters, Sections, Rules, and Schedules across the 4 official instruments plus any uploaded documents you own, and search provisions across all accessible acts (`GET /api/library/search`).
-- **Ingestion & Custom Upload (`/ingestion`):** Re-verify the 4 official sources or upload new `.pdf`/`.html` files (max 25 MB) or import from official `.gov.in`/`.nic.in` HTTPS URLs. Unnumbered documents persist honestly as `needs_review`.
-- **LLM Settings & Usage (`/settings`):** Inspect validated provider settings (with masked API keys) and view persisted token counts (`null` if omitted by provider), latency, and error categories.
-- **Evaluation (`/evaluation`):** Inspect dataset cases, trigger `retrieval_only`, `selected_cases`, or `full_answer` runs, compare runs cleanly, and export JSON/CSV reports.
+- **Reviewer Demo Mode (`NIYAM_DEMO_MODE=true`):**
+  - The `/login` page displays **Reviewer Demo Access** with a **"Continue as Reviewer"** button (no username or password required).
+  - Clicking it calls `POST /api/auth/demo-login`, which idempotently provisions a single **`associate`** account (`reviewer_demo` / `reviewer.demo@local.invalid`) with a random discarded Argon2id hash (no hardcoded password anywhere).
+  - First-run Administrator setup (`/setup` and `POST /api/auth/setup`) is **blocked (`403`)** while demo mode is enabled so no one can claim Administrator privileges.
+  - `/admin/users` and Administrator-only APIs (`GET/POST/PATCH /api/auth/users`, `POST /api/ingestion/run`, `POST /api/retrieval/reindex`) return **`403 Forbidden`**.
+  - After login, a persistent banner warns: *"Reviewer Demo Account — Shared assessment environment. Please do not upload confidential documents."*
+  - Session cookies remain HTTP-only (`SameSite=Lax`), and `X-CSRF-Token`, `Origin` validation, and IP rate limiting remain active.
+- **Normal Mode (`NIYAM_DEMO_MODE=false`, default):**
+  - `POST /api/auth/demo-login` returns **`404`**, and no demo button appears.
+  - On a fresh database, visiting `http://localhost:3000` redirects to `/setup` to create the initial **Administrator** account (minimum 10 characters, letters + digits). Once created, `/api/auth/setup` permanently locks (`409`).
+  - Administrators manage Associate accounts at `/admin/users`. Associates see only their own private threads, private uploads, assigned matters, and personal LLM usage logs.
 
 ---
 
-## 10. Running Evaluation & Preparing the Day 5 Legal Audit
+## 6. Page-by-Page Reviewer & Demonstration Walkthrough
 
-Validate the 40-question evaluation dataset:
+Use this sequence to review every feature (and as a concise **5–8 minute demonstration** outline):
 
-```powershell
-python scripts\validate_day3_evaluation_set.py
-```
-
-Run reproducible retrieval evaluation (`40` questions, zero LLM cost):
-
-```powershell
-python scripts\run_evaluation.py --mode retrieval-only
-```
-
-Run full-answer evaluation (requires live configured LLM provider):
-
-```powershell
-python scripts\run_evaluation.py --mode full-answer
-```
-
-Generate the 20-question Day 5 manual legal review worksheet (`human_review.status` remains strictly `pending` until a human reviews each item):
-
-```powershell
-python scripts\prepare_day5_audit_worksheet.py
-```
-
-### Citation Accuracy Interpretation
-
-- **`retrieval_only` mode** measures retrieval quality (`Primary Recall@5`, `Primary Recall@8`, `MRR`, `nDCG@5`) and refusal accuracy. It **does not** generate LLM answers, so `citation_existence_rate` and `overall_citation_accuracy` are reported as `null` / `N/A`.
-- **`full_answer` mode** executes real LLM generation over answerable cases, validates every cited `section_id` against SQLite, verifies relevance against expected primary/secondary provisions, and checks per-claim citation linkage. To meet the **CEHPOINT >= 80% citation accuracy target**, a citation must both exist in the corpus and support a relevant statutory claim (`overall_citation_accuracy`).
+1. **Research (`/`)**
+   - Filter by Matter/Thread and run an answerable statutory question:
+     > *"What compensation liability applies under Section 43A of the Information Technology Act, 2000 when a body corporate fails to protect sensitive personal data?"*
+   - Inspect the structured answer, verified citations (with PDF page provenance and source drawer), per-claim source-reference linkage, and **Retrieval Trace** (`exact_identifier`, `fts5`, `semantic`, `rrf`).
+   - Run an out-of-scope refusal question:
+     > *"What are the penalties under Section 999 of the Indian Penal Code?"*
+   - Observe the honest refusal explaining why evidence is unavailable and closest candidate provisions clearly labeled as suggestions (not answers).
+2. **Statutory Library (`/sources`)**
+   - Browse the 4 official instruments downloaded during installation across Parts, Chapters, Sections, Rules, and Schedules.
+   - Search by section/rule identifier or keyword and inspect full statutory text with page provenance and official URL.
+3. **Ingestion (`/ingestion`)**
+   - Upload a sample `.pdf` or `.html` document (max 25 MB) or import from an official `.gov.in` / `.nic.in` HTTPS URL (SSRF private-IP DNS blocking + HTML script/event sanitization).
+   - Custom uploads default to `private` ownership; unstructured documents persist honestly as `needs_review`. *(Do not upload confidential documents in shared demo mode.)*
+4. **Matters (`/matters`)**
+   - Create a legal research matter, inspect associated threads, and verify permission scoping.
+5. **Threads (`/threads`) & Print Views**
+   - Reopen persisted research conversations, pin answers or statutory provisions, and open printable research briefs at **`/threads/$threadId/print`** and **`/matters/$matterId/print`** (use browser Print / Save as PDF).
+6. **LLM Settings & Usage (`/settings`)**
+   - Inspect active provider, model, timeout, and masked API key (real secrets are never returned).
+   - Review persisted `llm_usage_logs` (`prompt_tokens`, `completion_tokens`, `total_tokens` shown as `null`/unavailable when omitted by the provider — never fabricated zeros — plus retrieval/generation/total latency and redacted error categories).
+7. **Evaluation (`/evaluation`)**
+   - Inspect dataset ID, version, case count (`40`), and verified SHA-256.
+   - Run `retrieval_only` (zero LLM quota), `selected_cases`, or `full_answer` (consumes API quota; isolated from user threads), compare runs, and export JSON/CSV reports.
+8. **Admin Users (`/admin/users`)**
+   - Verify it is restricted (`403`) for the Associate demo reviewer.
 
 ---
 
-## 11. Running Automated Tests
+## 7. Runtime Evaluation Dataset Provisioning & Metrics
 
-Backend tests (use `-c backend\pytest.ini`):
+The validated 40-question evaluation dataset (`day3_legal_evaluation_40.json`, 6 categories: 8 exact identifier, 10 conceptual paraphrase, 8 cross-instrument, 6 definitions/schedules, 4 ambiguous, 4 out-of-scope) is **excluded from the source-only ZIP** and provisioned at runtime during `install.ps1`.
 
+- **Pinned immutable source:** `https://raw.githubusercontent.com/Mandar-code143/Niyam-1/b629b1c960806cc6ddc1d583634b3cfa19dff571/backend/tests/fixtures/day3_legal_evaluation_40.json`
+- **Expected SHA-256:** `5dee35f1a66ece1b9e3f619ff86f55c28ac8c0c48d2b5e6f981aee950913f869`
+- **Runtime destination:** `storage/evaluation/day3_legal_evaluation_40.json` (29,528 bytes)
+- **Generated reports:** `reports/evaluations/`
+
+**Download / verify / recover manually:**
 ```powershell
-python -m pytest -c backend\pytest.ini backend\tests -v
+.\.venv\Scripts\python.exe scripts\bootstrap_evaluation_data.py
+.\.venv\Scripts\python.exe scripts\validate_day3_evaluation_set.py
+```
+
+**Run CLI evaluations:**
+```powershell
+# Retrieval-only (40 questions, zero LLM cost; citation accuracy reported as null / N/A)
+.\.venv\Scripts\python.exe scripts\run_evaluation.py --mode retrieval-only
+
+# Selected cases with optional LLM check
+.\.venv\Scripts\python.exe scripts\run_evaluation.py --mode selected-cases --cases D3-001,D3-025 --include-llm
+
+# Full-answer evaluation (consumes Gemini quota; checks CEHPOINT >= 80% target)
+.\.venv\Scripts\python.exe scripts\run_evaluation.py --mode full-answer --delay-seconds 5
+```
+
+- **`retrieval_only`** measures `Primary Recall@5`, `Primary Recall@8`, `MRR`, `nDCG@5`, and refusal accuracy. Citation existence/accuracy is reported as **`null` / `N/A`** because no LLM answer was generated.
+- **`full_answer`** invokes the configured LLM on non-refused cases, verifies every citation against SQLite and retrieved evidence, evaluates relevance against expected primary/secondary provisions, and computes `overall_citation_accuracy` against the **`>= 80%`** target.
+- If the runtime dataset is missing or corrupted, `GET /api/evaluation/dataset` returns `404` / `422` with the exact recovery command, and `/evaluation` displays an unavailable banner instead of pretending 40 cases are loaded.
+
+---
+
+## 8. Running Automated Tests & Build Checks
+
+Backend suite (uses synthetic fixtures under `tmp_path` so it runs cleanly even without excluded repo fixtures):
+```powershell
+.\.venv\Scripts\python.exe -m pytest -c backend\pytest.ini backend\tests -v
+```
+
+Optional live paid Gemini integration test:
+```powershell
+$env:GEMINI_API_KEY="YOUR_API_KEY"
+$env:RUN_LIVE_GEMINI_TESTS="1"
+.\.venv\Scripts\python.exe -m pytest -c backend\pytest.ini backend\tests\test_gemini_integration_optional.py -v
 ```
 
 Frontend tests, TypeScript check, ESLint, and production build:
-
 ```powershell
 npm test
 npx tsc --noEmit
@@ -350,25 +264,40 @@ npm run build
 
 ---
 
-## 12. Logs, Backup & Recovery, and Troubleshooting
+## 9. Architecture & Security Summary
 
-- **Application & Usage Logs:** Runtime stdout/stderr logs started via `start.ps1` write to `storage\backend.stdout.log`, `storage\backend.stderr.log`, `storage\frontend.stdout.log`, and `storage\frontend.stderr.log`. LLM token counts (`null` when omitted by a provider), latency (`retrieval_latency_ms`, `generation_latency_ms`, `total_latency_ms`), and redacted error categories persist in `llm_usage_logs` and appear on `/settings`.
-- **Backup & Recovery:** Stop NIYAM (`.\stop.ps1`), then copy `storage\niyam.db`, `data\uploads\`, `reports\`, and `.env` (stored securely) to backup storage. `storage\chroma\` is a derived cache and can always be rebuilt from SQLite using `POST /api/retrieval/reindex`.
-- **Troubleshooting:**
-  - _Backend appears offline in browser:_ Always open `http://localhost:3000` (not `192.168.x.x:3000`) so HTTP-only cookies and loopback CORS (`ENABLE_LAN_CORS=false`) match cleanly.
-  - _Gemini `429` or `503` errors during 40-question evaluation:_ Re-run `python scripts\run_evaluation.py --mode full-answer --delay-seconds 5` or configure an OpenAI-compatible provider via `.env`.
+- **Frontend:** React 19, TypeScript, TanStack Start / Router, TanStack Query, Vite `8.1.7`, Tailwind CSS v4, Radix UI.
+- **Backend:** Python 3.10+, FastAPI, Pydantic v2, SQLAlchemy 2, SQLite (foreign keys enabled, tracked migrations `0001`..`0008`).
+- **Hybrid Retrieval:** Exact statutory identifier detection + SQLite FTS5 (`sections_fts`, `chunks_fts`) + local ChromaDB (`storage/chroma/`) dense vectors (`sentence-transformers/all-MiniLM-L6-v2`) fused via Reciprocal Rank Fusion (`rrf`).
+- **Verification & Safety:** `verify_citations()` rejects missing, mismatched, unretrieved, or invalid-page citations; `verify_claims_support()` verifies source-reference linkage (not independent semantic legal entailment); prompt templates treat retrieved statutory text as untrusted data to resist prompt injection.
+- **Security Controls:** Argon2id password hashing, HTTP-only session cookies, `X-CSRF-Token` validation, `Origin`/`Referer` allowlisting, sliding-window IP rate limiting, HTML tag/attribute/URI sanitization, and SSRF protection (HTTPS-only, official host allowlist, redirect hop validation, private/loopback/reserved IP DNS blocking).
+- **Backup & Recovery:** Run `.\stop.ps1`, then copy `storage\niyam.db`, `storage\evaluation\`, `data\uploads\`, `reports\`, and `.env` (securely). `storage\chroma\` is a derived cache rebuildable via `POST /api/retrieval/reindex` (Administrator).
+- **On-Premises Hardening:** If deploying internally for a team, place FastAPI (`127.0.0.1:8000`) and `node .output/server/index.mjs` behind a TLS reverse proxy, set `COOKIE_SECURE=true`, `NIYAM_DEMO_MODE=false`, `ENABLE_LAN_CORS=false`, and restrict `CORS_ORIGINS` and NTFS permissions on `.env` and `storage\niyam.db`.
 
 ---
 
-## 13. Security, Deployment, Release Packaging & Uninstallation
+## 10. Logs, Troubleshooting & Building the Source-Only ZIP
 
-- See `docs/SECURITY.md` for full threat-model boundaries, Argon2id/CSRF/Origin details, HTML sanitization, and SSRF protections, and `docs/DAY5_DEPLOYMENT_GUIDE.md` for private on-premises deployment behind a TLS reverse proxy.
-- Build a clean distribution archive (excludes `.env`, `storage/`, `data/uploads/`, `.venv/`, `node_modules/`, and `.db` files):
+- **Logs:** `storage\backend.stdout.log`, `storage\backend.stderr.log`, `storage\frontend.stdout.log`, `storage\frontend.stderr.log` (API keys are automatically redacted in app logs).
+- **Backend appears offline:** Confirm you opened **`http://localhost:3000`** (not `127.0.0.1:3000` or LAN IP) and check `storage\backend.stderr.log`.
+- **Evaluation dataset missing:** Run `.\.venv\Scripts\python.exe scripts\bootstrap_evaluation_data.py`.
+- **Gemini `429` / `503` during full-answer evaluation:** Re-run with `--delay-seconds 5` or switch to an OpenAI-compatible provider in `.env`.
+- **Safe uninstall** (preserves `.env`, `storage\`, `data\uploads\`, `reports\` unless `-RemoveUserData` is passed):
   ```powershell
-  python scripts\package_release.py
+  powershell -NoProfile -ExecutionPolicy Bypass -File .\uninstall.ps1
   ```
-  Outputs `dist/NIYAM-v1.0.0.zip`, `dist/NIYAM-v1.0.0.sha256`, and `dist/RELEASE_MANIFEST.json`.
-- Safe uninstall (preserves `.env`, `storage/`, `data/uploads/`, and `reports/` unless `-RemoveUserData` is explicitly passed):
+- **Rebuild CEHPOINT source-only ZIP** (outputs `dist\NIYAM-CEHPOINT-SOURCE.zip`, `.sha256`, and `-MANIFEST.json`):
   ```powershell
-  powershell -NoProfile -ExecutionPolicy Bypass -File uninstall.ps1
+  .\.venv\Scripts\python.exe scripts\package_cehpoint_source.py
   ```
+
+---
+
+## 11. Known Limitations
+
+- Windows 10/11 is required for the provided PowerShell lifecycle scripts (`install.ps1`, `start.ps1`, `stop.ps1`, `uninstall.ps1`).
+- Internet access is required during first-time setup to install dependencies, download official PDFs, download the evaluation dataset, and fetch `sentence-transformers/all-MiniLM-L6-v2`.
+- Live AI answer generation requires a valid `GEMINI_API_KEY` (or configured OpenAI-compatible endpoint).
+- The preloaded corpus covers 4 official instruments (`IT_ACT_2000`, `DPDP_ACT_2023`, `SPDI_RULES_2011`, `DPDP_RULES_2025`); IT Intermediary Guidelines Rules 2021, DPDP commencement notifications/corrigenda, and post-June 2025 IT Act amendments are not yet indexed.
+- `verify_claims_support()` verifies citation-to-retrieved-evidence linkage, not independent semantic legal entailment; human legal review remains required.
+- NIYAM is a statutory research aid, **not legal advice**.

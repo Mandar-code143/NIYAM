@@ -84,7 +84,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       queryClient.setQueryData(["auth-status"], {
         setup_required: false,
         demo_mode: statusQuery.data?.demo_mode ?? false,
-        app_version: statusQuery.data?.app_version ?? "1.0.0",
+        app_version: statusQuery.data?.app_version ?? "1.0.1",
       });
       queryClient.setQueryData(["auth-me"], {
         user: nextUser,

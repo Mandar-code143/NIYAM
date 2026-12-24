@@ -29,8 +29,12 @@ class BootstrapReport:
     section_count: int = 0
     chunk_count: int = 0
     fts5_in_sync: bool = False
+    embedding_model_status: str = "pending"
     vector_index_status: str = "pending"
     indexed_chunk_count: int = 0
+    evaluation_dataset_status: str = "pending"
+    evaluation_dataset_cases: int = 0
+    evaluation_dataset_sha256: str | None = None
     corpus_hash: str = ""
     warnings: list[str] = field(default_factory=list)
     errors: list[str] = field(default_factory=list)
@@ -87,6 +91,7 @@ def run_bootstrap(
     *,
     allow_download: bool = True,
     skip_vector_index: bool = False,
+    skip_eval_dataset: bool = False,
     check_only: bool = False,
     settings_override=None,
 ) -> BootstrapReport:
@@ -328,11 +333,41 @@ def run_bootstrap(
                     )
 
             ret_status = vector_index_manager.get_retrieval_system_status(session, settings=cfg)
+            report.embedding_model_status = "loaded" if ret_status.model_loaded else ("available_unloaded" if ret_status.index_in_sync else "unavailable")
             if ret_status.degraded_mode and report.status == "completed":
                 report.status = "degraded"
                 for r in ret_status.degraded_reasons:
                     if r not in report.warnings:
                         report.warnings.append(r)
+
+        # Stage I: Runtime 40-question evaluation dataset provisioning (excluded from source-only ZIP)
+        if skip_eval_dataset:
+            report.evaluation_dataset_status = "skipped"
+            report.warnings.append(
+                "Evaluation dataset provisioning skipped (--skip-eval-dataset). "
+                "Run '.\\.venv\\Scripts\\python.exe scripts\\bootstrap_evaluation_data.py' to download it."
+            )
+        else:
+            scripts_dir = str(Path(__file__).resolve().parent)
+            if scripts_dir not in sys.path:
+                sys.path.insert(0, scripts_dir)
+            from bootstrap_evaluation_data import bootstrap_evaluation_dataset
+
+            eval_res = bootstrap_evaluation_dataset(
+                project_root=root,
+                allow_download=allow_download and not is_isolated_root,
+                check_only=check_only,
+            )
+            report.evaluation_dataset_status = eval_res.status
+            report.evaluation_dataset_cases = eval_res.total_cases
+            report.evaluation_dataset_sha256 = eval_res.actual_sha256
+            if eval_res.status not in {"present_valid", "downloaded"}:
+                if report.status == "completed":
+                    report.status = "degraded"
+                if eval_res.error:
+                    report.warnings.append(eval_res.error)
+                if eval_res.recovery:
+                    report.warnings.append(f"Evaluation dataset recovery: {eval_res.recovery}")
 
         return report
     finally:
@@ -350,7 +385,14 @@ def _print_human_summary(report: BootstrapReport) -> None:
     print(f"DB Schema Revision  : {report.migration_revision} (newly applied: {len(report.newly_applied_migrations)})")
     print(f"Corpus Records      : {report.document_count} docs, {report.section_count} provisions, {report.chunk_count} chunks")
     print(f"FTS5 Synchronized   : {report.fts5_in_sync}")
+    print(f"Embedding Model     : {report.embedding_model_status}")
     print(f"Vector Index Status : {report.vector_index_status} ({report.indexed_chunk_count} indexed chunks)")
+    print(
+        f"Evaluation Dataset  : {report.evaluation_dataset_status} "
+        f"({report.evaluation_dataset_cases} cases"
+        + (f", sha256 {report.evaluation_dataset_sha256[:12]}" if report.evaluation_dataset_sha256 else "")
+        + ")"
+    )
     if report.warnings:
         print("\nWarnings:")
         for w in report.warnings:
@@ -369,6 +411,7 @@ def main() -> int:
     parser.add_argument("--project-root", type=Path, default=DEFAULT_PROJECT_ROOT)
     parser.add_argument("--skip-download", action="store_true", help="Do not attempt network downloads if PDFs are missing.")
     parser.add_argument("--skip-vector-index", action="store_true", help="Skip ChromaDB/Sentence-Transformers sync.")
+    parser.add_argument("--skip-eval-dataset", action="store_true", help="Skip runtime evaluation dataset download/check.")
     parser.add_argument("--check-only", action="store_true", help="Verify prerequisites and files without writing DB/indexes.")
     parser.add_argument("--json", action="store_true", help="Print JSON summary.")
     args = parser.parse_args()
@@ -377,6 +420,7 @@ def main() -> int:
         project_root=args.project_root,
         allow_download=not args.skip_download,
         skip_vector_index=args.skip_vector_index,
+        skip_eval_dataset=args.skip_eval_dataset,
         check_only=args.check_only,
     )
     if args.json:

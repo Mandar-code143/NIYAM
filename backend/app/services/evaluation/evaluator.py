@@ -12,7 +12,7 @@ import uuid
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.config import PROJECT_ROOT, Settings, get_settings
+from app.config import DEFAULT_EVAL_FIXTURE_PATH, PROJECT_ROOT, Settings, get_settings
 from app.database.models import Chunk
 from app.services.generation.gemini_service import LLMGenerator
 from app.services.generation.llm_provider import validate_llm_configuration
@@ -34,10 +34,12 @@ from app.services.evaluation.metric_calculator import (
     dedupe_section_ids,
 )
 
-DEFAULT_EVAL_FIXTURE = (
-    PROJECT_ROOT / "backend" / "tests" / "fixtures" / "day3_legal_evaluation_40.json"
-)
+DEFAULT_EVAL_FIXTURE = DEFAULT_EVAL_FIXTURE_PATH
 VALID_EVALUATION_MODES = {"retrieval_only", "full_answer", "selected_cases"}
+DATASET_RECOVERY_HINT = (
+    "Run '.\\.venv\\Scripts\\python.exe scripts\\bootstrap_evaluation_data.py' "
+    "to download and verify the runtime 40-question evaluation dataset."
+)
 
 
 def _get_git_commit_sha() -> str | None:
@@ -54,12 +56,24 @@ def _get_git_commit_sha() -> str | None:
         return None
 
 
-def load_evaluation_fixture(fixture_path: Path = DEFAULT_EVAL_FIXTURE) -> tuple[dict[str, Any], str]:
-    raw_bytes = fixture_path.read_bytes()
-    dataset_sha = hashlib.sha256(raw_bytes).hexdigest()
-    payload = json.loads(raw_bytes.decode("utf-8"))
+def load_evaluation_fixture(fixture_path: Path | None = None) -> tuple[dict[str, Any], str]:
+    target = Path(fixture_path) if fixture_path is not None else get_settings().eval_fixture_path
+    if not target.is_file():
+        raise FileNotFoundError(
+            f"Evaluation dataset not found at '{target}'. {DATASET_RECOVERY_HINT}"
+        )
+    try:
+        raw_bytes = target.read_bytes()
+        dataset_sha = hashlib.sha256(raw_bytes).hexdigest()
+        payload = json.loads(raw_bytes.decode("utf-8"))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+        raise ValueError(
+            f"Evaluation dataset at '{target}' could not be parsed as valid UTF-8 JSON: {exc}. {DATASET_RECOVERY_HINT}"
+        ) from exc
     if not isinstance(payload, dict) or not isinstance(payload.get("cases"), list):
-        raise ValueError(f"Invalid evaluation dataset structure in {fixture_path}")
+        raise ValueError(
+            f"Invalid evaluation dataset structure in '{target}'. {DATASET_RECOVERY_HINT}"
+        )
     return payload, dataset_sha
 
 
@@ -355,7 +369,7 @@ def run_evaluation_suite(
     case_ids: list[str] | None = None,
     include_llm: bool = False,
     enable_semantic: bool = True,
-    fixture_path: Path = DEFAULT_EVAL_FIXTURE,
+    fixture_path: Path | None = None,
     embedding_service: EmbeddingService | None = None,
     vector_store: VectorStore | None = None,
     llm_service: LLMGenerator | None = None,
@@ -367,7 +381,8 @@ def run_evaluation_suite(
         raise ValueError(f"Unsupported evaluation mode '{mode}'. Choose from {sorted(VALID_EVALUATION_MODES)}.")
 
     cfg = settings or get_settings()
-    payload, dataset_sha = load_evaluation_fixture(fixture_path)
+    resolved_fixture = fixture_path if fixture_path is not None else cfg.eval_fixture_path
+    payload, dataset_sha = load_evaluation_fixture(resolved_fixture)
     all_cases: list[dict[str, Any]] = list(payload["cases"])
     case_by_id = {str(c["id"]): c for c in all_cases}
 

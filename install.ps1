@@ -35,9 +35,13 @@ if ($env:OS -ne "Windows_NT") {
 $RequiredFiles = @(
     "backend\requirements.txt",
     "package.json",
+    "package-lock.json",
     ".env.example",
     "backend\app\main.py",
-    "scripts\bootstrap_install.py"
+    "scripts\bootstrap_install.py",
+    "scripts\bootstrap_evaluation_data.py",
+    "scripts\download_sources.py",
+    "scripts\verify_sources.py"
 )
 foreach ($rel in $RequiredFiles) {
     if (-not (Test-Path (Join-Path $ProjectRoot $rel))) {
@@ -68,9 +72,18 @@ Write-Host "[OK] Python $PyVerRaw"
 $NodeCmd = Get-Command node -ErrorAction SilentlyContinue
 $NpmCmd = Get-Command npm -ErrorAction SilentlyContinue
 if (-not $NodeCmd -or -not $NpmCmd) {
-    throw "Node.js 18+ and npm are required on PATH. Install Node.js LTS and re-run."
+    throw "Node.js ^20.19.0 or >=22.12.0 (required by Vite 8.1.7) and npm are required on PATH. Install a supported Node.js LTS release and re-run."
 }
 $NodeVerRaw = (& node -v).Trim()
+if ($NodeVerRaw -notmatch '^v(\d+)\.(\d+)\.(\d+)') {
+    throw "Unable to parse Node.js version string '$NodeVerRaw'. Required: ^20.19.0 || >=22.12.0."
+}
+$NodeMajor = [int]$Matches[1]
+$NodeMinor = [int]$Matches[2]
+$NodeSupported = (($NodeMajor -eq 20 -and $NodeMinor -ge 19) -or ($NodeMajor -eq 22 -and $NodeMinor -ge 12) -or ($NodeMajor -gt 22))
+if (-not $NodeSupported) {
+    throw "Unsupported Node.js version $NodeVerRaw detected. Vite 8.1.7 requires Node.js ^20.19.0 or >=22.12.0 (Node 18, 19, 20.18, 21, and 22.11 are unsupported)."
+}
 Write-Host "[OK] Node.js $NodeVerRaw / npm $((& npm -v).Trim())"
 
 # Stage B: Python environment resolution (default clean-machine path creates/uses .venv)

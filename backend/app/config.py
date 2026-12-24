@@ -13,7 +13,8 @@ load_dotenv(PROJECT_ROOT / "backend" / ".env")
 DEFAULT_DB_PATH = PROJECT_ROOT / "storage" / "niyam.db"
 DEFAULT_CHROMA_DIR = PROJECT_ROOT / "storage" / "chroma"
 DEFAULT_UPLOAD_DIR = PROJECT_ROOT / "data" / "uploads"
-APP_VERSION = "1.0.0"
+DEFAULT_EVAL_FIXTURE_PATH = PROJECT_ROOT / "storage" / "evaluation" / "day3_legal_evaluation_40.json"
+APP_VERSION = "1.0.1"
 DEFAULT_CORS_ORIGINS = (
     "http://localhost:3000,"
     "http://127.0.0.1:3000,"
@@ -82,6 +83,7 @@ class Settings:
     embedding_normalize: bool = True
     chroma_persist_dir: Path = DEFAULT_CHROMA_DIR
     chroma_collection_name: str = "niyam_legal_chunks_v1"
+    eval_fixture_path: Path = DEFAULT_EVAL_FIXTURE_PATH
     rrf_k: int = 60
     rrf_exact_weight: float = 3.0
     rrf_lexical_weight: float = 1.0
@@ -131,6 +133,7 @@ def get_settings() -> Settings:
         embedding_normalize=_parse_bool(os.getenv("EMBEDDING_NORMALIZE"), True),
         chroma_persist_dir=resolve_project_path(os.getenv("CHROMA_PERSIST_DIR"), DEFAULT_CHROMA_DIR),
         chroma_collection_name=os.getenv("CHROMA_COLLECTION_NAME", "niyam_legal_chunks_v1"),
+        eval_fixture_path=resolve_project_path(os.getenv("EVAL_FIXTURE_PATH"), DEFAULT_EVAL_FIXTURE_PATH),
         rrf_k=int(os.getenv("RRF_K", "60")),
         rrf_exact_weight=float(os.getenv("RRF_EXACT_WEIGHT", "3.0")),
         rrf_lexical_weight=float(os.getenv("RRF_LEXICAL_WEIGHT", "1.0")),

@@ -13,7 +13,7 @@ import zipfile
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 ARCHIVE_BASENAME = "NIYAM-CEHPOINT-SOURCE"
 ARCHIVE_ROOT = "NIYAM-CEHPOINT-SOURCE"
-APP_VERSION = "1.0.0"
+APP_VERSION = "1.0.1"
 
 _INCLUDED_TOP_FILES = (
     "AGENTS.md",
@@ -109,6 +109,7 @@ _EXCLUDED_SUFFIXES = {
 
 _REQUIRED_ARCHIVE_FILES = (
     "README.md",
+    "CHANGELOG.md",
     ".env.example",
     "package.json",
     "package-lock.json",
@@ -123,16 +124,22 @@ _REQUIRED_ARCHIVE_FILES = (
     "backend/app/config.py",
     "backend/app/api/routes/auth.py",
     "backend/app/services/auth/auth_service.py",
+    "backend/app/services/evaluation/evaluator.py",
     "backend/app/services/ingestion/source_registry.py",
     "backend/app/services/ingestion/download_service.py",
+    "backend/tests/test_demo_mode.py",
+    "backend/tests/test_bootstrap_evaluation_data.py",
     "src/routes/login.tsx",
     "src/routes/setup.tsx",
+    "src/routes/evaluation.tsx",
     "src/components/auth/AuthContext.tsx",
     "src/components/layout/AppShell.tsx",
     "src/lib/api.ts",
     "scripts/bootstrap_install.py",
+    "scripts/bootstrap_evaluation_data.py",
     "scripts/download_sources.py",
     "scripts/verify_sources.py",
+    "scripts/validate_day3_evaluation_set.py",
     "scripts/package_cehpoint_source.py",
 )
 
@@ -276,12 +283,17 @@ def verify_archive(zip_path: Path) -> dict[str, object]:
             errors.append(f"Corrupt ZIP entry detected: {corrupt}")
 
         names = zf.namelist()
+        if len(names) != len(set(names)):
+            errors.append("Duplicate file entries detected in ZIP.")
         rel_names: list[str] = []
+        top_roots: set[str] = set()
         for entry in names:
             if entry.startswith("/") or entry.startswith("\\") or ".." in Path(entry).parts:
                 errors.append(f"Unsafe ZIP path: {entry}")
             if re.match(r"^[A-Za-z]:", entry):
                 errors.append(f"Absolute Windows drive path in ZIP: {entry}")
+            if "/" in entry:
+                top_roots.add(entry.split("/", 1)[0])
             if entry.startswith(prefix):
                 rel = entry[len(prefix) :]
             else:
@@ -290,6 +302,9 @@ def verify_archive(zip_path: Path) -> dict[str, object]:
             rel_path = Path(rel)
             if _should_exclude(rel_path):
                 errors.append(f"Prohibited entry present in ZIP: {rel}")
+
+        if top_roots != {ARCHIVE_ROOT}:
+            errors.append(f"Expected single root directory '{ARCHIVE_ROOT}', found: {sorted(top_roots)}")
 
         rel_set = set(rel_names)
         for required in _REQUIRED_ARCHIVE_FILES:

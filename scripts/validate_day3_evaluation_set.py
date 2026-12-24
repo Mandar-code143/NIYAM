@@ -15,10 +15,11 @@ if str(BACKEND_DIR) not in sys.path:
 from sqlalchemy import select  # noqa: E402
 from sqlalchemy.orm import Session  # noqa: E402
 
+from app.config import get_settings  # noqa: E402
 from app.database.database import SessionLocal  # noqa: E402
 from app.database.models import Document, Section  # noqa: E402
 
-DEFAULT_FIXTURE = PROJECT_ROOT / "backend" / "tests" / "fixtures" / "day3_legal_evaluation_40.json"
+DEFAULT_FIXTURE = get_settings().eval_fixture_path
 DEFAULT_REPORT = PROJECT_ROOT / "reports" / "day3_evaluation_validation.json"
 
 EXPECTED_CATEGORY_COUNTS = {
@@ -39,6 +40,11 @@ ALLOWED_REFUSAL_REASONS = {
 
 
 def validate_day3_dataset(session: Session, fixture_path: Path = DEFAULT_FIXTURE) -> dict[str, object]:
+    if not fixture_path.is_file():
+        raise FileNotFoundError(
+            f"Evaluation dataset not found at '{fixture_path}'. "
+            "Run '.\\.venv\\Scripts\\python.exe scripts\\bootstrap_evaluation_data.py' to download and verify it."
+        )
     payload = json.loads(fixture_path.read_text(encoding="utf-8"))
     cases = payload.get("cases")
     errors: list[str] = []
@@ -160,9 +166,13 @@ def validate_day3_dataset(session: Session, fixture_path: Path = DEFAULT_FIXTURE
     if missing_instruments:
         errors.append(f"Instruments not represented in evaluation expectations: {sorted(missing_instruments)}.")
 
+    try:
+        rel_fixture = str(fixture_path.resolve().relative_to(PROJECT_ROOT.resolve())).replace("\\", "/")
+    except ValueError:
+        rel_fixture = str(fixture_path)
     return {
         "validated_at": datetime.now(timezone.utc).isoformat(),
-        "fixture_path": str(fixture_path.relative_to(PROJECT_ROOT)).replace("\\", "/"),
+        "fixture_path": rel_fixture,
         "dataset_id": payload.get("dataset_id"),
         "dataset_version": payload.get("dataset_version"),
         "valid": len(errors) == 0,
@@ -180,8 +190,12 @@ def main() -> int:
     parser.add_argument("--report", type=Path, default=DEFAULT_REPORT)
     args = parser.parse_args()
 
-    with SessionLocal() as session:
-        result = validate_day3_dataset(session, args.fixture)
+    try:
+        with SessionLocal() as session:
+            result = validate_day3_dataset(session, args.fixture)
+    except (FileNotFoundError, ValueError, json.JSONDecodeError) as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
+        return 1
 
     args.report.parent.mkdir(parents=True, exist_ok=True)
     args.report.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")

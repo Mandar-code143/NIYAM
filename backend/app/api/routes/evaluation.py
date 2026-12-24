@@ -15,14 +15,28 @@ from app.database.schemas import (
 )
 from app.services.evaluation.evaluation_runner import evaluation_coordinator
 from app.services.evaluation.evaluation_store import EvaluationStore, compare_evaluation_runs
-from app.services.evaluation.evaluator import DEFAULT_EVAL_FIXTURE, load_evaluation_fixture
+from app.services.evaluation.evaluator import (
+    DEFAULT_EVAL_FIXTURE,
+    load_evaluation_fixture,
+)
 
 router = APIRouter(prefix="/evaluation", tags=["evaluation"])
 
 
 @router.get("/dataset")
 def get_evaluation_dataset(_user: User = Depends(get_current_user)) -> dict[str, object]:
-    payload, dataset_sha = load_evaluation_fixture(DEFAULT_EVAL_FIXTURE)
+    try:
+        payload, dataset_sha = load_evaluation_fixture(DEFAULT_EVAL_FIXTURE)
+    except FileNotFoundError as exc:
+        raise HTTPException(
+            status_code=404,
+            detail={"code": "evaluation_dataset_unavailable", "message": str(exc)},
+        ) from exc
+    except ValueError as exc:
+        raise HTTPException(
+            status_code=422,
+            detail={"code": "invalid_evaluation_dataset", "message": str(exc)},
+        ) from exc
     cases = [
         {
             "id": str(c["id"]),
@@ -75,6 +89,11 @@ def start_evaluation_run(
         raise HTTPException(
             status_code=409,
             detail={"code": "evaluation_already_running", "message": str(exc)},
+        ) from exc
+    except FileNotFoundError as exc:
+        raise HTTPException(
+            status_code=404,
+            detail={"code": "evaluation_dataset_unavailable", "message": str(exc)},
         ) from exc
     except ValueError as exc:
         raise HTTPException(

@@ -148,8 +148,12 @@ describe("Reviewer Demo Access UI", () => {
 
     const SetupComp = SetupRoute.options.component!;
     render(<SetupComp />);
-    expect(screen.getByText(/Administrator initialization is disabled in Reviewer Demo Mode/i)).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: /Initialize Administrator Account/i })).not.toBeInTheDocument();
+    expect(
+      screen.getByText(/Administrator initialization is disabled in Reviewer Demo Mode/i),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: /Initialize Administrator Account/i }),
+    ).not.toBeInTheDocument();
   });
 
   it("displays the shared Reviewer Demo warning banner after login", () => {

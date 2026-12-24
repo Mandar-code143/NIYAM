@@ -5,6 +5,7 @@ import type { EvaluationDatasetResponse } from "@/lib/api";
 
 interface EvaluationRunControlsProps {
   dataset: EvaluationDatasetResponse | undefined;
+  datasetError?: string | null;
   isRunning: boolean;
   isOffline: boolean;
   onStartRun: (payload: {
@@ -17,6 +18,7 @@ interface EvaluationRunControlsProps {
 
 export function EvaluationRunControls({
   dataset,
+  datasetError = null,
   isRunning,
   isOffline,
   onStartRun,
@@ -60,12 +62,16 @@ export function EvaluationRunControls({
           <h2 className="mt-0.5 font-serif text-lg font-semibold text-foreground">
             Execute Official Day 3 Evaluation Suite
           </h2>
-          {dataset && (
+          {dataset ? (
             <p className="mt-1 font-mono text-[11px] text-muted-foreground">
               {dataset.dataset_id} v{dataset.dataset_version} · {dataset.total_questions} cases ·
               sha256 {dataset.dataset_sha256.slice(0, 12)}
             </p>
-          )}
+          ) : datasetError ? (
+            <p className="mt-1 text-xs text-destructive">
+              Evaluation dataset unavailable: {datasetError}
+            </p>
+          ) : null}
         </div>
 
         <button
@@ -147,7 +153,7 @@ export function EvaluationRunControls({
           >
             <button
               type="submit"
-              disabled={isRunning || isOffline}
+              disabled={isRunning || isOffline || Boolean(datasetError)}
               className="inline-flex h-9 items-center gap-2 rounded-sm bg-primary px-4 font-mono text-xs font-medium text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-50"
             >
               {isRunning ? (

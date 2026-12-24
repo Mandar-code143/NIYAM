@@ -2,6 +2,39 @@
 
 All notable changes to **NIYAM — Cited Statutory Legal Research Assistant** are documented in this file.
 
+## [1.0.1] — 2026-12-24
+
+### Added
+
+- **Restricted One-Click Reviewer Demo Access (`NIYAM_DEMO_MODE`):**
+  - Added opt-in `NIYAM_DEMO_MODE=false` setting (`backend/app/config.py`, `.env.example`), `POST /api/auth/demo-login`, and `demo_mode` / `is_demo` fields on auth responses (`backend/app/database/schemas.py`).
+  - Idempotently provisions a single least-privilege `associate` demo account (`reviewer_demo` / `reviewer.demo@local.invalid`) using an unguessable discarded random Argon2id password hash; fails closed (`403`) on unexpected role, username, email, or disabled state.
+  - Preserves HTTP-only `SameSite=Lax` cookies, `X-CSRF-Token` validation, `Origin`/`Referer` checks, IP-based rate limiting, session rotation, and `403` protection on all Administrator-only APIs (`/api/auth/users`, `/api/ingestion/run`, `/api/retrieval/reindex`).
+  - Disables first-run Administrator initialization (`/setup`, `POST /api/auth/setup` -> `403`) while `NIYAM_DEMO_MODE=true` and routes reviewers directly to `/login` with the **Reviewer Demo Access** / **Continue as Reviewer** panel and a shared-account warning banner. Normal mode (`NIYAM_DEMO_MODE=false`) is unchanged.
+- **Runtime Evaluation Dataset Provisioning (`scripts/bootstrap_evaluation_data.py`):**
+  - Downloads the validated 40-question evaluation dataset (`day3_legal_evaluation_40.json`) at install time into `storage/evaluation/day3_legal_evaluation_40.json` from the pinned immutable revision `b629b1c960806cc6ddc1d583634b3cfa19dff571`, verifying HTTPS host allowlist (`raw.githubusercontent.com`), DNS public-IP checks, bounded size, JSON schema, exact 40-case category distribution, and SHA-256 (`5dee35f1a66ece1b9e3f619ff86f55c28ac8c0c48d2b5e6f981aee950913f869`) via atomic temp-file replacement.
+  - Integrated into `scripts/bootstrap_install.py` (`install.ps1`) and exposed cleanly via `EVAL_FIXTURE_PATH` config so the source-only ZIP excludes all datasets while preserving full 40-question evaluation after installation.
+- **Source-Only CEHPOINT Packaging (`scripts/package_cehpoint_source.py`):**
+  - Produces lightweight `dist/NIYAM-CEHPOINT-SOURCE.zip` with sidecar SHA-256 and file manifest, excluding installed packages, build outputs, statutory PDFs, evaluation fixtures, reports, docs, model caches, databases, and `.env` secrets.
+  - Performs ZIP integrity, single-root, duplicate-path, traversal, prohibited-file, and SHA-256-allowlisted secret scanning across all included text files.
+- **Reproducibility & Automated Tests:**
+  - Added `backend/constraints.tested-py310.txt` capturing verified Python package versions (`Python 3.10.11`).
+  - Added `backend/tests/test_demo_mode.py`, `backend/tests/test_bootstrap_evaluation_data.py`, and `src/test/demo-mode-ui.test.tsx`.
+  - Refactored `backend/tests/test_day2_retrieval_benchmark.py` and `backend/tests/test_day3_evaluation_dataset.py` so source-only test suites run cleanly with synthetic `tmp_path` fixtures when production fixtures are absent.
+
+### Changed & Fixed
+
+- **Installer & Lifecycle Hardening (`install.ps1`, `start.ps1`):**
+  - Enforced Vite `8.1.7` Node.js semver check (`^20.19.0 || >=22.12.0`), rejecting Node 18, 19, 20.18, 21, and 22.11 before `npm ci`.
+  - Verified required bootstrap scripts in Stage A, added port-conflict detection and frontend readiness polling to `start.ps1`, and prevented orphan backend processes if frontend launch fails.
+- **Evaluation Error Handling (`evaluator.py`, `api/routes/evaluation.py`, `evaluation.tsx`, `EvaluationRunControls.tsx`):**
+  - Returns structured `404 evaluation_dataset_unavailable` / `422 invalid_evaluation_dataset` errors with recovery instructions instead of unhandled 500 tracebacks, and disables run submission in the UI with a clear unavailable banner when the dataset is missing.
+- **Honest Claim-Linkage Documentation & Version Alignment:**
+  - Clarified `verify_claims_support()` docstring to state it verifies source-reference linkage rather than independent semantic legal entailment.
+  - Unified API/schema/packager version to `1.0.1` (fixing stale `version="0.1.0"` in `backend/app/main.py`).
+- **Self-Contained Documentation (`README.md`):**
+  - Removed broken links to excluded `docs/` files, documented measured disk footprint (~`1.63 GB` installed vs. 6 GB review limit), corrected Node.js requirements, eliminated demo vs. admin setup contradictions, and added a complete reviewer & 5–8 minute demo walkthrough.
+
 ## [1.0.0] — 2026-12-22
 
 ### Added
@@ -23,12 +56,12 @@ All notable changes to **NIYAM — Cited Statutory Legal Research Assistant** ar
 - **Matter Workspaces (`Part F`):**
   - Added `matters` and `matter_members` models (`0005`), API routes (`/api/matters`), Matter UI (`/matters`), matter-filtered Research/Threads selectors, and printable Matter brief view (`/matters/$matterId/print`).
 - **Packaging, Lifecycle Scripts & Day 5 Audit Preparation (`Parts G, I, J`):**
-  - Default `.venv` Windows installation (`install.ps1`, `install.bat`, `scripts/bootstrap_install.py`), lifecycle wrappers (`start.ps1`, `stop.ps1`, safe `uninstall.ps1`), release archiver (`scripts/package_release.py` -> `dist/niyam-v1.0.0.zip` + `.sha256` + manifest), and 20-question manual review generator (`scripts/prepare_day5_audit_worksheet.py` -> `docs/DAY5_MANUAL_AUDIT_WORKSHEET.md`, status strictly `pending`).
+  - Default `.venv` Windows installation (`install.ps1`, `install.bat`, `scripts/bootstrap_install.py`), lifecycle wrappers (`start.ps1`, `stop.ps1`, safe `uninstall.ps1`), release archiver (`scripts/package_release.py`), and 20-question manual review generator (`scripts/prepare_day5_audit_worksheet.py`, status strictly `pending`).
 
 ### Fixed & Verified in Final Day 5 QA
 
 - **Full-Schedule Prompt Context (`research_pipeline.py`):** `_fused_to_llm_passages()` deduplicates split section fragments and passes complete SQLite `Section.full_text` (up to `6,000` chars) so multi-chunk schedules (such as `DPDP_RULES_2025_SCHTHIRD_SCHEDULE` in `D3-032`) reach the LLM intact without modifying chunk hashes.
-- **Evaluation RPM Pacing & Rate-Limit Backoff (`llm_provider.py`, `evaluator.py`, `scripts/run_evaluation.py`):** Added `15s`/`30s` `429` exponential backoff and `--delay-seconds 4.5` default pacing in CLI `full-answer` runs, completing live 40-question evaluation (`eval_20261222T144719Z_a54c3cd9`) at **40/40 passed (`0` errors, `89.36%` overall citation accuracy)**.
+- **Evaluation RPM Pacing & Rate-Limit Backoff (`llm_provider.py`, `evaluator.py`, `scripts/run_evaluation.py`):** Added `15s`/`30s` `429` exponential backoff and `--delay-seconds 4.5` default pacing in CLI `full-answer` runs (historical run `eval_20261222T144719Z_a54c3cd9` recorded 40/40 passed, `89.36%` overall citation accuracy).
 - **Telemetry Filters & Provider Breakdown (`src/routes/settings.tsx`):** Added Matter filter, Administrator User filter, and Provider/Model Breakdown table to `/settings`.
 - **Test Isolation (`test_custom_ingestion.py`):** Isolated `CHROMA_PERSIST_DIR` to `tmp_path` so pytest never modifies `storage/chroma`.
 
