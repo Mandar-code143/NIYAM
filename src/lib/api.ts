@@ -47,6 +47,7 @@ export interface AuthUser {
   full_name: string;
   role: "administrator" | "associate";
   is_active: boolean;
+  is_demo?: boolean;
   created_at: string;
   last_login_at?: string | null;
 }
@@ -59,6 +60,7 @@ export interface AuthSession {
 
 export interface AuthStatusResponse {
   setup_required: boolean;
+  demo_mode?: boolean;
   app_version: string;
 }
 
@@ -918,6 +920,14 @@ export async function loginUser(payload: {
   const session = await requestJson<AuthSession>("/auth/login", {
     method: "POST",
     body: payload,
+  });
+  setCsrfToken(session.csrf_token);
+  return session;
+}
+
+export async function loginDemoReviewer(): Promise<AuthSession> {
+  const session = await requestJson<AuthSession>("/auth/demo-login", {
+    method: "POST",
   });
   setCsrfToken(session.csrf_token);
   return session;

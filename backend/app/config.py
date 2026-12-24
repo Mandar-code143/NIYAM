@@ -65,6 +65,7 @@ class Settings:
     llm_timeout_seconds: float = 45.0
     session_ttl_hours: int = 24
     cookie_secure: bool = False
+    demo_mode: bool = False
     cookie_name: str = "niyam_session"
     csrf_cookie_name: str = "niyam_csrf"
     login_max_attempts: int = 5
@@ -115,6 +116,7 @@ def get_settings() -> Settings:
         llm_timeout_seconds=float(os.getenv("LLM_TIMEOUT_SECONDS", "45.0")),
         session_ttl_hours=int(os.getenv("SESSION_TTL_HOURS", "24")),
         cookie_secure=_parse_bool(os.getenv("COOKIE_SECURE"), False),
+        demo_mode=_parse_bool(os.getenv("NIYAM_DEMO_MODE"), False),
         login_max_attempts=int(os.getenv("LOGIN_MAX_ATTEMPTS", "5")),
         login_lockout_minutes=int(os.getenv("LOGIN_LOCKOUT_MINUTES", "15")),
         upload_dir=resolve_project_path(os.getenv("UPLOAD_DIR"), DEFAULT_UPLOAD_DIR),

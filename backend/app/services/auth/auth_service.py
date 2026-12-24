@@ -25,6 +25,9 @@ from app.database.models import (
 _PASSWORD_HASHER = PasswordHasher()  # Argon2id defaults in argon2-cffi
 _USERNAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{2,63}$")
 _EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+DEMO_REVIEWER_USERNAME = "reviewer_demo"
+DEMO_REVIEWER_EMAIL = "reviewer.demo@local.invalid"
+DEMO_REVIEWER_FULL_NAME = "CEHPOINT Reviewer (Demo)"
 
 
 class AuthError(Exception):
@@ -144,6 +147,12 @@ def setup_first_administrator(
     settings: Settings | None = None,
 ) -> tuple[User, UserSession, str]:
     cfg = settings or get_settings()
+    if cfg.demo_mode:
+        raise AuthError(
+            "setup_disabled_in_demo_mode",
+            "Administrator initialization is disabled while NIYAM_DEMO_MODE=true.",
+            403,
+        )
     if has_administrator(session):
         raise AuthError(
             "setup_already_completed",
@@ -288,6 +297,111 @@ def login_user(
 
     _clear_rate_limit(session, keys)
     user.last_login_at = utc_now()
+    user_session, raw_token = _create_session_for_user(session, user, cfg)
+    session.commit()
+    session.refresh(user)
+    session.refresh(user_session)
+    return user, user_session, raw_token
+
+
+def is_demo_reviewer_user(user: User) -> bool:
+    return user.username == DEMO_REVIEWER_USERNAME and user.role == "associate"
+
+
+def _check_and_record_demo_rate_limit(session: Session, client_ip: str, settings: Settings) -> None:
+    clean_ip = (client_ip or "local").strip()[:64]
+    ip_key = f"ip:{clean_ip}"
+    demo_key = f"demo:{clean_ip}"
+    _check_rate_limit(session, [ip_key, demo_key], settings)
+
+    now = utc_now()
+    window = timedelta(minutes=max(1, settings.login_lockout_minutes))
+    max_demo_requests = max(10, settings.login_max_attempts * 2)
+    row = session.get(AuthRateLimit, demo_key)
+    if row is None:
+        row = AuthRateLimit(
+            rate_key=demo_key,
+            failed_attempts=1,
+            window_started_at=now,
+            locked_until=None,
+        )
+        session.add(row)
+    else:
+        if _as_utc(row.window_started_at) + window < now:
+            row.failed_attempts = 1
+            row.window_started_at = now
+            row.locked_until = None
+        else:
+            row.failed_attempts += 1
+        if row.failed_attempts > max_demo_requests:
+            row.locked_until = now + window
+            session.commit()
+            raise AuthError(
+                "too_many_login_attempts",
+                "Too many reviewer demo sign-in attempts. Try again later.",
+                429,
+            )
+
+
+def login_demo_reviewer(
+    session: Session,
+    *,
+    client_ip: str = "127.0.0.1",
+    previous_raw_token: str | None = None,
+    settings: Settings | None = None,
+) -> tuple[User, UserSession, str]:
+    """Authenticate one fixed, least-privilege Associate demo reviewer when NIYAM_DEMO_MODE=true."""
+    cfg = settings or get_settings()
+    if not cfg.demo_mode:
+        raise AuthError("demo_mode_disabled", "Reviewer demo access is disabled.", 404)
+
+    _check_and_record_demo_rate_limit(session, client_ip, cfg)
+
+    user = session.scalar(
+        select(User).where(
+            (func.lower(User.username) == DEMO_REVIEWER_USERNAME)
+            | (func.lower(User.email) == DEMO_REVIEWER_EMAIL)
+        )
+    )
+    now = utc_now()
+    if user is not None:
+        # Fail closed if the fixed demo identity has unexpected role, username, or disabled status.
+        if (
+            user.username != DEMO_REVIEWER_USERNAME
+            or user.email.lower() != DEMO_REVIEWER_EMAIL
+            or user.role != "associate"
+            or not user.is_active
+        ):
+            session.commit()
+            raise AuthError(
+                "demo_account_unavailable",
+                "The reviewer demo account is unavailable due to an unexpected configuration or disabled status.",
+                403,
+            )
+    else:
+        # Assign an unguessable random password hash; it is never returned, logged, or hardcoded.
+        user = User(
+            id=str(uuid.uuid4()),
+            username=DEMO_REVIEWER_USERNAME,
+            email=DEMO_REVIEWER_EMAIL,
+            full_name=DEMO_REVIEWER_FULL_NAME,
+            role="associate",
+            password_hash=hash_password(secrets.token_urlsafe(32)),
+            is_active=True,
+            created_at=now,
+            updated_at=now,
+            last_login_at=now,
+        )
+        session.add(user)
+        session.flush()
+
+    if previous_raw_token:
+        prev_hash = hash_session_token(previous_raw_token)
+        prev_sess = session.scalar(select(UserSession).where(UserSession.token_hash == prev_hash))
+        if prev_sess is not None and prev_sess.revoked_at is None:
+            prev_sess.revoked_at = now
+
+    user.last_login_at = now
     user_session, raw_token = _create_session_for_user(session, user, cfg)
     session.commit()
     session.refresh(user)

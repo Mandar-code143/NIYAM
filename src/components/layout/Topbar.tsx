@@ -158,18 +158,20 @@ export function Topbar({
                   ({auth.user.role === "administrator" ? "admin" : "assoc"})
                 </span>
               </span>
-              <button
-                type="button"
-                onClick={() => {
-                  setPwStatus(null);
-                  setPwModalOpen(true);
-                }}
-                title="Change password"
-                aria-label="Change password"
-                className="inline-flex h-7 w-7 items-center justify-center rounded-sm border border-border bg-background text-muted-foreground hover:bg-muted hover:text-foreground"
-              >
-                <KeyRound className="h-3.5 w-3.5" />
-              </button>
+              {!auth.user.is_demo && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setPwStatus(null);
+                    setPwModalOpen(true);
+                  }}
+                  title="Change password"
+                  aria-label="Change password"
+                  className="inline-flex h-7 w-7 items-center justify-center rounded-sm border border-border bg-background text-muted-foreground hover:bg-muted hover:text-foreground"
+                >
+                  <KeyRound className="h-3.5 w-3.5" />
+                </button>
+              )}
               <button
                 type="button"
                 onClick={() => void auth.signOut()}

@@ -14,6 +14,7 @@ interface AuthContextValue {
   hasAuthProvider: boolean;
   user: AuthUser | null;
   setupRequired: boolean;
+  demoMode: boolean;
   isLoading: boolean;
   isOffline: boolean;
   sessionExpiredNotice: string | null;
@@ -27,6 +28,7 @@ const DEFAULT_AUTH_CTX: AuthContextValue = {
   hasAuthProvider: false,
   user: null,
   setupRequired: false,
+  demoMode: false,
   isLoading: false,
   isOffline: false,
   sessionExpiredNotice: null,
@@ -70,6 +72,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     (meQuery.isError && (!(meQuery.error instanceof ApiClientError) || meQuery.error.isOffline));
 
   const setupRequired = Boolean(statusQuery.data?.setup_required);
+  const demoMode = Boolean(statusQuery.data?.demo_mode);
   const user = meQuery.data?.user ?? null;
   const isLoading =
     statusQuery.isPending || (statusQuery.isSuccess && !setupRequired && meQuery.isPending);
@@ -80,6 +83,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setSessionExpiredNotice(null);
       queryClient.setQueryData(["auth-status"], {
         setup_required: false,
+        demo_mode: statusQuery.data?.demo_mode ?? false,
         app_version: statusQuery.data?.app_version ?? "1.0.0",
       });
       queryClient.setQueryData(["auth-me"], {
@@ -89,7 +93,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       });
       void queryClient.invalidateQueries();
     },
-    [queryClient, statusQuery.data?.app_version],
+    [queryClient, statusQuery.data?.app_version, statusQuery.data?.demo_mode],
   );
 
   const signOut = useCallback(async () => {
@@ -110,6 +114,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         hasAuthProvider: true,
         user,
         setupRequired,
+        demoMode,
         isLoading,
         isOffline,
         sessionExpiredNotice,

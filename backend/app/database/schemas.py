@@ -391,6 +391,7 @@ class ErrorResponse(BaseModel):
 
 class AuthStatusResponse(BaseModel):
     setup_required: bool
+    demo_mode: bool = False
     app_version: str = "1.0.0"
 
 
@@ -413,6 +414,7 @@ class AuthUserResponse(BaseModel):
     full_name: str
     role: Literal["administrator", "associate"]
     is_active: bool
+    is_demo: bool = False
     created_at: datetime
     last_login_at: datetime | None = None
 

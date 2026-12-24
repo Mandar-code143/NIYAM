@@ -28,6 +28,8 @@ from app.services.auth.auth_service import (
     change_user_password,
     create_user_account,
     has_administrator,
+    is_demo_reviewer_user,
+    login_demo_reviewer,
     login_user,
     logout_session,
     setup_first_administrator,
@@ -45,6 +47,7 @@ def _to_user_response(user: User) -> AuthUserResponse:
         full_name=user.full_name,
         role=user.role,  # type: ignore[arg-type]
         is_active=user.is_active,
+        is_demo=is_demo_reviewer_user(user),
         created_at=user.created_at,
         last_login_at=user.last_login_at,
     )
@@ -76,7 +79,8 @@ def _clear_session_cookie(response: Response, settings: Settings) -> None:
 def get_auth_status(db: Session = Depends(get_db)) -> AuthStatusResponse:
     settings = get_settings()
     return AuthStatusResponse(
-        setup_required=not has_administrator(db),
+        setup_required=(not has_administrator(db)) and (not settings.demo_mode),
+        demo_mode=settings.demo_mode,
         app_version=settings.app_version,
     )
 
@@ -129,6 +133,42 @@ def login(
             db,
             identifier=payload.identifier,
             password=payload.password,
+            client_ip=client_ip,
+            previous_raw_token=prev_token,
+            settings=settings,
+        )
+    except AuthError as exc:
+        raise HTTPException(
+            status_code=exc.status_code,
+            detail={"code": exc.code, "message": exc.message},
+        ) from exc
+
+    _set_session_cookie(response, raw_token, settings)
+    return AuthSessionResponse(
+        user=_to_user_response(user),
+        csrf_token=user_session.csrf_token,
+        expires_at=user_session.expires_at,
+    )
+
+
+@router.post("/demo-login", response_model=AuthSessionResponse)
+def demo_login(
+    request: Request,
+    response: Response,
+    db: Session = Depends(get_db),
+) -> AuthSessionResponse:
+    settings = get_settings()
+    if not settings.demo_mode:
+        raise HTTPException(
+            status_code=404,
+            detail={"code": "demo_mode_disabled", "message": "Reviewer demo access is disabled."},
+        )
+    validate_request_origin_if_present(request, settings)
+    client_ip = request.client.host if request.client else "127.0.0.1"
+    prev_token = request.cookies.get(settings.cookie_name)
+    try:
+        user, user_session, raw_token = login_demo_reviewer(
+            db,
             client_ip=client_ip,
             previous_raw_token=prev_token,
             settings=settings,

@@ -74,6 +74,19 @@ function SetupPage() {
           <div className="mt-5 rounded-sm border border-destructive/35 bg-destructive/10 p-4 text-xs text-destructive">
             Backend service is offline. Start FastAPI on port 8000 to initialize NIYAM.
           </div>
+        ) : auth.demoMode ? (
+          <div className="mt-6 space-y-4">
+            <div className="rounded-sm border border-warning/35 bg-gold-soft p-4 text-sm text-foreground">
+              Administrator initialization is disabled in Reviewer Demo Mode. Use Reviewer Demo
+              Access on the Sign In page to explore NIYAM with Associate permissions.
+            </div>
+            <Link
+              to="/login"
+              className="inline-flex h-10 w-full items-center justify-center rounded-sm bg-primary px-4 font-mono text-xs font-medium text-primary-foreground hover:bg-primary/90"
+            >
+              Go to Sign In
+            </Link>
+          </div>
         ) : !auth.isLoading && !auth.setupRequired ? (
           <div className="mt-6 space-y-4">
             <div className="rounded-sm border border-border bg-background p-4 text-sm text-foreground">

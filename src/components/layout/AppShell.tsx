@@ -125,7 +125,18 @@ export function AppShell({ title, breadcrumb, requireAdmin = false, children }: 
                 </Link>
               </div>
             ) : (
-              children
+              <>
+                {auth.user?.is_demo && (
+                  <div
+                    role="alert"
+                    className="mb-5 rounded-sm border border-warning/40 bg-gold-soft px-4 py-2.5 text-xs font-medium text-warning"
+                  >
+                    Reviewer Demo Account — Shared assessment environment. Please do not upload
+                    confidential documents.
+                  </div>
+                )}
+                {children}
+              </>
             )}
           </div>
         </main>
