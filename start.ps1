@@ -7,10 +7,13 @@
 param(
     [int]$BackendPort = 8000,
     [int]$FrontendPort = 3000,
+    [switch]$RebuildFrontend,
+    [switch]$DevMode,
     [switch]$OpenBrowser
 )
 
 $ErrorActionPreference = "Stop"
+$ProgressPreference = "SilentlyContinue"
 $ProjectRoot = Split-Path -Parent $MyInvocation.MyCommand.Path
 Set-Location $ProjectRoot
 
@@ -67,8 +70,43 @@ if ((Test-PortInUse $BackendPort) -or (Test-PortInUse $FrontendPort)) {
 
 $BackendProc = $null
 $FrontendProc = $null
+$NodeCmd = Get-Command node -ErrorAction Stop
+$ServerEntry = Join-Path $ProjectRoot ".output\server\index.mjs"
+$NitroMeta = Join-Path $ProjectRoot ".output\nitro.json"
+
+function Test-NodeServerBuildReady {
+    if (-not (Test-Path $ServerEntry) -or -not (Test-Path $NitroMeta)) {
+        return $false
+    }
+    try {
+        $meta = Get-Content -Path $NitroMeta -Raw | ConvertFrom-Json
+        return ($meta.preset -eq "node-server")
+    } catch {
+        return $false
+    }
+}
 
 try {
+    if (-not $DevMode) {
+        if ($RebuildFrontend -or -not (Test-NodeServerBuildReady)) {
+            Write-Host "[INFO] Building standalone Node.js frontend server (NITRO_PRESET=node-server)..." -ForegroundColor Cyan
+            $prevPreset = $env:NITRO_PRESET
+            try {
+                $env:NITRO_PRESET = "node-server"
+                & $NpmCmd.Source run build
+                if ($LASTEXITCODE -ne 0) {
+                    throw "Frontend production build failed (exit code $LASTEXITCODE)."
+                }
+            } finally {
+                if ($null -eq $prevPreset) {
+                    Remove-Item Env:NITRO_PRESET -ErrorAction SilentlyContinue
+                } else {
+                    $env:NITRO_PRESET = $prevPreset
+                }
+            }
+        }
+    }
+
     $BackendProc = Start-Process -FilePath $PythonExe `
         -ArgumentList "-m", "uvicorn", "app.main:app", "--app-dir", "backend", "--host", "127.0.0.1", "--port", "$BackendPort" `
         -WorkingDirectory $ProjectRoot `
@@ -76,12 +114,33 @@ try {
         -RedirectStandardError $BackendErrLog `
         -PassThru
 
-    $FrontendProc = Start-Process -FilePath $NpmCmd.Source `
-        -ArgumentList "run", "dev", "--", "--port", "$FrontendPort" `
-        -WorkingDirectory $ProjectRoot `
-        -RedirectStandardOutput $FrontendOutLog `
-        -RedirectStandardError $FrontendErrLog `
-        -PassThru
+    if ($DevMode) {
+        $FrontendProc = Start-Process -FilePath $NpmCmd.Source `
+            -ArgumentList "run", "dev", "--", "--port", "$FrontendPort" `
+            -WorkingDirectory $ProjectRoot `
+            -RedirectStandardOutput $FrontendOutLog `
+            -RedirectStandardError $FrontendErrLog `
+            -PassThru
+    } else {
+        $prevPort = $env:PORT
+        $prevNitroPort = $env:NITRO_PORT
+        $prevHost = $env:HOST
+        try {
+            $env:PORT = "$FrontendPort"
+            $env:NITRO_PORT = "$FrontendPort"
+            $env:HOST = "localhost"
+            $FrontendProc = Start-Process -FilePath $NodeCmd.Source `
+                -ArgumentList ".output\server\index.mjs" `
+                -WorkingDirectory $ProjectRoot `
+                -RedirectStandardOutput $FrontendOutLog `
+                -RedirectStandardError $FrontendErrLog `
+                -PassThru
+        } finally {
+            if ($null -eq $prevPort) { Remove-Item Env:PORT -ErrorAction SilentlyContinue } else { $env:PORT = $prevPort }
+            if ($null -eq $prevNitroPort) { Remove-Item Env:NITRO_PORT -ErrorAction SilentlyContinue } else { $env:NITRO_PORT = $prevNitroPort }
+            if ($null -eq $prevHost) { Remove-Item Env:HOST -ErrorAction SilentlyContinue } else { $env:HOST = $prevHost }
+        }
+    }
 
     $PidPayload = @{
         started_at    = (Get-Date).ToUniversalTime().ToString("o")
@@ -100,7 +159,7 @@ try {
             throw "Backend exited prematurely (exit code $($BackendProc.ExitCode)). Check $BackendErrLog."
         }
         try {
-            $resp = Invoke-RestMethod -Uri $HealthUrl -TimeoutSec 2
+            $resp = Invoke-RestMethod -Uri $HealthUrl -TimeoutSec 3
             if ($resp.status -eq "ok") {
                 $BackendReady = $true
                 break
@@ -113,16 +172,17 @@ try {
         throw "Backend did not respond healthy on $HealthUrl within 30s. Check $BackendErrLog."
     }
 
-    # Wait for frontend readiness (max 30s)
+    # Wait for frontend readiness (max 60s, 10s per request for cold SSR)
     $AppUrl = "http://localhost:$FrontendPort"
     $FrontendReady = $false
-    for ($i = 0; $i -lt 30; $i++) {
+    $Deadline = (Get-Date).AddSeconds(60)
+    while ((Get-Date) -lt $Deadline) {
         if ($FrontendProc.HasExited) {
             throw "Frontend exited prematurely (exit code $($FrontendProc.ExitCode)). Check $FrontendErrLog."
         }
         try {
-            $feResp = Invoke-WebRequest -Uri $AppUrl -UseBasicParsing -TimeoutSec 2
-            if ($feResp.StatusCode -ge 200 -and $feResp.StatusCode -lt 500) {
+            $feResp = Invoke-WebRequest -Uri $AppUrl -UseBasicParsing -TimeoutSec 10
+            if ($feResp.StatusCode -ge 200 -and $feResp.StatusCode -lt 400) {
                 $FrontendReady = $true
                 break
             }
@@ -131,7 +191,7 @@ try {
         }
     }
     if (-not $FrontendReady) {
-        throw "Frontend did not respond on $AppUrl within 30s. Check $FrontendErrLog."
+        throw "Frontend did not respond HTTP 2xx/3xx on $AppUrl within 60s. Check $FrontendErrLog."
     }
 } catch {
     Write-Error $_

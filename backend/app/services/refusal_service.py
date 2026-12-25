@@ -63,7 +63,7 @@ def screen_query_scope(question: str) -> tuple[bool, str | None]:
         return (
             False,
             "This query appears to fall outside Indian IT and data protection statutory law "
-            "(IT Act 2000, IT SPDI Rules 2011, DPDP Act 2023, and DPDP Rules 2025).",
+            "(the indexed IT Act 2000, IT SPDI Rules 2011, IT Intermediary Rules 2021, DPDP Act 2023, DPDP Rules 2025, and related official notifications).",
         )
     return True, None
 

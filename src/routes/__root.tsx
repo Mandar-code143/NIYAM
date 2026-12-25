@@ -86,7 +86,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       {
         name: "description",
         content:
-          "Cited statutory legal research workstation for the IT Act 2000, IT SPDI Rules 2011, DPDP Act 2023, and DPDP Rules 2025.",
+          "Cited statutory legal research workstation for Indian IT and data protection law (IT Act 2000, SPDI Rules 2011, Intermediary Rules 2021, DPDP Act 2023, DPDP Rules 2025, and official Gazette notifications).",
       },
       { property: "og:title", content: "NIYAM — Cited Statutory Legal Research" },
       {

@@ -199,7 +199,7 @@ if ($BootstrapExit -ne 0) {
 Write-Host "`nRecommended Launch Commands:" -ForegroundColor Cyan
 Write-Host "  One-command launch : .\start.ps1"
 Write-Host "  Manual Backend     : $TargetPython -m uvicorn app.main:app --app-dir backend --host 127.0.0.1 --port 8000"
-Write-Host "  Manual Frontend    : npm run dev -- --port 3000"
+Write-Host "  Manual Frontend    : `$env:NITRO_PRESET='node-server'; npm run build; `$env:PORT='3000'; `$env:HOST='localhost'; node .output\server\index.mjs"
 Write-Host "  Browser URL        : http://localhost:3000"
 Write-Host "`n[DONE] NIYAM installation check/bootstrap completed." -ForegroundColor Green
 exit 0

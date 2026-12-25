@@ -124,7 +124,7 @@ Measured directly on the tested Windows workstation for the full 8-instrument co
    powershell -NoProfile -ExecutionPolicy Bypass -File .\start.ps1
    ```
 
-   `start.ps1` verifies `.venv`, `node_modules`, and port availability (`8000` / `3000`), starts FastAPI (`127.0.0.1:8000`) and TanStack Start (`localhost:3000`), polls both for readiness (exiting nonzero and cleaning up only its own child processes if either fails), and writes logs to `storage\backend.*.log` and `storage\frontend.*.log`.
+   `start.ps1` verifies `.venv`, `node_modules`, and port availability (`8000` / `3000`), automatically builds the standalone Node.js frontend (`NITRO_PRESET=node-server`) when missing or stale (avoiding the Vite 8 / Node 24 dev-SSR hang on Windows), starts FastAPI (`127.0.0.1:8000`) and Nitro Node (`localhost:3000`), polls both for readiness (60s window / 10s per SSR request, exiting nonzero and cleaning up only its own child processes if either fails), and writes logs to `storage\backend.*.log` and `storage\frontend.*.log`. *(Pass `-DevMode` only if you specifically want `vite dev` HMR, or `-RebuildFrontend` after frontend edits.)*
 
 6. Open **`http://localhost:3000`** in your browser. *(Always use `http://localhost:3000` — not `127.0.0.1:3000` or a LAN IP — so HTTP-only cookies and loopback CORS match.)*
 
@@ -136,16 +136,37 @@ Measured directly on the tested Windows workstation for the full 8-instrument co
    powershell -NoProfile -ExecutionPolicy Bypass -File .\stop.ps1
    ```
 
-### Alternative Manual Launch (Two Terminals)
+### Alternative: Linux / macOS Clean Install (CPU-Only — Stays Under 2 GB)
+
+If reviewing on Linux instead of Windows, install **CPU-only PyTorch first** so `pip` never pulls multi-GB NVIDIA CUDA wheels (keeps total disk usage well under CEHPOINT's 6 GB limit):
+
+```bash
+python3.10 -m venv .venv && source .venv/bin/activate
+pip install --upgrade pip
+pip install torch --index-url https://download.pytorch.org/whl/cpu
+pip install -r backend/requirements.txt
+npm ci
+cp -n .env.example .env
+# Edit .env to set GEMINI_API_KEY and NIYAM_DEMO_MODE=true
+python scripts/bootstrap_install.py
+NITRO_PRESET=node-server npm run build
+# Terminal 1: python -m uvicorn app.main:app --app-dir backend --host 127.0.0.1 --port 8000
+# Terminal 2: PORT=3000 HOST=localhost node .output/server/index.mjs
+```
+
+### Alternative Manual Launch on Windows (Two Terminals)
 
 Terminal 1 (Backend):
 ```powershell
 .\.venv\Scripts\python.exe -m uvicorn app.main:app --app-dir backend --host 127.0.0.1 --port 8000
 ```
 
-Terminal 2 (Frontend):
+Terminal 2 (Frontend — standalone Node.js server build):
 ```powershell
-npm run dev -- --port 3000
+$env:NITRO_PRESET = "node-server"
+npm run build
+$env:PORT = "3000"; $env:HOST = "localhost"
+node .output/server/index.mjs
 ```
 
 ---
@@ -291,16 +312,17 @@ npm run build
 - **Verification & Safety:** `verify_citations()` rejects missing, mismatched, unretrieved, or invalid-page citations; `verify_claims_support()` verifies source-reference linkage (not independent semantic legal entailment); prompt templates treat retrieved statutory text as untrusted data to resist prompt injection.
 - **Security Controls:** Argon2id password hashing, HTTP-only session cookies, `X-CSRF-Token` validation, `Origin`/`Referer` allowlisting, sliding-window IP rate limiting, HTML tag/attribute/URI sanitization, and SSRF protection (HTTPS-only, official host allowlist, redirect hop validation, private/loopback/reserved IP DNS blocking).
 - **Backup & Recovery:** Run `.\stop.ps1`, then copy `storage\niyam.db`, `storage\evaluation\`, `data\uploads\`, `reports\`, and `.env` (securely). `storage\chroma\` is a derived cache rebuildable via `POST /api/retrieval/reindex` (Administrator).
-- **On-Premises Hardening:** If deploying internally for a team, place FastAPI (`127.0.0.1:8000`) and `node .output/server/index.mjs` behind a TLS reverse proxy, set `COOKIE_SECURE=true`, `NIYAM_DEMO_MODE=false`, `ENABLE_LAN_CORS=false`, and restrict `CORS_ORIGINS` and NTFS permissions on `.env` and `storage\niyam.db`.
+- **On-Premises Hardening:** If deploying internally for a team, build the frontend with `$env:NITRO_PRESET="node-server"; npm run build`, place FastAPI (`127.0.0.1:8000`) and `node .output/server/index.mjs` behind a TLS reverse proxy, set `COOKIE_SECURE=true`, `NIYAM_DEMO_MODE=false`, `ENABLE_LAN_CORS=false`, and restrict `CORS_ORIGINS` and NTFS permissions on `.env` and `storage\niyam.db`.
 
 ---
 
 ## 10. Logs, Troubleshooting & Building the Source-Only ZIP
 
 - **Logs:** `storage\backend.stdout.log`, `storage\backend.stderr.log`, `storage\frontend.stdout.log`, `storage\frontend.stderr.log` (API keys are automatically redacted in app logs).
-- **Backend appears offline:** Confirm you opened **`http://localhost:3000`** (not `127.0.0.1:3000` or LAN IP) and check `storage\backend.stderr.log`.
+- **`vite dev` hangs or returns HTTP 500 on Windows / Node 24:** Use `.\start.ps1` (default mode runs the verified `NITRO_PRESET=node-server` build via `node .output/server/index.mjs`, responding in `< 200 ms` across all routes) instead of `vite dev`.
 - **Evaluation dataset missing:** Run `.\.venv\Scripts\python.exe scripts\bootstrap_evaluation_data.py`.
 - **Gemini `429` / `503` during full-answer evaluation:** Re-run with `--delay-seconds 5` or switch to an OpenAI-compatible provider in `.env`.
+- **Backend appears offline:** Confirm you opened **`http://localhost:3000`** (not `127.0.0.1:3000` or LAN IP) and check `storage\backend.stderr.log`.
 - **Safe uninstall** (preserves `.env`, `storage\`, `data\uploads\`, `reports\` unless `-RemoveUserData` is passed):
   ```powershell
   powershell -NoProfile -ExecutionPolicy Bypass -File .\uninstall.ps1
