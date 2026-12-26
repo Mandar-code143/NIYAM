@@ -136,13 +136,27 @@ def test_bootstrap_fresh_preserve_env_and_rerun_idempotency(tmp_path: Path) -> N
 def test_bootstrap_reports_missing_corrupt_pdfs_and_chroma_degraded_honestly(tmp_path: Path, monkeypatch) -> None:
     missing_root = _create_temp_project(tmp_path / "missing", missing_dpdp=True)
     r_missing = run_bootstrap(missing_root, allow_download=False, skip_vector_index=True)
-    assert r_missing.status == "failed"
+    # Non-fatal partial bootstrap: ingests the 7 valid PDFs instead of leaving 0 provisions,
+    # while honestly reporting status="degraded" and listing the missing source.
+    assert r_missing.status == "degraded"
+    assert r_missing.sources_verified == 7
+    assert r_missing.document_count == 7
     assert "DPDP_ACT_2023" in r_missing.missing_or_invalid_sources
 
     corrupt_root = _create_temp_project(tmp_path / "corrupt", corrupt_spdi=True)
     r_corrupt = run_bootstrap(corrupt_root, allow_download=False, skip_vector_index=True)
-    assert r_corrupt.status == "failed"
+    assert r_corrupt.status == "degraded"
+    assert r_corrupt.sources_verified == 7
+    assert r_corrupt.document_count == 7
     assert "SPDI_RULES_2011" in r_corrupt.missing_or_invalid_sources
+
+    # When zero valid PDFs exist, bootstrap fails immediately.
+    empty_root = tmp_path / "no_pdfs"
+    (empty_root / "data" / "raw").mkdir(parents=True)
+    (empty_root / ".env.example").write_text("GEMINI_API_KEY=\n", encoding="utf-8")
+    r_empty = run_bootstrap(empty_root, allow_download=False, skip_vector_index=True)
+    assert r_empty.status == "failed"
+    assert r_empty.sources_verified == 0
 
     # Simulate unavailable embedding/ChromaDB during Stage H -> degraded status, never fake completed
     ok_root = _create_temp_project(tmp_path / "vecfail", with_env=True)

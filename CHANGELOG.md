@@ -4,6 +4,13 @@ All notable changes to **NIYAM — Cited Statutory Legal Research Assistant** ar
 
 ## [1.0.4] — 2026-12-25
 
+### Post-Release Hardening (2026-12-26)
+
+- **Isolated Tests from `.env` Demo Mode (`backend/tests/conftest.py`):** Added an `autouse=True` fixture setting `NIYAM_DEMO_MODE=false` during test runs so reviewer `.env` files with `NIYAM_DEMO_MODE=true` never cause `403 setup_disabled_in_demo_mode` failures in setup/auth tests.
+- **Non-Fatal Partial Bootstrap & `certifi` TLS Fallback (`scripts/bootstrap_install.py`, `backend/app/services/ingestion/download_service.py`):** Added a TLS-verified `certifi` retry when `egazette.gov.in` / `.gov.in` fails certificate verification on Linux, and changed bootstrap so a single missing/failed PDF marks `status="degraded"` while continuing to ingest all other valid PDFs instead of leaving `0` provisions.
+- **Pytest Working Directory Support (`backend/pytest.ini`, `README.md`):** Updated `pythonpath = . ..` so `pytest` runs cleanly both from the repository root and from inside `backend/`.
+- **Linux One-Command Installer & CPU-Only Docker (`install.sh`, `start.sh`, `Dockerfile`, `.dockerignore`):** Added non-destructive CPU-only Linux/macOS setup and startup scripts plus a multi-stage CPU-only Dockerfile; documented both in `README.md` and included them in `scripts/package_cehpoint_source.py`.
+
 ### Changed & Fixed
 
 - **Corrected Official Intermediary Rules Corpus (7 → 8 Searchable Instruments):**

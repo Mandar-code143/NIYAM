@@ -14,6 +14,15 @@ if str(BACKEND_DIR) not in sys.path:
 from app.database.database import create_database_engine, init_database
 
 
+@pytest.fixture(autouse=True)
+def _isolate_tests_from_env_demo_mode(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Ensure local .env NIYAM_DEMO_MODE=true cannot break normal setup/auth tests.
+
+    Tests that exercise demo mode explicitly call monkeypatch.setenv('NIYAM_DEMO_MODE', 'true').
+    """
+    monkeypatch.setenv("NIYAM_DEMO_MODE", "false")
+
+
 @pytest.fixture()
 def db_session(tmp_path: Path) -> Session:
     db_file = tmp_path / "test_niyam.db"

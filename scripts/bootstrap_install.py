@@ -182,6 +182,7 @@ def run_bootstrap(
         # Stage E: Official PDF source verification
         raw_dir = root / "data" / "raw"
         scoped_specs = [_scope_spec(s) for s in SOURCES]
+        valid_specs: list[SourceSpec] = []
         for spec in scoped_specs:
             local_pdf = raw_dir / spec.expected_filename
             if check_only:
@@ -198,16 +199,26 @@ def run_bootstrap(
 
             if valid:
                 report.sources_verified += 1
+                valid_specs.append(spec)
             else:
                 report.missing_or_invalid_sources.append(spec.document_id)
-                report.errors.append(
+                msg = (
                     f"Source {spec.document_id} missing or invalid at data/raw/{spec.expected_filename}. "
                     "Place the official government PDF there and re-run installer."
                 )
+                report.warnings.append(msg)
 
         if report.missing_or_invalid_sources:
-            report.status = "failed"
-            return report
+            if report.sources_verified == 0:
+                report.status = "failed"
+                report.errors.extend(
+                    w for w in report.warnings if "missing or invalid at data/raw/" in w
+                )
+                return report
+            # Non-fatal partial bootstrap: continue ingesting all verified PDFs instead of
+            # leaving the database with 0 provisions; status stays honestly "degraded".
+            if report.status == "completed":
+                report.status = "degraded"
 
         if check_only:
             db_url = resolve_database_url(cfg.database_url)
@@ -269,13 +280,13 @@ def run_bootstrap(
             existing_docs = {d.id: d for d in session.scalars(select(Document)).all()}
             needs_ingest = [
                 spec.document_id
-                for spec in scoped_specs
+                for spec in valid_specs
                 if spec.document_id not in existing_docs
                 or existing_docs[spec.document_id].ingestion_status not in {"completed", "needs_review"}
             ]
             if needs_ingest:
                 if is_isolated_root:
-                    for spec in scoped_specs:
+                    for spec in valid_specs:
                         summary = ingest_document(
                             session=session,
                             source=spec,

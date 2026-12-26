@@ -93,12 +93,27 @@ def validate_pdf(path: Path) -> tuple[int, str]:
     return page_count, digest.hexdigest()
 
 
-def _download_once(url: str, target: Path) -> None:
+def _build_certifi_ssl_context() -> ssl.SSLContext | None:
+    try:
+        import certifi
+
+        return ssl.create_default_context(cafile=certifi.where())
+    except ImportError:
+        return None
+
+
+def _is_ssl_verify_error(exc: BaseException) -> bool:
+    reason = getattr(exc, "reason", exc)
+    return isinstance(reason, ssl.SSLError) or "CERTIFICATE_VERIFY_FAILED" in str(exc)
+
+
+def _download_once(url: str, target: Path, *, ssl_context: ssl.SSLContext | None = None) -> None:
     parsed = urlparse(url)
     if parsed.scheme not in {"http", "https"} or not is_official_host(parsed.hostname):
         raise ValueError(f"Refusing download from non-official host: {parsed.hostname}")
 
-    opener = build_opener(_OfficialRedirectHandler, HTTPSHandler(context=_build_ssl_context()))
+    ctx = ssl_context or _build_ssl_context()
+    opener = build_opener(_OfficialRedirectHandler, HTTPSHandler(context=ctx))
     request = Request(
         url,
         headers={
@@ -174,7 +189,15 @@ def download_source(source: SourceSpec, retries: int = 2) -> dict[str, object]:
             )
             os.close(descriptor)
             temporary_path = Path(temp_name)
-            _download_once(source.direct_file_url, temporary_path)
+            try:
+                _download_once(source.direct_file_url, temporary_path)
+            except (OSError, URLError) as ssl_exc:
+                if not _is_ssl_verify_error(ssl_exc):
+                    raise
+                certifi_ctx = _build_certifi_ssl_context()
+                if certifi_ctx is None:
+                    raise
+                _download_once(source.direct_file_url, temporary_path, ssl_context=certifi_ctx)
             pages, checksum = validate_pdf(temporary_path)
             # Atomic replacement only after replacement is downloaded and validated.
             temporary_path.replace(destination)

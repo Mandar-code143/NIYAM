@@ -136,23 +136,25 @@ Measured directly on the tested Windows workstation for the full 8-instrument co
    powershell -NoProfile -ExecutionPolicy Bypass -File .\stop.ps1
    ```
 
-### Alternative: Linux / macOS Clean Install (CPU-Only — Stays Under 2 GB)
+### Alternative: Linux / macOS One-Command Install & Docker (CPU-Only — Stays Under 2 GB)
 
-If reviewing on Linux instead of Windows, install **CPU-only PyTorch first** so `pip` never pulls multi-GB NVIDIA CUDA wheels (keeps total disk usage well under CEHPOINT's 6 GB limit):
+Run the dedicated CPU-only Linux/macOS installer so `pip` never pulls multi-GB NVIDIA CUDA wheels (keeps total disk usage well under CEHPOINT's 6 GB limit):
 
 ```bash
-python3.10 -m venv .venv && source .venv/bin/activate
-pip install --upgrade pip
-pip install torch --index-url https://download.pytorch.org/whl/cpu
-pip install -r backend/requirements.txt
-npm ci
-cp -n .env.example .env
+chmod +x install.sh start.sh
+./install.sh
 # Edit .env to set GEMINI_API_KEY and NIYAM_DEMO_MODE=true
-python scripts/bootstrap_install.py
-NITRO_PRESET=node-server npm run build
-# Terminal 1: python -m uvicorn app.main:app --app-dir backend --host 127.0.0.1 --port 8000
-# Terminal 2: PORT=3000 HOST=localhost node .output/server/index.mjs
+./start.sh
 ```
+
+Or build and run with Docker (CPU-only PyTorch, multi-stage Node 22 + Python 3.10-slim):
+
+```bash
+docker build -t niyam:latest .
+docker run --rm -p 3000:3000 -p 8000:8000 --env-file .env niyam:latest
+```
+
+*(If any single official `.gov.in` host experiences TLS/SSL issues such as `egazette.gov.in`, `download_service.py` retries once with `certifi` while keeping TLS verification enabled, and `bootstrap_install.py` continues ingesting all other valid PDFs in `degraded` mode instead of leaving 0 provisions.)*
 
 ### Alternative Manual Launch on Windows (Two Terminals)
 
@@ -282,7 +284,7 @@ The validated 40-question evaluation dataset (`day3_legal_evaluation_40.json`, 6
 
 ## 8. Running Automated Tests & Build Checks
 
-Backend suite (uses synthetic fixtures under `tmp_path` so it runs cleanly even without excluded repo fixtures):
+Backend suite (run from the **repository root** — `backend/pytest.ini` also sets `pythonpath = . ..` so running inside `backend/` works too; `backend/tests/conftest.py` isolates tests from `NIYAM_DEMO_MODE=true` in `.env`, and uses synthetic fixtures under `tmp_path` so it runs cleanly without excluded repo fixtures):
 ```powershell
 .\.venv\Scripts\python.exe -m pytest -c backend\pytest.ini backend\tests -v
 ```
